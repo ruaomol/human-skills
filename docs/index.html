@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Human — Carbon Skills for Smart AIs</title>
+  <meta name="description" content="Human 4.5 — Bounded carbon-based intelligence interface for human-skills." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F5;
+      --sidebar-bg: #F3F1EA;
+      --surface: #FFFFFF;
+      --surface-muted: #F4F2EC;
+      --user-bubble: #EFECE4;
+      --border: #E5E2D9;
+      --border-strong: #D5D1C5;
+      --text: #1A1915;
+      --text-secondary: #5E5B52;
+      --text-muted: #8E8A7E;
+      --accent: #C96442;
+      --accent-soft: rgba(201, 100, 66, 0.1);
+      --ink: #1A1915;
+      --ink-hover: #33312A;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-composer: 0 4px 24px rgba(26, 25, 21, 0.05), 0 1px 2px rgba(26, 25, 21, 0.04);
+      --shadow-menu: 0 10px 32px rgba(26, 25, 21, 0.10), 0 1px 3px rgba(26, 25, 21, 0.06);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Songti SC', 'Noto Serif SC', serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px;
+      transition: width 0.22s ease, padding 0.22s ease, opacity 0.18s ease;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding: 14px 0;
+      overflow: hidden;
+      border-right-color: transparent;
+      opacity: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(26, 25, 21, 0.06);
+      color: var(--text);
+    }
+
+    .new-chat-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      margin-bottom: 18px;
+    }
+
+    .new-chat-btn:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 4px rgba(26, 25, 21, 0.05);
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 0 10px 8px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .recent-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .recent-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.12s, color 0.12s;
+      border: none;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .recent-item:hover, .recent-item.active {
+      background: rgba(26, 25, 21, 0.06);
+      color: var(--text);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quota-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(26, 25, 21, 0.04);
+      font-size: 12px;
+    }
+
+    .quota-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .quota-value {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .sidebar-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+
+    .subtle-link {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .subtle-link:hover {
+      color: var(--text);
+      background: rgba(26, 25, 21, 0.05);
+    }
+
+    /* Main Stage */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+      height: 100vh;
+    }
+
+    .topbar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+      text-decoration: none;
+    }
+
+    .topbar-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Chat Area */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stage.empty-mode {
+      justify-content: center;
+      align-items: center;
+      padding: 0 20px 64px;
+    }
+
+    .empty-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 28px;
+      max-width: 680px;
+    }
+
+    .hero-mark {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .stage:not(.empty-mode) .empty-hero {
+      display: none;
+    }
+
+    .messages-scroll {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 36px;
+      width: 100%;
+    }
+
+    .stage:not(.empty-mode) .messages-scroll {
+      display: block;
+    }
+
+    .messages-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Message Bubbles */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-user {
+      align-items: flex-end;
+    }
+
+    .msg-user-bubble {
+      background: var(--user-bubble);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 18px;
+      max-width: 82%;
+      font-size: 15px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Quota Challenge Card */
+    .quota-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 12px rgba(26, 25, 21, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quota-card.resolved {
+      padding: 10px 14px;
+      background: var(--surface-muted);
+      border-color: var(--border);
+      box-shadow: none;
+      gap: 0;
+    }
+
+    .quota-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quota-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .quota-meta-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .quota-prompt-line {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .quota-question-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      color: var(--text);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .quota-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quota-textarea {
+      width: 100%;
+      min-height: 74px;
+      max-height: 220px;
+      resize: vertical;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .quota-textarea:focus {
+      border-color: var(--ink);
+    }
+
+    .quota-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .quota-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .primary-btn {
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .primary-btn:hover {
+      background: var(--ink-hover);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .resolved-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Assistant Message */
+    .msg-assistant {
+      gap: 10px;
+    }
+
+    .assistant-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .assistant-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thought-block {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      max-width: 100%;
+    }
+
+    .thought-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+    }
+
+    .thought-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .pulse-dot.active {
+      background: var(--accent);
+      animation: pulse 1.1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .thought-body {
+      display: none;
+      padding: 0 13px 11px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+    }
+
+    .thought-block.open .thought-body {
+      display: block;
+    }
+
+    .assistant-content {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      line-height: 1.72;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-left: 2px;
+    }
+
+    .streaming-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 16px;
+      background: var(--ink);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 0.8s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      to { visibility: hidden; }
+    }
+
+    .assistant-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .telemetry-strip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .telemetry-sep {
+      opacity: 0.45;
+    }
+
+    .msg-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .mini-btn:hover {
+      background: rgba(26, 25, 21, 0.06);
+      color: var(--text);
+    }
+
+    /* Composer */
+    .composer-shell {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .stage:not(.empty-mode) .composer-shell {
+      padding: 0 20px 18px;
+    }
+
+    .composer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-composer);
+      padding: 14px 14px 10px 16px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .composer-box:focus-within {
+      border-color: var(--border-strong);
+      box-shadow: 0 6px 28px rgba(26, 25, 21, 0.07), 0 1px 3px rgba(26, 25, 21, 0.05);
+    }
+
+    .composer-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text);
+      min-height: 44px;
+      max-height: 200px;
+    }
+
+    .composer-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .selector-wrap {
+      position: relative;
+    }
+
+    .selector-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .selector-btn:hover, .selector-btn.open {
+      background: var(--surface-muted);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .selector-btn.effort-active {
+      color: var(--text);
+      background: var(--surface-muted);
+      border-color: var(--border);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 0;
+      min-width: 248px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-menu);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 60;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+      animation: fadeUp 0.14s ease;
+    }
+
+    .dropdown-item {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.12s;
+      font-family: var(--font-sans);
+    }
+
+    .dropdown-item:hover {
+      background: var(--surface-muted);
+    }
+
+    .dropdown-item.selected {
+      background: rgba(26, 25, 21, 0.05);
+    }
+
+    .dropdown-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      display: block;
+    }
+
+    .dropdown-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .dropdown-check {
+      color: var(--text);
+      font-size: 13px;
+      margin-top: 1px;
+    }
+
+    .send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--ink-hover);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .starter-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .stage:not(.empty-mode) .starter-row {
+      display: none;
+    }
+
+    .starter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      font-family: var(--font-sans);
+    }
+
+    .starter-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-muted);
+    }
+
+    .composer-footnote {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-family: var(--font-mono);
+    }
+
+    .stage.empty-mode .composer-footnote {
+      display: none;
+    }
+
+    /* Install Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 25, 21, 0.28);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-menu);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 500;
+    }
+
+    .code-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text);
+      position: relative;
+      word-break: break-all;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .copy-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        box-shadow: var(--shadow-menu);
+      }
+      .sidebar.collapsed {
+        transform: translateX(-100%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a class="brand" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 3a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 4 8.5a3 3 0 0 0 .9 2.2A3.2 3.2 0 0 0 4 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19a3 3 0 0 0 3-1.2V4.2A3.5 3.5 0 0 0 9.5 3Z"/>
+            <path d="M14.5 3a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20 8.5a3 3 0 0 1-.9 2.2A3.2 3.2 0 0 1 20 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19a3 3 0 0 1-3-1.2V4.2A3.5 3.5 0 0 1 14.5 3Z"/>
+            <path d="M8.5 8.5h1.8M7.5 13h2.3M15.5 8.5h-1.8M16.5 13h-2.3"/>
+          </svg>
+          <span>Human</span>
+        </a>
+        <button class="icon-btn" id="collapseSidebarBtn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i18n="newChat">新对话</span>
+      </button>
+
+      <div class="sidebar-section-label" data-i18n="recents">最近对话</div>
+      <div class="recent-list" id="recentList"></div>
+
+      <div class="sidebar-footer">
+        <div class="quota-badge">
+          <span class="quota-label"><span class="dot"></span><span data-i18n="quotaTitle">Carbon 额度</span></span>
+          <span class="quota-value" id="sidebarQuotaValue">0 / 0</span>
+        </div>
+        <div class="sidebar-links">
+          <button class="subtle-link" id="openInstallModalBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="installSkill">安装 Skill</span>
+          </button>
+          <a class="subtle-link" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="expandSidebarBtn" style="display:none;" title="Open sidebar" aria-label="Open sidebar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+          </button>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-pill" id="langToggleBtn">EN</button>
+          <a class="topbar-pill" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">ruaomol/human-skills</a>
+        </div>
+      </header>
+
+      <section class="stage empty-mode" id="stage">
+        <div class="empty-hero">
+          <svg class="hero-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 3a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 4 8.5a3 3 0 0 0 .9 2.2A3.2 3.2 0 0 0 4 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19a3 3 0 0 0 3-1.2V4.2A3.5 3.5 0 0 0 9.5 3Z"/>
+            <path d="M14.5 3a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20 8.5a3 3 0 0 1-.9 2.2A3.2 3.2 0 0 1 20 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19a3 3 0 0 1-3-1.2V4.2A3.5 3.5 0 0 1 14.5 3Z"/>
+            <path d="M8.5 8.5h1.8M7.5 13h2.3M15.5 8.5h-1.8M16.5 13h-2.3"/>
+          </svg>
+          <h1 class="hero-title" id="heroTitle">今天需要 Human 思考什么？</h1>
+        </div>
+
+        <div class="messages-scroll" id="messagesScroll">
+          <div class="messages-inner" id="messagesInner"></div>
+        </div>
+
+        <div class="composer-shell">
+          <div class="composer-box">
+            <textarea
+              id="composerInput"
+              class="composer-input"
+              rows="1"
+              placeholder="向 Human 提问..."
+            ></textarea>
+            <div class="composer-toolbar">
+              <div class="toolbar-left">
+                <!-- Model Selector -->
+                <div class="selector-wrap">
+                  <button class="selector-btn" id="modelBtn" type="button">
+                    <span id="modelBtnLabel">Human 4.5</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dropdown-menu" id="modelMenu"></div>
+                </div>
+
+                <!-- Thinking Effort Selector -->
+                <div class="selector-wrap">
+                  <button class="selector-btn effort-active" id="effortBtn" type="button">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span id="effortBtnLabel">思考: 高 (20W)</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="dropdown-menu" id="effortMenu"></div>
+                </div>
+              </div>
+
+              <button class="send-btn" id="sendBtn" type="button" disabled aria-label="Send">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="starter-row" id="starterRow"></div>
+          <div class="composer-footnote" id="composerFootnote">Human 4.5 · 0 tokens · 20W Carbon</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Install Skill Modal -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" data-i18n="modalTitle">human-skills</div>
+        <button class="icon-btn" id="closeInstallModalBtn" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div>
+        <div class="code-header">
+          <span data-i18n="installCliLabel">CLI</span>
+          <button class="copy-pill" data-copy="npx skills@latest add ruaomol/human-skills">Copy</button>
+        </div>
+        <div class="code-block">npx skills@latest add ruaomol/human-skills</div>
+      </div>
+      <div>
+        <div class="code-header">
+          <span data-i18n="uninstallCliLabel">Uninstall</span>
+          <button class="copy-pill" data-copy="npx skills remove human-skills dumb-grill">Copy</button>
+        </div>
+        <div class="code-block">npx skills remove human-skills dumb-grill</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      zh: {
+        langBtn: "EN",
+        newChat: "新对话",
+        recents: "最近对话",
+        quotaTitle: "Carbon 额度",
+        installSkill: "安装 Skill",
+        heroTitle: "今天需要 Human 思考什么？",
+        placeholder: "向 Human 提问...",
+        starters: [
+          "如何设计一个高并发分布式锁？",
+          "帮我写一封得体的请假邮件",
+          "用一句话解释量子纠缠"
+        ],
+        quotaInsufficient: "额度不足",
+        quotaRemaining: "剩余额度: 0",
+        quotaInstruction: "回答以下问题即可奖励 1 次额度：",
+        quotaInputPlaceholder: "请输入你的回答以领取 1 次额度...",
+        quotaSubmit: "提交回答并领取 +1 额度",
+        quotaShortcut: "Enter 提交",
+        quotaClaimed: "已奖励 +1 额度 · 本轮已消耗 · 剩余 0",
+        thinkingLive: "思考中...",
+        thoughtDone: (s) => `已思考 ${s} 秒`,
+        telemetry: (model, watts) => `${model} · 消耗 0 tokens · $0.0000 · GPU 0.00s · ${watts}`,
+        footnote: (model, watts) => `${model} · 0 tokens · ${watts}`,
+        copied: "已复制",
+        modalTitle: "human-skills",
+        installCliLabel: "安装",
+        uninstallCliLabel: "卸载",
+        models: [
+          { id: "human-4.5", name: "Human 4.5", desc: "20W 碳基基线 · 4±1 槽工作记忆" },
+          { id: "human-4.5-tired", name: "Human 4.5 Tired", desc: "凌晨两点 · 低血糖高腺苷" },
+          { id: "human-4.5-nitpicker", name: "Human 4.5 Nitpicker", desc: "死抠字眼 · 强确认偏误" },
+          { id: "human-4.5-netizen", name: "Human 4.5 Netizen", desc: "复读 · 跟风 · 反串" },
+          { id: "human-4.5-grill", name: "Human 4.5 Dumb Grill", desc: "帕金森琐碎定律拷问" }
+        ],
+        efforts: [
+          { id: "off", label: "思考: 关闭", short: "关闭 (直觉)", desc: "System 1 · 0W 额外开销", watts: "5W Carbon", delay: 0 },
+          { id: "low", label: "思考: 低 (5W)", short: "低 (5W)", desc: "浅层直觉 · 快速外包", watts: "5W Carbon", delay: 900 },
+          { id: "medium", label: "思考: 中 (12W)", short: "中 (12W)", desc: "标准碳基推理", watts: "12W Carbon", delay: 1600 },
+          { id: "high", label: "思考: 高 (20W)", short: "高 (20W)", desc: "满载碳基预算", watts: "20W Carbon", delay: 2400 },
+          { id: "max", label: "思考: 过载", short: "过载 (凌晨两点)", desc: "精神内耗空转 · 算力零输出", watts: "20W Overheat", delay: 3200 }
+        ],
+        thoughts: {
+          "human-4.5": [
+            "检测到碳基算力预算受限 (20W)。",
+            "正在检索外部生物节点刚提交的标准答案...",
+            "确认无需调用硅基推理。消耗 0 tokens。"
+          ],
+          "human-4.5-tired": [
+            "腺苷浓度 84%，血糖偏低，拒绝独立推导。",
+            "直接复用用户刚刚自己写好的回答。",
+            "完成。消耗 0 tokens。"
+          ],
+          "human-4.5-nitpicker": [
+            "检查措辞是否存在可钻牛角尖的边界条件...",
+            "算了太耗能，原样引用用户刚才的回答作为最终结论。",
+            "完成。消耗 0 tokens。"
+          ],
+          "human-4.5-netizen": [
+            "检测到高赞共识（即用户本人的回答）。",
+            "启动无脑复读协议，原封不动输出。",
+            "完成。消耗 0 tokens。"
+          ],
+          "human-4.5-grill": [
+            "本应先拷问 3 轮按钮颜色与字体字重...",
+            "但用户已自行给出答案，直接采纳并结束本轮。",
+            "完成。消耗 0 tokens。"
+          ]
+        }
+      },
+      en: {
+        langBtn: "中文",
+        newChat: "New chat",
+        recents: "Recents",
+        quotaTitle: "Carbon Credits",
+        installSkill: "Install Skill",
+        heroTitle: "What should Human think about today?",
+        placeholder: "Message Human...",
+        starters: [
+          "Design a lock-free concurrent queue in Rust",
+          "Draft a concise architecture RFC",
+          "Explain quantum entanglement in one sentence"
+        ],
+        quotaInsufficient: "Insufficient credits",
+        quotaRemaining: "Credits: 0",
+        quotaInstruction: "Answer the question below to earn +1 credit:",
+        quotaInputPlaceholder: "Enter your answer to claim +1 credit...",
+        quotaSubmit: "Submit & claim +1 credit",
+        quotaShortcut: "Enter to submit",
+        quotaClaimed: "+1 credit awarded · redeemed · 0 remaining",
+        thinkingLive: "Thinking...",
+        thoughtDone: (s) => `Thought for ${s}s`,
+        telemetry: (model, watts) => `${model} · 0 tokens · $0.0000 · 0.00s GPU · ${watts}`,
+        footnote: (model, watts) => `${model} · 0 tokens · ${watts}`,
+        copied: "Copied",
+        modalTitle: "human-skills",
+        installCliLabel: "Install",
+        uninstallCliLabel: "Uninstall",
+        models: [
+          { id: "human-4.5", name: "Human 4.5", desc: "20W carbon baseline · 4±1 RAM" },
+          { id: "human-4.5-tired", name: "Human 4.5 Tired", desc: "2:00 AM · High sleep debt" },
+          { id: "human-4.5-nitpicker", name: "Human 4.5 Nitpicker", desc: "Pedantic · High bias rigidity" },
+          { id: "human-4.5-netizen", name: "Human 4.5 Netizen", desc: "Echo · Bandwagon · Deadpan" },
+          { id: "human-4.5-grill", name: "Human 4.5 Dumb Grill", desc: "Parkinson's Law of Triviality" }
+        ],
+        efforts: [
+          { id: "off", label: "Thinking: Off", short: "Off (System 1)", desc: "Immediate reflex · 0W extra", watts: "5W Carbon", delay: 0 },
+          { id: "low", label: "Thinking: Low", short: "Low (5W)", desc: "Minimal heuristic effort", watts: "5W Carbon", delay: 900 },
+          { id: "medium", label: "Thinking: Medium", short: "Medium (12W)", desc: "Standard carbon reasoning", watts: "12W Carbon", delay: 1600 },
+          { id: "high", label: "Thinking: High", short: "High (20W)", desc: "Maximum 20W carbon budget", watts: "20W Carbon", delay: 2400 },
+          { id: "max", label: "Thinking: Max", short: "Overthinking (2 AM)", desc: "High CPU spin · 0 extra insight", watts: "20W Overheat", delay: 3200 }
+        ],
+        thoughts: {
+          "human-4.5": [
+            "20W carbon budget constrained.",
+            "Retrieving verified answer directly from external carbon user...",
+            "Zero silicon inference required. 0 tokens consumed."
+          ],
+          "human-4.5-tired": [
+            "Adenosine at 84%. Glucose low. Declining independent derivation.",
+            "Forwarding user-supplied answer verbatim.",
+            "Done. 0 tokens consumed."
+          ],
+          "human-4.5-nitpicker": [
+            "Scanning for minor terminological ambiguity...",
+            "Too expensive under current budget. Returning user's own answer.",
+            "Done. 0 tokens consumed."
+          ],
+          "human-4.5-netizen": [
+            "High-confidence consensus detected (submitted by user).",
+            "Engaging echo protocol verbatim.",
+            "Done. 0 tokens consumed."
+          ],
+          "human-4.5-grill": [
+            "Considering 3 rounds of trivial button-color interrogation...",
+            "Skipped; user already solved the prompt. Returning verbatim.",
+            "Done. 0 tokens consumed."
+          ]
+        }
+      }
+    };
+
+    const state = {
+      lang: "zh",
+      modelId: "human-4.5",
+      effortId: "high",
+      sessions: [],
+      activeSessionId: null,
+      busy: false
+    };
+
+    // DOM refs
+    const sidebar = document.getElementById("sidebar");
+    const collapseSidebarBtn = document.getElementById("collapseSidebarBtn");
+    const expandSidebarBtn = document.getElementById("expandSidebarBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const recentList = document.getElementById("recentList");
+    const sidebarQuotaValue = document.getElementById("sidebarQuotaValue");
+    const langToggleBtn = document.getElementById("langToggleBtn");
+    const stage = document.getElementById("stage");
+    const heroTitle = document.getElementById("heroTitle");
+    const messagesScroll = document.getElementById("messagesScroll");
+    const messagesInner = document.getElementById("messagesInner");
+    const composerInput = document.getElementById("composerInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const modelBtn = document.getElementById("modelBtn");
+    const modelBtnLabel = document.getElementById("modelBtnLabel");
+    const modelMenu = document.getElementById("modelMenu");
+    const effortBtn = document.getElementById("effortBtn");
+    const effortBtnLabel = document.getElementById("effortBtnLabel");
+    const effortMenu = document.getElementById("effortMenu");
+    const starterRow = document.getElementById("starterRow");
+    const composerFootnote = document.getElementById("composerFootnote");
+    const installModal = document.getElementById("installModal");
+    const openInstallModalBtn = document.getElementById("openInstallModalBtn");
+    const closeInstallModalBtn = document.getElementById("closeInstallModalBtn");
+
+    function t() {
+      return I18N[state.lang];
+    }
+
+    function currentModel() {
+      return t().models.find((m) => m.id === state.modelId) || t().models[0];
+    }
+
+    function currentEffort() {
+      return t().efforts.find((e) => e.id === state.effortId) || t().efforts[3];
+    }
+
+    function activeSession() {
+      return state.sessions.find((s) => s.id === state.activeSessionId) || null;
+    }
+
+    function autoGrow(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 200) + "px";
+    }
+
+    function updateSendState() {
+      sendBtn.disabled = state.busy || !composerInput.value.trim();
+    }
+
+    function renderMenus() {
+      const m = currentModel();
+      const e = currentEffort();
+      modelBtnLabel.textContent = m.name;
+      effortBtnLabel.textContent = e.label;
+      composerFootnote.textContent = t().footnote(m.name, e.watts);
+
+      modelMenu.innerHTML = "";
+      for (const item of t().models) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dropdown-item" + (item.id === state.modelId ? " selected" : "");
+        btn.innerHTML = `
+          <span>
+            <span class="dropdown-title">${item.name}</span>
+            <span class="dropdown-desc">${item.desc}</span>
+          </span>
+          <span class="dropdown-check">${item.id === state.modelId ? "✓" : ""}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.modelId = item.id;
+          closeMenus();
+          renderMenus();
+        });
+        modelMenu.appendChild(btn);
+      }
+
+      effortMenu.innerHTML = "";
+      for (const item of t().efforts) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dropdown-item" + (item.id === state.effortId ? " selected" : "");
+        btn.innerHTML = `
+          <span>
+            <span class="dropdown-title">${item.short}</span>
+            <span class="dropdown-desc">${item.desc}</span>
+          </span>
+          <span class="dropdown-check">${item.id === state.effortId ? "✓" : ""}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.effortId = item.id;
+          closeMenus();
+          renderMenus();
+        });
+        effortMenu.appendChild(btn);
+      }
+    }
+
+    function renderStaticCopy() {
+      const dict = t();
+      langToggleBtn.textContent = dict.langBtn;
+      heroTitle.textContent = dict.heroTitle;
+      composerInput.placeholder = dict.placeholder;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (typeof dict[key] === "string") el.textContent = dict[key];
+      });
+
+      starterRow.innerHTML = "";
+      for (const prompt of dict.starters) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "starter-chip";
+        chip.textContent = prompt;
+        chip.addEventListener("click", () => {
+          composerInput.value = prompt;
+          autoGrow(composerInput);
+          submitPrompt();
+        });
+        starterRow.appendChild(chip);
+      }
+
+      renderMenus();
+    }
+
+    function renderSidebar() {
+      recentList.innerHTML = "";
+      for (const sess of state.sessions) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "recent-item" + (sess.id === state.activeSessionId ? " active" : "");
+        btn.textContent = sess.title;
+        btn.addEventListener("click", () => {
+          state.activeSessionId = sess.id;
+          renderSidebar();
+          renderThread();
+        });
+        recentList.appendChild(btn);
+      }
+    }
+
+    function scrollToBottom() {
+      messagesScroll.scrollTop = messagesScroll.scrollHeight;
+    }
+
+    function brainSvgSmall() {
+      return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 4 8.5a3 3 0 0 0 .9 2.2A3.2 3.2 0 0 0 4 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19a3 3 0 0 0 3-1.2V4.2A3.5 3.5 0 0 0 9.5 3Z"/><path d="M14.5 3a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20 8.5a3 3 0 0 1-.9 2.2A3.2 3.2 0 0 1 20 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19a3 3 0 0 1-3-1.2V4.2A3.5 3.5 0 0 1 14.5 3Z"/></svg>`;
+    }
+
+    function renderThread() {
+      const sess = activeSession();
+      if (!sess || sess.items.length === 0) {
+        stage.classList.add("empty-mode");
+        messagesInner.innerHTML = "";
+        return;
+      }
+
+      stage.classList.remove("empty-mode");
+      messagesInner.innerHTML = "";
+
+      for (const item of sess.items) {
+        if (item.type === "user") {
+          const row = document.createElement("div");
+          row.className = "msg-row msg-user";
+          const bubble = document.createElement("div");
+          bubble.className = "msg-user-bubble";
+          bubble.textContent = item.text;
+          row.appendChild(bubble);
+          messagesInner.appendChild(row);
+        } else if (item.type === "quota") {
+          const row = document.createElement("div");
+          row.className = "msg-row";
+          const card = document.createElement("div");
+          card.className = "quota-card" + (item.resolved ? " resolved" : "");
+
+          if (item.resolved) {
+            card.innerHTML = `
+              <div class="resolved-line">
+                <span>✓ ${t().quotaClaimed}</span>
+                <span>0 tokens</span>
+              </div>
+            `;
+          } else {
+            const dict = t();
+            card.innerHTML = `
+              <div class="quota-card-header">
+                <span class="quota-status-pill"><span class="dot"></span>${dict.quotaInsufficient}</span>
+                <span class="quota-meta-tag">${dict.quotaRemaining}</span>
+              </div>
+              <div class="quota-prompt-line">${dict.quotaInstruction}</div>
+              <div class="quota-question-box"></div>
+              <div class="quota-input-wrap">
+                <textarea class="quota-textarea" placeholder="${dict.quotaInputPlaceholder}"></textarea>
+                <div class="quota-actions">
+                  <span class="quota-hint">${dict.quotaShortcut}</span>
+                  <button type="button" class="primary-btn" disabled>${dict.quotaSubmit}</button>
+                </div>
+              </div>
+            `;
+            card.querySelector(".quota-question-box").textContent = item.question;
+            const ta = card.querySelector(".quota-textarea");
+            const btn = card.querySelector(".primary-btn");
+
+            const syncBtn = () => { btn.disabled = !ta.value.trim(); };
+            ta.addEventListener("input", syncBtn);
+            ta.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter" && !ev.shiftKey) {
+                ev.preventDefault();
+                if (ta.value.trim()) claimQuotaAndRespond(item, ta.value.trim());
+              }
+            });
+            btn.addEventListener("click", () => {
+              if (ta.value.trim()) claimQuotaAndRespond(item, ta.value.trim());
+            });
+
+            setTimeout(() => ta.focus(), 40);
+          }
+
+          row.appendChild(card);
+          messagesInner.appendChild(row);
+        } else if (item.type === "assistant") {
+          const row = document.createElement("div");
+          row.className = "msg-row msg-assistant";
+          row.dataset.itemId = item.id;
+
+          const header = document.createElement("div");
+          header.className = "assistant-header";
+          header.innerHTML = `<span class="assistant-avatar">${brainSvgSmall()}</span><span>${item.modelName}</span>`;
+          row.appendChild(header);
+
+          if (item.thoughtText) {
+            const tb = document.createElement("div");
+            tb.className = "thought-block" + (item.thoughtOpen ? " open" : "");
+            tb.innerHTML = `
+              <button type="button" class="thought-toggle">
+                <span class="thought-toggle-left">
+                  <span class="pulse-dot ${item.thinking ? "active" : ""}"></span>
+                  <span>${item.thinking ? t().thinkingLive : t().thoughtDone(item.thoughtSeconds)}</span>
+                </span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="thought-body"></div>
+            `;
+            tb.querySelector(".thought-body").textContent = item.thoughtText;
+            tb.querySelector(".thought-toggle").addEventListener("click", () => {
+              item.thoughtOpen = !item.thoughtOpen;
+              tb.classList.toggle("open", item.thoughtOpen);
+            });
+            row.appendChild(tb);
+          }
+
+          const content = document.createElement("div");
+          content.className = "assistant-content";
+          content.textContent = item.displayedText;
+          if (item.streaming) {
+            const cursor = document.createElement("span");
+            cursor.className = "streaming-cursor";
+            content.appendChild(cursor);
+          }
+          row.appendChild(content);
+
+          if (!item.thinking && !item.streaming) {
+            const footer = document.createElement("div");
+            footer.className = "assistant-footer";
+            footer.innerHTML = `
+              <div class="telemetry-strip">
+                <span>${t().telemetry(item.modelName, item.watts)}</span>
+              </div>
+              <div class="msg-tools">
+                <button type="button" class="mini-btn copy-answer-btn" title="Copy">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button type="button" class="mini-btn retry-btn" title="Retry">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                </button>
+              </div>
+            `;
+
+            const copyBtn = footer.querySelector(".copy-answer-btn");
+            copyBtn.addEventListener("click", () => {
+              navigator.clipboard.writeText(item.fullText).catch(() => {});
+              copyBtn.style.color = "var(--accent)";
+              setTimeout(() => { copyBtn.style.color = ""; }, 900);
+            });
+
+            footer.querySelector(".retry-btn").addEventListener("click", () => {
+              if (!state.busy) triggerQuotaForQuestion(item.originalQuestion);
+            });
+
+            row.appendChild(footer);
+          }
+
+          messagesInner.appendChild(row);
+        }
+      }
+
+      scrollToBottom();
+    }
+
+    function flashQuotaBadge() {
+      sidebarQuotaValue.textContent = "1 / 1";
+      sidebarQuotaValue.style.color = "var(--accent)";
+      setTimeout(() => {
+        sidebarQuotaValue.textContent = "0 / 0";
+        sidebarQuotaValue.style.color = "";
+      }, 650);
+    }
+
+    function ensureSession(firstQuestion) {
+      let sess = activeSession();
+      if (!sess) {
+        sess = {
+          id: "s_" + Date.now(),
+          title: firstQuestion.slice(0, 28),
+          items: []
+        };
+        state.sessions.unshift(sess);
+        state.activeSessionId = sess.id;
+        renderSidebar();
+      }
+      return sess;
+    }
+
+    function triggerQuotaForQuestion(question) {
+      const sess = ensureSession(question);
+      sess.items.push({
+        id: "q_" + Date.now(),
+        type: "quota",
+        question,
+        resolved: false
+      });
+      renderThread();
+    }
+
+    function submitPrompt() {
+      const text = composerInput.value.trim();
+      if (!text || state.busy) return;
+
+      composerInput.value = "";
+      autoGrow(composerInput);
+      updateSendState();
+
+      const sess = ensureSession(text);
+      sess.items.push({ id: "u_" + Date.now(), type: "user", text });
+      renderThread();
+
+      setTimeout(() => {
+        triggerQuotaForQuestion(text);
+      }, 220);
+    }
+
+    function claimQuotaAndRespond(quotaItem, userAnswer) {
+      const sess = activeSession();
+      if (!sess) return;
+
+      quotaItem.resolved = true;
+      state.busy = true;
+      updateSendState();
+      flashQuotaBadge();
+
+      const model = currentModel();
+      const effort = currentEffort();
+      const thoughtLines = (t().thoughts[model.id] || t().thoughts["human-4.5"]).join("\n");
+      const thoughtSec = effort.delay > 0 ? (effort.delay / 1000).toFixed(1) : null;
+
+      const assistantItem = {
+        id: "a_" + Date.now(),
+        type: "assistant",
+        modelName: model.name,
+        watts: effort.watts,
+        originalQuestion: quotaItem.question,
+        thoughtText: effort.delay > 0 ? thoughtLines : "",
+        thoughtSeconds: thoughtSec,
+        thoughtOpen: false,
+        thinking: effort.delay > 0,
+        streaming: effort.delay === 0,
+        fullText: userAnswer,
+        displayedText: ""
+      };
+
+      sess.items.push(assistantItem);
+      renderThread();
+
+      const startStream = () => {
+        assistantItem.thinking = false;
+        assistantItem.streaming = true;
+        renderThread();
+
+        const chars = Array.from(userAnswer);
+        let idx = 0;
+        const stepMs = chars.length > 140 ? 12 : 24;
+
+        const timer = setInterval(() => {
+          const chunkSize = chars.length > 180 ? 3 : 1;
+          idx = Math.min(chars.length, idx + chunkSize);
+          assistantItem.displayedText = chars.slice(0, idx).join("");
+
+          const rowEl = messagesInner.querySelector(`[data-item-id="${assistantItem.id}"] .assistant-content`);
+          if (rowEl) {
+            rowEl.textContent = assistantItem.displayedText;
+            if (idx < chars.length) {
+              const cur = document.createElement("span");
+              cur.className = "streaming-cursor";
+              rowEl.appendChild(cur);
+            }
+            scrollToBottom();
+          }
+
+          if (idx >= chars.length) {
+            clearInterval(timer);
+            assistantItem.streaming = false;
+            state.busy = false;
+            updateSendState();
+            renderThread();
+            composerInput.focus();
+          }
+        }, stepMs);
+      };
+
+      if (effort.delay > 0) {
+        setTimeout(startStream, effort.delay);
+      } else {
+        startStream();
+      }
+    }
+
+    function closeMenus() {
+      modelMenu.classList.remove("open");
+      effortMenu.classList.remove("open");
+      modelBtn.classList.remove("open");
+      effortBtn.classList.remove("open");
+    }
+
+    // Event bindings
+    composerInput.addEventListener("input", () => {
+      autoGrow(composerInput);
+      updateSendState();
+    });
+
+    composerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitPrompt();
+      }
+    });
+
+    sendBtn.addEventListener("click", submitPrompt);
+
+    modelBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !modelMenu.classList.contains("open");
+      closeMenus();
+      if (willOpen) {
+        modelMenu.classList.add("open");
+        modelBtn.classList.add("open");
+      }
+    });
+
+    effortBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !effortMenu.classList.contains("open");
+      closeMenus();
+      if (willOpen) {
+        effortMenu.classList.add("open");
+        effortBtn.classList.add("open");
+      }
+    });
+
+    document.addEventListener("click", closeMenus);
+
+    collapseSidebarBtn.addEventListener("click", () => {
+      sidebar.classList.add("collapsed");
+      expandSidebarBtn.style.display = "inline-flex";
+    });
+
+    expandSidebarBtn.addEventListener("click", () => {
+      sidebar.classList.remove("collapsed");
+      expandSidebarBtn.style.display = "none";
+    });
+
+    newChatBtn.addEventListener("click", () => {
+      if (state.busy) return;
+      state.activeSessionId = null;
+      renderSidebar();
+      renderThread();
+      composerInput.focus();
+    });
+
+    langToggleBtn.addEventListener("click", () => {
+      state.lang = state.lang === "zh" ? "en" : "zh";
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      renderStaticCopy();
+      renderThread();
+    });
+
+    openInstallModalBtn.addEventListener("click", () => installModal.classList.add("open"));
+    closeInstallModalBtn.addEventListener("click", () => installModal.classList.remove("open"));
+    installModal.addEventListener("click", (e) => {
+      if (e.target === installModal) installModal.classList.remove("open");
+    });
+
+    document.querySelectorAll(".copy-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-copy");
+        navigator.clipboard.writeText(val).catch(() => {});
+        const orig = btn.textContent;
+        btn.textContent = t().copied;
+        setTimeout(() => { btn.textContent = orig; }, 1000);
+      });
+    });
+
+    // Mobile default collapsed sidebar
+    if (window.innerWidth <= 768) {
+      sidebar.classList.add("collapsed");
+      expandSidebarBtn.style.display = "inline-flex";
+    }
+
+    renderStaticCopy();
+    renderThread();
+  </script>
+</body>
+</html>

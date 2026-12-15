@@ -7,6 +7,7 @@
 # Carbon Skills For Smart AIs
 
 [![skills.sh](https://skills.sh/b/ruaomol/human-skills)](https://skills.sh/ruaomol/human-skills)
+[![Web Interface](https://img.shields.io/badge/Web_Interface-Human_4.5-1A1915.svg)](https://ruaomol.github.io/human-skills/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
 
 Mechanistic agent skills for reproducing bounded human cognition, memory decay, emotional interference, and non-optimal social behavior in large language models.
