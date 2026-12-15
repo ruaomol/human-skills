@@ -565,7 +565,9 @@
       display: none;
     }
 
-    /* Animated Synaptic Brain Mark (Plaude chrysanthemum-inspired living states) */
+    /* ==========================================================================
+       Claude / Plaude Turn Mark (20px working -> 32px settled) & Brain Motion
+       ========================================================================== */
     .spark-mark {
       display: inline-flex;
       align-items: center;
@@ -574,111 +576,96 @@
       flex: none;
       transform-origin: center;
       user-select: none;
-      position: relative;
+      transition: width 320ms cubic-bezier(.22, 1, .36, 1), height 320ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease;
     }
 
     .spark-mark.is-hero {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       cursor: pointer;
     }
 
-    .spark-mark.is-turn {
-      width: 24px;
-      height: 24px;
+    .spark-mark.is-working-slot {
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+    }
+
+    .spark-mark.is-settled-slot {
+      width: 30px;
+      height: 30px;
       cursor: pointer;
     }
 
     .spark-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
       overflow: visible;
     }
 
-    .spark-mark .brain-lobe-l { transform-origin: 12px 12px; }
-    .spark-mark .brain-lobe-r { transform-origin: 12px 12px; }
-    .spark-mark .brain-synapse {
-      stroke-dasharray: 6 6;
-      stroke-dashoffset: 0;
-    }
-    .spark-mark .brain-orbit {
-      opacity: 0;
-      transform-origin: 12px 12px;
+    /* Smooth, restrained Claude-grade organic motion (no tacky orbiting dots) */
+    .spark-mark.is-working svg {
+      animation: brain-organic 1.9s cubic-bezier(.45, .05, .55, .95) infinite;
     }
 
-    .spark-mark.is-working .brain-lobe-l {
-      animation: lobe-breathe-l 1.55s cubic-bezier(.45, .05, .55, .95) infinite;
+    .spark-mark.is-working .bf-1 { animation: fold-pulse 1.6s ease-in-out 0.00s infinite; }
+    .spark-mark.is-working .bf-2 { animation: fold-pulse 1.6s ease-in-out 0.26s infinite; }
+    .spark-mark.is-working .bf-3 { animation: fold-pulse 1.6s ease-in-out 0.52s infinite; }
+    .spark-mark.is-working .bf-4 { animation: fold-pulse 1.6s ease-in-out 0.14s infinite; }
+    .spark-mark.is-working .bf-5 { animation: fold-pulse 1.6s ease-in-out 0.40s infinite; }
+    .spark-mark.is-working .bf-6 { animation: fold-pulse 1.6s ease-in-out 0.66s infinite; }
+
+    @keyframes brain-organic {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.06, 0.96) rotate(-2.5deg); }
+      70% { transform: scale(0.96, 1.05) rotate(2.5deg); }
     }
 
-    .spark-mark.is-working .brain-lobe-r {
-      animation: lobe-breathe-r 1.55s cubic-bezier(.45, .05, .55, .95) infinite;
-    }
-
-    .spark-mark.is-working .brain-synapse {
-      animation: synapse-flow 1.05s linear infinite;
-    }
-
-    .spark-mark.is-working .brain-orbit {
-      opacity: 1;
-      animation: brain-orbit-spin 2.2s cubic-bezier(.4, 0, .2, 1) infinite;
-    }
-
-    @keyframes lobe-breathe-l {
-      0%, 100% { transform: scale(1) translateX(0); }
-      50% { transform: scale(1.045) translateX(-.45px); }
-    }
-
-    @keyframes lobe-breathe-r {
-      0%, 100% { transform: scale(1) translateX(0); }
-      50% { transform: scale(1.045) translateX(.45px); }
-    }
-
-    @keyframes synapse-flow {
-      from { stroke-dashoffset: 12; opacity: .35; }
+    @keyframes fold-pulse {
+      0%, 100% { opacity: 0.22; }
       50% { opacity: 1; }
-      to { stroke-dashoffset: 0; opacity: .35; }
-    }
-
-    @keyframes brain-orbit-spin {
-      0% { transform: rotate(0deg) scale(.92); opacity: .35; }
-      50% { transform: rotate(180deg) scale(1.06); opacity: .95; }
-      100% { transform: rotate(360deg) scale(.92); opacity: .35; }
     }
 
     .spark-mark.is-tickle svg {
-      animation: spark-tickle 360ms steps(7, end) 1;
-    }
-
-    .spark-mark.is-tickle .brain-synapse {
-      animation: synapse-flow 360ms linear 1;
+      animation: spark-tickle 320ms steps(7, end) 1;
     }
 
     @keyframes spark-tickle {
       0% { transform: scale(1) rotate(0deg); }
-      25% { transform: scale(.78, 1.14) rotate(-8deg); }
-      52% { transform: scale(1.16, .88) rotate(6deg); }
-      78% { transform: scale(.96, 1.04) rotate(-2deg); }
+      25% { transform: scale(.82, 1.12) rotate(-6deg); }
+      52% { transform: scale(1.13, .90) rotate(5deg); }
+      78% { transform: scale(.97, 1.03) rotate(-2deg); }
       100% { transform: scale(1) rotate(0deg); }
     }
 
-    .pre-think-row {
+    /* Claude TurnStatus row (chat.css line 40: 12px gap, 36px min-height, tabular timer) */
+    .turn-status-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-height: 30px;
-      animation: pane-in 200ms var(--ease-spring) both;
+      gap: 12px;
+      min-height: 34px;
+      color: var(--cds-text-secondary);
+      animation: pane-in 180ms var(--ease-spring) both;
     }
 
-    .pre-think-status {
-      font-size: 13.5px;
+    .turn-status-text {
+      font-size: 14px;
+      line-height: 20px;
       color: var(--cds-text-secondary);
     }
 
-    .pre-think-interrupted {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12.5px;
+    .turn-status-elapsed {
+      font-size: 13px;
+      line-height: 20px;
       color: var(--cds-text-muted);
-      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      margin-left: -4px;
+    }
+
+    .pre-think-interrupted {
+      font-size: 13px;
+      color: var(--cds-text-muted);
     }
 
     /* Transcript Scroller (Plaude chat.css exact 794px measure & fades) */
@@ -786,21 +773,25 @@
       min-width: 0;
     }
 
-    /* Thinking Activity Disclosure */
+    /* Claude Activity Timeline & Thought Disclosure (Plaude activity-timeline.jsx) */
     .activity-group {
-      font-size: 13.5px;
-      line-height: 1.5;
+      font-size: 14px;
+      line-height: 20px;
       color: var(--cds-text-muted);
     }
 
     .activity-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       padding: 2px 0;
-      color: var(--cds-text-secondary);
+      color: var(--cds-text-muted);
       font-size: 13.5px;
       transition: color 120ms ease-out;
+    }
+
+    .activity-group[data-live="true"] .activity-toggle {
+      color: var(--cds-text-secondary);
     }
 
     .activity-toggle:hover {
@@ -810,27 +801,28 @@
     .activity-caret {
       transition: transform 180ms var(--ease-disclosure);
       color: var(--cds-text-muted);
+      flex: none;
     }
 
     .activity-group.is-open .activity-caret {
       transform: rotate(90deg);
     }
 
-    /* Shimmer sweep text (Plaude ShimmerText) */
+    /* Subtle Plaude ShimmerText */
     .shimmer-text {
       background: linear-gradient(
         105deg,
-        var(--cds-text-secondary) 0%,
-        var(--cds-text-secondary) 38%,
+        var(--cds-text-muted) 0%,
+        var(--cds-text-muted) 36%,
         var(--cds-text-primary) 50%,
-        var(--cds-text-secondary) 62%,
-        var(--cds-text-secondary) 100%
+        var(--cds-text-muted) 64%,
+        var(--cds-text-muted) 100%
       );
       background-size: 240% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: shimmer-sweep 1.8s linear infinite;
+      animation: shimmer-sweep 2.1s linear infinite;
     }
 
     @keyframes shimmer-sweep {
@@ -842,7 +834,7 @@
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-rows 200ms var(--ease-disclosure), opacity 150ms ease-out;
+      transition: grid-template-rows 210ms var(--ease-disclosure), opacity 160ms ease-out;
     }
 
     .tool-disclosure > div {
@@ -854,13 +846,38 @@
       opacity: 1;
     }
 
-    .thought-rail {
-      margin: 6px 0 2px 6px;
-      padding: 2px 0 2px 14px;
-      border-left: 1.5px solid var(--cds-border);
+    .timeline-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0 4px 2px;
+    }
+
+    .timeline-rail-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 16px;
+      flex: none;
+      padding-top: 2px;
       color: var(--cds-text-muted);
-      font-size: 13px;
-      line-height: 1.65;
+    }
+
+    .timeline-rail-line {
+      width: 1px;
+      flex: 1;
+      min-height: 16px;
+      background: var(--cds-border);
+      margin-top: 4px;
+    }
+
+    .thought-rail {
+      flex: 1;
+      min-width: 0;
+      color: var(--cds-text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.62;
       white-space: pre-wrap;
     }
 
@@ -1941,14 +1958,14 @@
 
     function brainSvg(size = 22) {
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <g class="brain-orbit" fill="currentColor" stroke="none">
-          <circle cx="12" cy="0.7" r="1.15"/>
-          <circle cx="23.2" cy="12" r="0.9"/>
-          <circle cx="0.8" cy="12" r="0.9"/>
-        </g>
-        <path class="brain-lobe-l" d="M9.5 2.6a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 3.8 8.1a3 3 0 0 0 .9 2.3A3.2 3.2 0 0 0 3.8 13.1a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19.3a3 3 0 0 0 3-1.2V4.1a3.5 3.5 0 0 0-2.5-1.5Z"/>
-        <path class="brain-lobe-r" d="M14.5 2.6a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20.2 8.1a3 3 0 0 1-.9 2.3A3.2 3.2 0 0 1 20.2 13.1a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19.3a3 3 0 0 1-3-1.2V4.1a3.5 3.5 0 0 1 2.5-1.5Z"/>
-        <path class="brain-synapse" d="M8.3 7.8c.9 0 1.4.5 1.4 1.2M7.2 12.6c1 0 1.9-.3 2.5-1M8.6 15.8c.6-.5 1.2-.7 1.8-.6M15.7 7.8c-.9 0-1.4.5-1.4 1.2M16.8 12.6c-1 0-1.9-.3-2.5-1M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
+        <path d="M9.5 2.6a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 3.8 8.1a3 3 0 0 0 .9 2.3A3.2 3.2 0 0 0 3.8 13.1a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19.3a3 3 0 0 0 3-1.2V4.1a3.5 3.5 0 0 0-2.5-1.5Z"/>
+        <path d="M14.5 2.6a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20.2 8.1a3 3 0 0 1-.9 2.3A3.2 3.2 0 0 1 20.2 13.1a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19.3a3 3 0 0 1-3-1.2V4.1a3.5 3.5 0 0 1 2.5-1.5Z"/>
+        <path class="bf-1" d="M8.3 7.8c.9 0 1.4.5 1.4 1.2"/>
+        <path class="bf-2" d="M7.2 12.6c1 0 1.9-.3 2.5-1"/>
+        <path class="bf-3" d="M8.6 15.8c.6-.5 1.2-.7 1.8-.6"/>
+        <path class="bf-4" d="M15.7 7.8c-.9 0-1.4.5-1.4 1.2"/>
+        <path class="bf-5" d="M16.8 12.6c-1 0-1.9-.3-2.5-1"/>
+        <path class="bf-6" d="M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
       </svg>`;
     }
 
@@ -1977,7 +1994,9 @@
         qdSubmit: "提交",
         preThinkSteps: ["思考中", "思考中", "思考中"],
         preThinkInterrupted: "额度不足",
+        preThought: "静心审题，梳理脉络……",
         thinking: "思考中",
+        thoughtLabel: "思考过程",
         thoughtFor: (s) => `已思考 ${s} 秒`,
         telemetry: (model) => `${model} · 0 tokens`,
         models: [
@@ -2029,7 +2048,9 @@
         qdSubmit: "Submit",
         preThinkSteps: ["Thinking", "Thinking", "Thinking"],
         preThinkInterrupted: "Out of credits",
+        preThought: "Weighing the prompt carefully...",
         thinking: "Thinking",
+        thoughtLabel: "Thinking process",
         thoughtFor: (s) => `Thought for ${s}s`,
         telemetry: (model) => `${model} · 0 tokens`,
         models: [
@@ -2677,14 +2698,46 @@
             requestAnimationFrame(() => animateSentBubble(bubble, sourceRect));
           }
         } else if (turn.type === "prethink") {
-          const row = document.createElement("div");
-          row.className = "pre-think-row";
+          const wrap = document.createElement("article");
+          wrap.className = "assistant-turn";
+          wrap.dataset.preId = turn.id;
           if (turn.active) {
-            row.innerHTML = `<span class="spark-mark is-turn is-working">${brainSvg(22)}</span><span class="pre-think-status shimmer-text">${turn.statusText}</span>`;
+            if (turn.liveThought) {
+              const grp = document.createElement("div");
+              grp.className = "activity-group is-open";
+              grp.setAttribute("data-live", "true");
+              grp.innerHTML = `
+                <div class="activity-toggle">
+                  <span class="shimmer-text">${t().thoughtLabel}</span>
+                </div>
+                <div class="tool-disclosure"><div>
+                  <div class="timeline-row">
+                    <div class="timeline-rail-col">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                      <span class="timeline-rail-line"></span>
+                    </div>
+                    <div class="thought-rail js-pre-thought"></div>
+                  </div>
+                </div></div>
+              `;
+              grp.querySelector(".js-pre-thought").textContent = turn.liveThought;
+              wrap.appendChild(grp);
+            }
+            const statusRow = document.createElement("div");
+            statusRow.className = "turn-status-row";
+            statusRow.innerHTML = `
+              <span class="spark-mark is-working-slot is-working">${brainSvg(20)}</span>
+              <span class="turn-status-text shimmer-text">${t().thinking}</span>
+              <span class="turn-status-elapsed js-pre-elapsed">${turn.elapsed || "0.0s"}</span>
+            `;
+            wrap.appendChild(statusRow);
           } else {
-            row.innerHTML = `<span class="pre-think-interrupted">${t().preThinkInterrupted}</span>`;
+            const paused = document.createElement("div");
+            paused.className = "pre-think-interrupted";
+            paused.textContent = t().preThinkInterrupted;
+            wrap.appendChild(paused);
           }
-          transcriptContent.appendChild(row);
+          transcriptContent.appendChild(wrap);
         } else if (turn.type === "receipt") {
           // Intentionally omitted for clean minimal transcript flow
         } else if (turn.type === "assistant") {
@@ -2692,22 +2745,34 @@
           wrap.className = "assistant-turn";
           wrap.dataset.turnId = turn.id;
 
-          // Thinking Activity Group (Plaude disclosure + shimmer)
+          // Claude Activity Disclosure: streams thought live while thinking, auto-collapses when answer starts
           if (turn.thoughtText) {
             const grp = document.createElement("div");
-            grp.className = "activity-group" + (turn.thoughtOpen ? " is-open" : "");
-            const labelHtml = turn.thinking
-              ? `<span class="shimmer-text">${t().thinking}</span>`
+            const isOpen = turn.thinking ? true : Boolean(turn.thoughtOpen);
+            grp.className = "activity-group" + (isOpen ? " is-open" : "");
+            grp.setAttribute("data-live", turn.thinking ? "true" : "false");
+            const captionHtml = turn.thinking
+              ? `<span class="shimmer-text">${t().thoughtLabel}</span>`
               : `<span>${t().thoughtFor(turn.thoughtSeconds)}</span>`;
             grp.innerHTML = `
               <button type="button" class="activity-toggle">
+                ${captionHtml}
                 <svg class="activity-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
-                ${labelHtml}
               </button>
-              <div class="tool-disclosure"><div><div class="thought-rail"></div></div></div>
+              <div class="tool-disclosure"><div>
+                <div class="timeline-row">
+                  <div class="timeline-rail-col">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span class="timeline-rail-line"></span>
+                  </div>
+                  <div class="thought-rail js-thought-rail"></div>
+                </div>
+              </div></div>
             `;
-            grp.querySelector(".thought-rail").textContent = turn.thoughtText;
+            const rail = grp.querySelector(".js-thought-rail");
+            rail.textContent = turn.thinking ? (turn.liveThought || "") : turn.thoughtText;
             grp.querySelector(".activity-toggle").addEventListener("click", () => {
+              if (turn.thinking) return;
               turn.thoughtOpen = !turn.thoughtOpen;
               grp.classList.toggle("is-open", turn.thoughtOpen);
             });
@@ -2715,33 +2780,37 @@
           }
 
           // Streaming or Settled Prose
-          const prose = document.createElement("div");
-          prose.className = "claude-prose";
-          if (turn.streaming) {
-            for (const tok of turn.streamTokens) {
-              const span = document.createElement("span");
-              span.className = "stream-word";
-              span.textContent = tok;
-              prose.appendChild(span);
+          if (!turn.thinking) {
+            const prose = document.createElement("div");
+            prose.className = "claude-prose";
+            if (turn.streaming) {
+              for (const tok of turn.streamTokens) {
+                const span = document.createElement("span");
+                span.className = "stream-word";
+                span.textContent = tok;
+                prose.appendChild(span);
+              }
+            } else {
+              prose.innerHTML = renderRichMarkdown(turn.fullText);
+              wireCodeCopyButtons(prose);
             }
-          } else if (!turn.thinking) {
-            prose.innerHTML = renderRichMarkdown(turn.fullText);
-            wireCodeCopyButtons(prose);
+            wrap.appendChild(prose);
           }
-          wrap.appendChild(prose);
 
-          // Turn Status / Footer
+          // Claude TurnStatus (20px working brain + live timer -> 30px settled brain + actions + 0 tokens)
           if (turn.thinking || turn.streaming) {
             const workingRow = document.createElement("div");
-            workingRow.className = "turn-footer";
-            workingRow.innerHTML = `<span class="spark-mark is-turn is-working">${sparkSvg(20)}</span>`;
+            workingRow.className = "turn-status-row";
+            workingRow.innerHTML = turn.thinking
+              ? `<span class="spark-mark is-working-slot is-working">${brainSvg(20)}</span><span class="turn-status-text shimmer-text">${t().thinking}</span><span class="turn-status-elapsed js-turn-elapsed">${turn.elapsed || "0.0s"}</span>`
+              : `<span class="spark-mark is-working-slot is-working">${brainSvg(20)}</span>`;
             wrap.appendChild(workingRow);
           } else {
             const footer = document.createElement("div");
             footer.className = "turn-footer";
             footer.innerHTML = `
               <div class="turn-footer-left">
-                <button type="button" class="spark-mark is-turn" title="Human">${sparkSvg(22)}</button>
+                <button type="button" class="spark-mark is-settled-slot" title="Human">${brainSvg(30)}</button>
                 <div class="response-actions">
                   <button type="button" class="action-icon js-copy" title="Copy">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -2763,7 +2832,7 @@
             const copyBtn = footer.querySelector(".js-copy");
             copyBtn.addEventListener("click", () => {
               navigator.clipboard.writeText(turn.fullText).catch(() => {});
-              copyBtn.style.color = "var(--cds-clay)";
+              copyBtn.style.color = "var(--cds-text-primary)";
               setTimeout(() => { copyBtn.style.color = ""; }, 900);
             });
 
@@ -2821,30 +2890,46 @@
       state.busy = true;
       updateComposerState();
 
-      const steps = t().preThinkSteps;
+      const started = performance.now();
+      const preThoughtFull = t().preThought;
+      const preTokens = tokenizeForWordFade(preThoughtFull);
       const pre = {
         id: "pt_" + Date.now(),
         type: "prethink",
         active: true,
-        statusText: steps[0]
+        liveThought: "",
+        elapsed: "0.0s"
       };
       sess.turns.push(pre);
       renderTranscript();
 
-      setTimeout(() => {
-        pre.statusText = steps[1];
-        renderTranscript();
-      }, 720);
+      // Live tabular timer matching Claude TurnStatus
+      const clock = setInterval(() => {
+        pre.elapsed = ((performance.now() - started) / 1000).toFixed(1) + "s";
+        const el = transcriptContent.querySelector(`[data-pre-id="${pre.id}"] .js-pre-elapsed`);
+        if (el) el.textContent = pre.elapsed;
+      }, 100);
+
+      // Stream live thought text after 420ms (matches Plaude: keep only bottom status until thought text arrives)
+      let tIdx = 0;
+      const streamPre = () => {
+        if (!pre.active || tIdx >= preTokens.length) return;
+        pre.liveThought += preTokens[tIdx++];
+        if (tIdx === 1) {
+          renderTranscript();
+        } else {
+          const rail = transcriptContent.querySelector(`[data-pre-id="${pre.id}"] .js-pre-thought`);
+          if (rail) rail.textContent = pre.liveThought;
+        }
+        setTimeout(streamPre, 75 + Math.random() * 65);
+      };
+      setTimeout(streamPre, 420);
 
       setTimeout(() => {
-        pre.statusText = steps[2];
-        renderTranscript();
-      }, 1480);
-
-      setTimeout(() => {
+        clearInterval(clock);
         pre.active = false;
         openQuotaChallenge(question);
-      }, 2150);
+      }, 1950);
     }
 
     function submitPrompt() {
@@ -2886,9 +2971,9 @@
 
       const model = currentModel();
       const effort = currentEffort();
-      const thinkDuration = Math.max(950, effort.delay);
+      const thinkDuration = Math.max(1150, effort.delay);
       const thoughtText = t().thoughts[model.id] || t().thoughts["human-4.5"];
-      const thoughtSec = (thinkDuration / 1000).toFixed(1);
+      const started = performance.now();
 
       const turn = {
         id: "a_" + Date.now(),
@@ -2897,7 +2982,9 @@
         watts: effort.watts,
         originalQuestion: pq.question,
         thoughtText,
-        thoughtSeconds: thoughtSec,
+        liveThought: "",
+        elapsed: "0.0s",
+        thoughtSeconds: (thinkDuration / 1000).toFixed(1),
         thoughtOpen: false,
         thinking: true,
         streaming: false,
@@ -2908,8 +2995,35 @@
       sess.turns.push(turn);
       renderTranscript();
 
+      // Live tabular timer + live thought text streaming (auto-collapses when answer starts)
+      const thinkClock = setInterval(() => {
+        const sec = ((performance.now() - started) / 1000).toFixed(1);
+        turn.elapsed = sec + "s";
+        turn.thoughtSeconds = sec;
+        const el = transcriptContent.querySelector(`[data-turn-id="${turn.id}"] .js-turn-elapsed`);
+        if (el) el.textContent = turn.elapsed;
+      }, 100);
+
+      const thoughtTokens = tokenizeForWordFade(thoughtText);
+      const perThoughtMs = Math.max(28, Math.floor((thinkDuration - 260) / Math.max(1, thoughtTokens.length)));
+      let thIdx = 0;
+      const streamThought = () => {
+        if (!turn.thinking || thIdx >= thoughtTokens.length) return;
+        turn.liveThought += thoughtTokens[thIdx++];
+        const rail = transcriptContent.querySelector(`[data-turn-id="${turn.id}"] .js-thought-rail`);
+        if (rail) {
+          rail.textContent = turn.liveThought;
+          scrollToBottom();
+        }
+        setTimeout(streamThought, perThoughtMs);
+      };
+      setTimeout(streamThought, 160);
+
       const beginStream = () => {
+        clearInterval(thinkClock);
+        turn.thoughtSeconds = Math.max(0.5, (performance.now() - started) / 1000).toFixed(1);
         turn.thinking = false;
+        turn.thoughtOpen = false;
         turn.streaming = true;
         renderTranscript();
 
