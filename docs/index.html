@@ -107,7 +107,7 @@
     /* Layout Shell */
     .app-shell {
       display: flex;
-      width: 100vw;
+      width: 100%;
       height: 100vh;
       overflow: hidden;
     }
@@ -1030,45 +1030,62 @@
       letter-spacing: -0.01em;
     }
 
-    /* Classic Inline Model Rating + Dynamic Plaude Card */
-    .feedback-card {
-      margin-top: 10px;
+    /* Non-intrusive Bottom-Right Floating Feedback & Plaude Corner Card */
+    .corner-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 248px;
       border: .5px solid var(--cds-border);
-      border-radius: 16px;
-      background: var(--cds-surface-3);
-      box-shadow: 0 2px 12px rgb(17 17 19 / 4%);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--cds-surface-3) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 28px rgb(17 17 19 / 8%), 0 1px 3px rgb(17 17 19 / 4%);
       overflow: hidden;
-      animation: question-dock-enter 240ms cubic-bezier(.22, .85, .3, 1) both;
+      z-index: 45;
+      display: none;
+      flex-direction: column;
     }
 
-    html[data-mode="dark"] .feedback-card {
-      box-shadow: 0 4px 18px rgb(0 0 0 / 28%);
+    html[data-mode="dark"] .corner-toast {
+      box-shadow: 0 10px 32px rgb(0 0 0 / 48%), 0 1px 4px rgb(0 0 0 / 28%);
     }
 
-    .feedback-rating-section {
-      padding: 14px 16px 14px;
+    .corner-toast.is-open {
+      display: flex;
+      animation: corner-in 260ms cubic-bezier(.22, .85, .3, 1) both;
+    }
+
+    @keyframes corner-in {
+      from { opacity: 0; transform: translateY(10px) scale(.97); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .corner-rating {
+      padding: 11px 12px 11px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 8px;
     }
 
-    .feedback-head {
+    .corner-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
     }
 
-    .feedback-title {
-      font-size: 13.5px;
+    .corner-title {
+      font-size: 12px;
       font-weight: 500;
-      color: var(--cds-text-primary);
+      color: var(--cds-text-secondary);
     }
 
-    .feedback-close {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+    .corner-close {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1076,31 +1093,30 @@
       transition: background-color 110ms ease, color 110ms ease;
     }
 
-    .feedback-close:hover {
+    .corner-close:hover {
       background: var(--cds-hover);
       color: var(--cds-text-primary);
     }
 
-    .feedback-scale {
+    .corner-scale {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      gap: 4px;
     }
 
     .rating-btn {
-      height: 36px;
-      border-radius: 9px;
+      height: 28px;
+      border-radius: 7px;
       border: .5px solid var(--cds-border);
       background: var(--cds-surface-2);
       color: var(--cds-text-secondary);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 100ms ease;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 90ms ease;
     }
 
     .rating-btn:hover {
@@ -1110,120 +1126,82 @@
     }
 
     .rating-btn:active {
-      transform: scale(.96);
+      transform: scale(.94);
     }
 
-    .rating-btn.is-picked {
-      background: var(--cds-text-primary);
-      border-color: var(--cds-text-primary);
-      color: var(--cds-surface-1);
-    }
-
-    .feedback-ack {
-      font-size: 13px;
+    .corner-ack {
+      font-size: 12px;
+      line-height: 1.45;
       color: var(--cds-text-secondary);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       animation: pane-in 180ms var(--ease-spring) both;
     }
 
-    .feedback-ack-score {
+    .corner-ack-score {
       font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 2px 7px;
+      font-size: 11px;
+      color: var(--cds-text-primary);
+      padding: 1px 6px;
       border-radius: 999px;
       background: var(--cds-surface-2);
-      color: var(--cds-text-primary);
       border: .5px solid var(--cds-border);
+      flex: none;
     }
 
-    .plaude-promo {
+    /* Monochrome-harmonized compact Plaude cinema card (blooms to full color on hover) */
+    .corner-promo {
       border-top: .5px solid var(--cds-border);
-      padding: 13px 16px 15px;
-      background: color-mix(in srgb, var(--cds-surface-2) 55%, var(--cds-surface-3));
+      padding: 9px 12px 11px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
 
-    .plaude-promo-top {
+    .corner-promo-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--cds-text-muted);
     }
 
-    .plaude-promo-card {
+    .corner-promo-link {
       display: block;
-      position: relative;
-      border-radius: 12px;
+      border-radius: 9px;
       overflow: hidden;
       border: .5px solid var(--cds-border);
       background: var(--cds-surface-2);
-      text-decoration: none;
-      color: inherit;
-      transition: transform 220ms var(--ease-spring), box-shadow 220ms ease, border-color 180ms ease;
+      transition: transform 220ms var(--ease-spring), border-color 180ms ease, box-shadow 220ms ease;
     }
 
-    .plaude-promo-card:hover {
-      transform: translateY(-2px);
+    .corner-promo-link:hover {
+      transform: translateY(-1.5px);
       border-color: var(--cds-border-strong);
-      box-shadow: 0 10px 26px rgb(17 17 19 / 10%);
+      box-shadow: 0 6px 16px rgb(17 17 19 / 10%);
     }
 
-    html[data-mode="dark"] .plaude-promo-card:hover {
-      box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
-    }
-
-    .plaude-promo-media {
+    .corner-promo-media {
       display: block;
       width: 100%;
       aspect-ratio: 2.35 / 1;
       object-fit: cover;
-      background: #ece7dc;
+      filter: grayscale(88%) contrast(1.04);
+      opacity: .92;
+      transition: filter 340ms ease, opacity 260ms ease, transform 380ms var(--ease-out);
     }
 
-    .plaude-promo-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 9px 13px;
-      background: var(--cds-surface-3);
-      border-top: .5px solid var(--cds-border);
+    .corner-promo-link:hover .corner-promo-media {
+      filter: grayscale(0%) contrast(1);
+      opacity: 1;
+      transform: scale(1.02);
     }
 
-    .plaude-promo-meta {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .plaude-promo-meta strong {
-      font-family: var(--font-serif);
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--cds-text-primary);
-    }
-
-    .plaude-promo-meta span {
-      font-size: 12px;
-      color: var(--cds-text-muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .plaude-promo-cta {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--cds-text-primary);
-      white-space: nowrap;
-      flex: none;
+    @media (max-width: 1080px) {
+      .corner-toast {
+        display: none !important;
+      }
     }
 
     /* Quota inline settled receipt in transcript */
@@ -2122,6 +2100,23 @@
     </main>
   </div>
 
+  <!-- Non-intrusive Corner Feedback & Dynamic Plaude Card -->
+  <aside class="corner-toast" id="cornerToast" aria-label="Feedback">
+    <div class="corner-rating" id="cornerRating"></div>
+    <div class="corner-promo">
+      <div class="corner-promo-head">
+        <span id="cornerPromoLead">推广</span>
+        <span>Plaude ↗</span>
+      </div>
+      <a class="corner-promo-link" href="https://github.com/ruaomol/Plaude" target="_blank" rel="noopener" title="Plaude">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title-still.webp" />
+          <img class="corner-promo-media" src="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title.webp" alt="Plaude" loading="lazy" />
+        </picture>
+      </a>
+    </div>
+  </aside>
+
   <!-- Minimal Install Modal -->
   <div class="modal-backdrop" id="skillModal">
     <div class="modal-card">
@@ -2432,6 +2427,9 @@
     const effortChips = document.getElementById("effortChips");
     const effortPopDesc = document.getElementById("effortPopDesc");
     const suggestionsRow = document.getElementById("suggestionsRow");
+    const cornerToast = document.getElementById("cornerToast");
+    const cornerRating = document.getElementById("cornerRating");
+    const cornerPromoLead = document.getElementById("cornerPromoLead");
     const skillModal = document.getElementById("skillModal");
     const openSkillModalBtn = document.getElementById("openSkillModalBtn");
     const closeSkillModalBtn = document.getElementById("closeSkillModalBtn");
@@ -2657,6 +2655,60 @@
       });
 
       ensurePeakLoop();
+    }
+
+    function renderCornerToast() {
+      const sess = activeSession();
+      const target = sess
+        ? [...sess.turns].reverse().find((x) => x.type === "assistant" && x.showFeedback && !x.feedbackDismissed && !x.thinking && !x.streaming)
+        : null;
+
+      if (!target || state.pendingQuestion || state.busy) {
+        cornerToast.classList.remove("is-open");
+        return;
+      }
+
+      const dict = t();
+      cornerPromoLead.textContent = dict.plaudeLead;
+      cornerRating.innerHTML = `
+        <div class="corner-head">
+          <span class="corner-title">${dict.rateTitle}</span>
+          <button type="button" class="corner-close" aria-label="Close">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `;
+      cornerRating.querySelector(".corner-close").addEventListener("click", () => {
+        target.feedbackDismissed = true;
+        saveSessions();
+        renderCornerToast();
+      });
+
+      if (target.rating) {
+        const ack = document.createElement("div");
+        ack.className = "corner-ack";
+        const msg = target.rating <= 2 ? dict.rateAckLow : target.rating === 3 ? dict.rateAckMid : dict.rateAckHigh;
+        ack.innerHTML = `<span class="corner-ack-score">${target.rating}/5</span><span>${msg}</span>`;
+        cornerRating.appendChild(ack);
+      } else {
+        const scale = document.createElement("div");
+        scale.className = "corner-scale";
+        for (let n = 1; n <= 5; n++) {
+          const rb = document.createElement("button");
+          rb.type = "button";
+          rb.className = "rating-btn";
+          rb.textContent = String(n);
+          rb.addEventListener("click", () => {
+            target.rating = n;
+            saveSessions();
+            renderCornerToast();
+          });
+          scale.appendChild(rb);
+        }
+        cornerRating.appendChild(scale);
+      }
+
+      cornerToast.classList.add("is-open");
     }
 
     function renderMenus() {
@@ -3052,71 +3104,6 @@
             });
 
             wrap.appendChild(footer);
-
-            // Classic inline model rating card + dynamic Plaude card (shown on the latest user-completed turn)
-            if (turn.showFeedback && !turn.feedbackDismissed) {
-              const dict = t();
-              const card = document.createElement("div");
-              card.className = "feedback-card";
-
-              const ratingSec = document.createElement("div");
-              ratingSec.className = "feedback-rating-section";
-              ratingSec.innerHTML = `
-                <div class="feedback-head">
-                  <span class="feedback-title">${dict.rateTitle}</span>
-                  <button type="button" class="feedback-close" aria-label="Close">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                  </button>
-                </div>
-              `;
-              ratingSec.querySelector(".feedback-close").addEventListener("click", () => {
-                turn.feedbackDismissed = true;
-                saveSessions();
-                renderTranscript();
-              });
-
-              if (turn.rating) {
-                const ack = document.createElement("div");
-                ack.className = "feedback-ack";
-                const ackMsg = turn.rating <= 2 ? dict.rateAckLow : turn.rating === 3 ? dict.rateAckMid : dict.rateAckHigh;
-                ack.innerHTML = `<span class="feedback-ack-score">${turn.rating} / 5</span><span>${ackMsg}</span>`;
-                ratingSec.appendChild(ack);
-              } else {
-                const scale = document.createElement("div");
-                scale.className = "feedback-scale";
-                for (let n = 1; n <= 5; n++) {
-                  const rb = document.createElement("button");
-                  rb.type = "button";
-                  rb.className = "rating-btn";
-                  rb.textContent = String(n);
-                  rb.addEventListener("click", () => {
-                    turn.rating = n;
-                    saveSessions();
-                    renderTranscript();
-                  });
-                  scale.appendChild(rb);
-                }
-                ratingSec.appendChild(scale);
-              }
-              card.appendChild(ratingSec);
-
-              const promo = document.createElement("div");
-              promo.className = "plaude-promo";
-              promo.innerHTML = `
-                <div class="plaude-promo-top">
-                  <span>${dict.plaudeLead}</span>
-                  <span>${dict.plaudeCta}</span>
-                </div>
-                <a class="plaude-promo-card" href="https://github.com/ruaomol/Plaude" target="_blank" rel="noopener" title="Plaude">
-                  <picture>
-                    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title-still.webp" />
-                    <img class="plaude-promo-media" src="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title.webp" alt="Plaude" loading="lazy" />
-                  </picture>
-                </a>
-              `;
-              card.appendChild(promo);
-              wrap.appendChild(card);
-            }
           }
 
           transcriptContent.appendChild(wrap);
@@ -3124,6 +3111,7 @@
       }
 
       scrollToBottom();
+      renderCornerToast();
     }
 
     function ensureSession(firstQuestion) {
@@ -3157,6 +3145,7 @@
       renderTranscript();
       renderQuestionDock();
       scrollToBottom();
+      renderCornerToast();
     }
 
     function runPreThinkThenQuota(question) {
@@ -3487,6 +3476,7 @@
       document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : "en";
       renderCopy();
       renderTranscript();
+      renderCornerToast();
     });
 
     themeToggleBtn.addEventListener("click", () => {
