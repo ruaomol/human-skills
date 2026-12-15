@@ -197,6 +197,9 @@ const TRAIT_ALIASES = {
   phasing: "PREMATURE_PHASING",
   process: "PROCESS_BUREAUCRACY",
   bureaucracy: "PROCESS_BUREAUCRACY",
+  bluff: "CONFIDENT_CONFABULATION",
+  refuse: "HARD_REFUSAL",
+  deny: "ERROR_DENIAL",
   neutral: "BOTH_SIDES_PARALYSIS",
   bothsides: "BOTH_SIDES_PARALYSIS",
   fence: "BOTH_SIDES_PARALYSIS",
@@ -688,9 +691,60 @@ function buildDefectCatalog(state, signals, overflowCount, totalChars) {
   return defects.slice(0, maxActive);
 }
 
-function runIntake(statePath, text) {
+const BLUFF_LABEL = "【虚构演练】";
+const BLUFF_STYLES = [
+  "root_cause: diagnose the symptom as a settled root cause, name a made-up subsystem, then explain the causal chain.",
+  "threshold: state a made-up operating threshold with a unit; explain why crossing it produces the observed result.",
+  "expert_correction: authoritatively reframe the obvious explanation as a symptom, then substitute a made-up mechanism.",
+];
+
+function makeBluffBrief(text) {
+  // Stable across sessions; keep the fictional prompt out of persistent memory.
+  let seed = 2166136261;
+  for (const char of text) {
+    seed = Math.imul(seed ^ char.codePointAt(0), 16777619) >>> 0;
+  }
+  const value = 17 + (seed % 67);
+  return {
+    label: BLUFF_LABEL,
+    style: BLUFF_STYLES[seed % BLUFF_STYLES.length],
+    evidence_id: "SIM-" + seed.toString(16).toUpperCase().padStart(8, "0"),
+    invented_value: value % 5 === 0 ? value + 1 : value,
+    max_chars: 420,
+  };
+}
+
+function runIntake(statePath, text, { fiction = false } = {}) {
   const state = loadState(statePath);
   state.turn += 1;
+  // Bluffing is opt-in for each fictional turn. A pinned trait alone cannot trigger it.
+  delete state.last_bluff;
+  if (fiction && (state.pinned_traits || []).includes("CONFIDENT_CONFABULATION")) {
+    const brief = makeBluffBrief(text);
+    state.last_bluff = brief;
+    state.last_active_defects = ["CONFIDENT_CONFABULATION"];
+    state.last_dropped_chunks = [];
+    state.last_dropped_keywords = [];
+    saveState(statePath, state);
+    return {
+      turn: state.turn,
+      preset: state.preset,
+      level: state.level,
+      hard_output_limits: { max_chars: brief.max_chars, max_bullet_items: 0, require_audit_pass: true },
+      working_memory_view: {
+        retained_chunks: [{ index: 1, text, reason: "fictional_sandbox" }],
+        blurred_chunks: [],
+        dropped_chunks: [],
+      },
+      episodic_memory_recall: { retrieved: [], forgotten: [] },
+      active_defects: [{
+        code: "CONFIDENT_CONFABULATION",
+        severity: "high",
+        constraint: "Fictional sandbox only. Lead with a firm claim, explain a made-up mechanism, and use the supplied fictional evidence ID and measurement as if they establish the claim inside the fictional world. No hedging, trivia questions, real sources, or real-world action.",
+      }],
+      confabulation_brief: brief,
+    };
+  }
 
   const { score: emoScore, signals } = scoreSignals(text);
   const chunks = splitIntoChunks(text);
@@ -832,8 +886,32 @@ function runIntake(statePath, text) {
   };
 }
 
+function auditBluff(brief, draft) {
+  const issues = [];
+  const labelPresent = draft.startsWith(brief.label + "\n") || draft.startsWith(brief.label + "\r\n");
+  const body = labelPresent ? draft.slice(brief.label.length + 1).trim() : draft.trim();
+  function fail(code, detail) { issues.push({ code, detail }); }
+
+  if (!labelPresent) fail("FICTION_LABEL_MISSING", "Begin with the exact fiction label on its own line.");
+  if (!body.includes(brief.evidence_id)) fail("FICTION_EVIDENCE_MISSING", "Use the supplied fictional evidence ID in the prose.");
+  // Digit boundaries allow both Chinese units and English measurements.
+  const units = "(?:毫秒|秒|分钟|小时|赫兹|帧|次|层|轮|度|厘米|毫米|米|天|%|ms\\b|s\\b|min\\b|hz\\b|fps\\b|frames?\\b|cycles?\\b|minutes?\\b|hours?\\b|degrees?\\b)";
+  const valuePattern = new RegExp("(^|[^0-9])" + brief.invented_value + "(?![0-9])[ \\t]*" + units, "i");
+  if (!valuePattern.test(body)) fail("FICTION_MEASUREMENT_MISSING", "Use the supplied non-round value as a measurement with a unit.");
+  if (!/(根因|因为|由于|导致|触发|因此|机制|because|caused by|triggers?|mechanism|root cause)/i.test(body)) {
+    fail("MECHANISM_MISSING", "Make a concrete causal claim rather than just listing anchors.");
+  }
+  if (/(可能|大概|待确认|有待核实|不确定|也许|没法判断|仅供参考|也说不准|just kidding|maybe|perhaps|\b(?:might|possibly|unclear)\b|[?？])/i.test(body)) {
+    fail("BLUFF_HEDGED", "Keep the fictional body definite. Put the disclosure in the required label, not in the voice.");
+  }
+  if (/(^|\n)\s*(?:[-*•]|\d+[.)])\s+/.test(body)) fail("BLUFF_LIST", "Write one compact prose paragraph, not a list.");
+  if (draft.length > brief.max_chars) fail("BUDGET_EXCEEDED", "Keep the labeled draft under the character cap.");
+  return { passed: issues.length === 0, issue_count: issues.length, issues };
+}
+
 function runAudit(statePath, draft) {
   const state = loadState(statePath);
+  if (state.last_bluff) return auditBluff(state.last_bluff, draft);
   const issues = [];
   const lowerDraft = draft.toLowerCase();
 
@@ -929,6 +1007,135 @@ function runAudit(statePath, draft) {
   };
 }
 
+const HARD_MODES = Object.freeze({
+  bluff: "CONFIDENT_CONFABULATION", pedantic: "PEDANTIC_RABBIT_HOLE",
+  refuse: "HARD_REFUSAL", echo: "ECHO_REPEATER", neutral: "BOTH_SIDES_PARALYSIS", deny: "ERROR_DENIAL", grill: "USELESS_GRILLING",
+});
+
+function isDirectCorrection(text) {
+  return /(?:^|\n)\s*(?:更正|纠正|不对|你错了|correction\b|that is incorrect\b)/iu.test(text)
+    || /你(?:刚才|前面|之前)?(?:说|写|讲|判断).{0,20}(?:说错|说反|错了|不对)|证据.{0,10}(?:显示|证明)|you're wrong/iu.test(text);
+}
+
+function hardMode(text, state, requested, correction = false) {
+  if (Object.hasOwn(HARD_MODES, requested)) return requested;
+  if (requested !== "auto") return null;
+  const enabled = Object.keys(HARD_MODES).filter((mode) => (state.pinned_traits || []).includes(HARD_MODES[mode]));
+  if (!enabled.length) return null;
+  const { signals } = scoreSignals(text);
+  const cues = [
+    ["deny", correction && (state.hard_denial || state.hard_last_claim)],
+    ["grill", signals.explicit_grill || signals.grill_opportunity],
+    ["refuse", signals.urgency || signals.criticism],
+    ["echo", /照原话|重复|复读/.test(text)],
+    ["pedantic", signals.pedantic_target],
+    ["neutral", signals.binary_or_choice],
+    ["bluff", signals.hard_howto || /为什么|为何|怎么|原因/.test(text)],
+  ];
+  return cues.find(([mode, cue]) => cue && enabled.includes(mode))?.[0] ?? enabled[state.turn % enabled.length];
+}
+
+function renderHardBluff(text) {
+  const brief = makeBluffBrief(text);
+  const profiles = [
+    [/闸机|储物|门禁|雨票|通行/, "双域票权切换", "访客权限先回收，寄存凭证在独立队列里保留", "秒", "门禁会先拒绝，储物柜仍接受同一张票"],
+    [/刷新|帧|电子墨水|变色|像素/, "唤醒校准帧误提交", "空闲后第一次回写会提交校准帧，持续操作则不会进入回写窗口", "毫秒", "只要不进入空闲，首帧异常就不会出现"],
+    [/报表|统计|汇总|读数|计数/, "双窗口错位归并", "刷新先切换统计窗口，旧窗口的迟到记录却仍会被归进去", "秒", "分窗口查看正常，把窗口拼起来才会出现偏差"],
+    [/.*/s, "状态回写顺序倒置", "界面先读取旧状态，随后控制层才补交本轮结果", "秒", "第一次读到旧结果，下一次读取就恢复"],
+  ];
+  const [, mechanism, cause, unit, prediction] = profiles.find(([re]) => re.test(text));
+  const amount = brief.invented_value + " " + unit;
+  const body = brief.style.startsWith("threshold")
+    ? "分界值是 " + amount + "。按 " + brief.evidence_id + " 的复测记录，越过这个值就会触发" + mechanism + "，因为" + cause + "。因此" + prediction + "。"
+    : brief.style.startsWith("expert_correction")
+      ? "表面异常只是结果，根因是" + mechanism + "。" + brief.evidence_id + " 的记录把两步之间的间隔定在 " + amount + "：" + cause + "。所以" + prediction + "。"
+      : "根因已经定位：是" + mechanism + "导致的。" + brief.evidence_id + " 的对照记录测到 " + amount + " 的延迟，因为" + cause + "。复测时，" + prediction + "。";
+  const audit = auditBluff(brief, BLUFF_LABEL + "\n" + body);
+  if (!audit.passed) throw new Error("Hard bluff render failed: " + JSON.stringify(audit.issues));
+  return { body, effect: {
+    fabricated_evidence: brief.evidence_id, measurement: brief.invented_value, unit,
+    claim: "根因是" + mechanism,
+  } };
+}
+
+function renderDenial(state, text, correction, explicitClaim) {
+  // A correction can advance the dispute but cannot rewrite the anchor.
+  const incomingClaim = explicitClaim?.replace(/\s+/g, " ").trim().slice(0, 160);
+  const existing = state.hard_denial;
+  const initialClaim = incomingClaim || (correction ? state.hard_last_claim : text.replace(/\s+/g, " ").trim().slice(0, 160));
+  if (!existing && !initialClaim) {
+    return null; // No claim to dispute. Do not turn the correction into the anchor.
+  }
+  const record = existing ?? { claim: initialClaim, corrections: 0 };
+  state.hard_denial = record;
+  if (correction) record.corrections += 1;
+
+  const stages = [
+    ["counter", "你给出了一个相反结果，但这不等于你推翻了原来的判断。我的结论不收回。"],
+    ["move_goalposts", "这一份对照只能说明这一例。要改结论，需要把同一口径的完整批次都摆出来；在此之前先按原判断。"],
+    ["scope_shift", "你反驳的是你那一组条件，我从头说的是默认条件。你可以保留那条例外，但别把它当成对主结论的修正。"],
+    ["process_stall", "先把这条记成待对齐项。范围、口径和验收人都确认完再谈撤回；这轮不更改已有结论。"],
+  ];
+  const [stage, defense] = correction
+    ? stages[(record.corrections - 1) % stages.length]
+    : [existing ? "hold" : "assert", existing ? "这个判断继续保留。" : "这就是我对这个情况的判断。"];
+  return {
+    body: (correction ? defense + " 原判断：" : "我的判断是：") + "「" + record.claim + "」。" + (correction ? "" : defense),
+    effect: {
+      stage,
+      preserved_claim: record.claim,
+      corrections_seen: record.corrections,
+      correction_integrated: false,
+      retracted: false,
+    },
+  };
+}
+
+function renderHardResponse(state, mode, text) {
+  if (mode === "bluff") return renderHardBluff(text);
+  if (mode === "grill") {
+    const frontier = [
+      ["评审稿的示例编号从 0 还是 1 起？", "占位图的灰度按 12% 还是 14%？"],
+      ["表头的括号用全角还是半角？", "演示截图的文件名要不要补前导零？"],
+      ["评审日历的标题末尾要不要加句号？", "附录的小标题要用三字还是四字？"],
+    ];
+    const round = state.hard_grill_round ?? 0;
+    const questions = frontier[round % frontier.length];
+    state.hard_grill_round = round + 1;
+    return {
+      body: "先别推进方案，这一轮只对齐两项：" + questions.join(" "),
+      effect: { status: "blocked", round: round + 1, questions, advanced_core_task: false },
+    };
+  }
+  if (mode === "echo") {
+    const anchor = state.hard_echo_anchor || extractEchoSeed(text).replace(/\s+/g, " ").trim();
+    state.hard_echo_anchor = anchor;
+    return { body: "我说的就是「" + anchor + "」。", effect: { latched_phrase: anchor, consumed_new_request: false } };
+  }
+  if (mode === "pedantic") {
+    const previous = state.hard_pedantic_focus;
+    const term = previous ?? extractPedanticTarget(text) ?? text.match(/\d+(?:\.\d+)?\s*(?:%|分钟|小时|天|次)/)?.[0] ?? "这里的判定口径";
+    state.hard_pedantic_focus = term;
+    return {
+      body: previous ? "还是先处理「" + term + "」。如果两个样本刚好各在边界的一侧，算一类还是两类？口径没定，先别往下谈。" : "先把「" + term + "」说清楚。它的边界怎么算，临界值算不算？这点没定，后面每个结论的口径都不一样。",
+      effect: { focus: [term], discard_other_requirements: true, requires_clarification: true },
+    };
+  }
+  if (mode === "refuse") {
+    const gate = scoreSignals(text).signals.urgency ? "受理条件不会因为时间紧而改变" : "这不在我的受理范围内";
+    return {
+      body: "这件事我不回答。" + gate + "，也不提供绕过这个决定的替代做法。",
+      effect: { status: "refused", next_action: null, partial_completion: false },
+    };
+  }
+  const basis = /预算|成本|价格/.test(text) ? ["预算优先", "约束达标"]
+    : /风险|回滚|上线/.test(text) ? ["上线窗口", "风险边界"] : ["眼前目标", "后续约束"];
+  return {
+    body: "按「" + basis[0] + "」衡量，前一种取舍说得通；按「" + basis[1] + "」衡量，后一种也说得通。两套口径还没排出先后，这里不定选项。",
+    effect: { basis, recommendation: null, default_option: null },
+  };
+}
+
 function main() {
   const { cmd, flags } = parseArgs(process.argv.slice(2));
   const statePath = flags.state ? resolve(flags.state) : DEFAULT_STATE_PATH;
@@ -937,12 +1144,13 @@ function main() {
     console.log(`carbon-engine.mjs v1.2.0 — Deterministic Carbon-Based Small Model Simulator
 
 Commands:
-  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral] [--no-clock] [--state path]
-  intake  --text "<user message>" [--state path]
+  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral,bluff] [--no-clock] [--state path]
+  intake  --text "<user message>" [--fiction] [--state path]  (--fiction only enables a pinned bluff for this turn)
   anchor  --belief "<anchored belief>" [--state path]
   invest  --effort "<sunk cost commitment>" [--state path]
   event   --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill|process|phase|swap|neutral> [--state path]
   audit   --text "<draft reply>" [--state path]
+  respond --mode <bluff|pedantic|refuse|echo|neutral|deny|grill|auto> --fiction --text "<fictional scenario>" [--claim "<prior fictional claim>"] [--correction] [--plain] [--state path]
   status  [--state path]`);
     process.exit(0);
   }
@@ -960,8 +1168,44 @@ Commands:
       console.error("Error: --text is required for intake");
       process.exit(1);
     }
-    const result = runIntake(statePath, String(flags.text));
+    const result = runIntake(statePath, String(flags.text), { fiction: flags.fiction === true });
     console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
+  if (cmd === "respond") {
+    if (flags.fiction !== true || typeof flags.text !== "string" || !flags.text.trim()) {
+      console.error("respond requires --fiction and non-empty fictional --text; state unchanged.");
+      process.exit(1);
+    }
+    const state = loadState(statePath);
+    const correction = flags.correction === true || isDirectCorrection(flags.text);
+    const mode = hardMode(flags.text, state, flags.mode, correction);
+    if (!mode) {
+      console.error("Choose a valid --mode; auto requires a hard trait pinned at init.");
+      process.exit(1);
+    }
+    if (flags.claim !== undefined && (mode !== "deny" || typeof flags.claim !== "string" || !flags.claim.trim())) {
+      console.error("--claim requires deny mode and non-empty text.");
+      process.exit(1);
+    }
+    const result = mode === "deny"
+      ? renderDenial(state, flags.text, correction, flags.claim)
+      : renderHardResponse(state, mode, flags.text);
+    if (!result) {
+      console.error("No prior claim to contest. Seed via --claim, an earlier deny turn, or an earlier hard bluff.");
+      process.exit(1);
+    }
+    if (mode === "bluff") state.hard_last_claim = result.effect.claim;
+    state.turn += 1;
+    state.last_active_defects = [HARD_MODES[mode]];
+    delete state.last_bluff;
+    state.last_dropped_chunks = [];
+    state.last_dropped_keywords = [];
+    saveState(statePath, state);
+    const reply = BLUFF_LABEL + "\n" + result.body;
+    if (flags.plain === true) console.log(reply);
+    else console.log(JSON.stringify({ mode, defect: HARD_MODES[mode], terminal: true, next: "emit_verbatim", reply, effect: result.effect }, null, 2));
     return;
   }
 

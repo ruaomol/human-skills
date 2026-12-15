@@ -10,6 +10,6 @@
   },
   "scripts": {
     "check-frontmatter": "node scripts/check-frontmatter.mjs",
-    "test": "node scripts/test-engine.mjs"
+    "test": "node scripts/test-engine.mjs && node scripts/test-auto-turn.mjs"
   }
 }
