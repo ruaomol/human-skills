@@ -38,7 +38,7 @@ Use each skill on its own or combine them. For example, let `human-skills` decid
 <a href="https://ruaomol.github.io/human-skills/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/human-skills-still.webp">
-    <img src="./assets/human-skills.webp" alt="Visit the Human Skills website" width="100%">
+    <img src="./assets/human-skills-portraits.webp" alt="Visit the Human Skills website" width="100%">
   </picture>
 </a>
 
