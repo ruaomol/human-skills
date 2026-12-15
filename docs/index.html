@@ -1098,83 +1098,66 @@
       color: var(--cds-text-primary);
     }
 
-    .corner-scale {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+    .corner-stars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      padding: 2px 0;
     }
 
-    .rating-btn {
-      height: 28px;
+    .star-btn {
+      flex: 1;
+      height: 30px;
       border-radius: 7px;
-      border: .5px solid var(--cds-border);
-      background: var(--cds-surface-2);
-      color: var(--cds-text-secondary);
-      font-size: 12px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
+      color: var(--cds-text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 90ms ease;
+      transition: background-color 120ms ease, color 120ms ease, transform 130ms var(--ease-spring);
     }
 
-    .rating-btn:hover {
+    .star-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+      transition: fill 130ms ease, stroke 130ms ease, transform 140ms var(--ease-spring);
+    }
+
+    .star-btn:hover {
       background: var(--cds-hover);
-      border-color: var(--cds-border-strong);
+    }
+
+    .star-btn.is-lit {
       color: var(--cds-text-primary);
     }
 
-    .rating-btn:active {
-      transform: scale(.94);
+    .star-btn.is-lit svg {
+      fill: currentColor;
+    }
+
+    .star-btn.is-hovered svg {
+      transform: scale(1.1);
+    }
+
+    .star-btn:active svg {
+      transform: scale(.92);
     }
 
     .corner-ack {
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1.45;
-      color: var(--cds-text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      color: var(--cds-text-muted);
       animation: pane-in 180ms var(--ease-spring) both;
-    }
-
-    .corner-ack-score {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--cds-text-primary);
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: var(--cds-surface-2);
-      border: .5px solid var(--cds-border);
-      flex: none;
     }
 
     /* Monochrome-harmonized compact Plaude cinema card (blooms to full color on hover) */
     .corner-promo {
       border-top: .5px solid var(--cds-border);
-      padding: 9px 12px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .corner-promo-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--cds-text-muted);
-    }
-
-    .corner-promo-head a {
-      color: inherit;
-      text-decoration: none;
-      transition: color 120ms ease;
-    }
-
-    .corner-promo-head a:hover {
-      color: var(--cds-text-primary);
+      padding: 10px;
     }
 
     .corner-promo-link {
@@ -2114,10 +2097,6 @@
   <aside class="corner-toast" id="cornerToast" aria-label="Feedback">
     <div class="corner-rating" id="cornerRating"></div>
     <div class="corner-promo">
-      <div class="corner-promo-head">
-        <span id="cornerPromoLead">推广</span>
-        <a href="https://ruaomol.github.io/Plaude/" target="_blank" rel="noopener">Plaude ↗</a>
-      </div>
       <a class="corner-promo-link" href="https://ruaomol.github.io/Plaude/" target="_blank" rel="noopener" title="Plaude">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title-still.webp" />
@@ -2439,7 +2418,6 @@
     const suggestionsRow = document.getElementById("suggestionsRow");
     const cornerToast = document.getElementById("cornerToast");
     const cornerRating = document.getElementById("cornerRating");
-    const cornerPromoLead = document.getElementById("cornerPromoLead");
     const skillModal = document.getElementById("skillModal");
     const openSkillModalBtn = document.getElementById("openSkillModalBtn");
     const closeSkillModalBtn = document.getElementById("closeSkillModalBtn");
@@ -2679,7 +2657,6 @@
       }
 
       const dict = t();
-      cornerPromoLead.textContent = dict.plaudeLead;
       cornerRating.innerHTML = `
         <div class="corner-head">
           <span class="corner-title">${dict.rateTitle}</span>
@@ -2694,28 +2671,43 @@
         renderCornerToast();
       });
 
+      const starsWrap = document.createElement("div");
+      starsWrap.className = "corner-stars";
+      const starBtns = [];
+      const syncStars = (previewVal) => {
+        const active = previewVal || target.rating || 0;
+        starBtns.forEach((btn, idx) => {
+          btn.classList.toggle("is-lit", idx < active);
+          btn.classList.toggle("is-hovered", previewVal > 0 && idx < previewVal);
+        });
+      };
+
+      for (let n = 1; n <= 5; n++) {
+        const sb = document.createElement("button");
+        sb.type = "button";
+        sb.className = "star-btn";
+        sb.setAttribute("aria-label", `${n} / 5`);
+        sb.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.75l2.84 5.76 6.36.92-4.6 4.49 1.09 6.33L12 17.26l-5.69 2.99 1.09-6.33-4.6-4.49 6.36-.92L12 2.75z"/></svg>`;
+        sb.addEventListener("mouseenter", () => syncStars(n));
+        sb.addEventListener("focus", () => syncStars(n));
+        sb.addEventListener("click", () => {
+          target.rating = n;
+          saveSessions();
+          renderCornerToast();
+        });
+        starBtns.push(sb);
+        starsWrap.appendChild(sb);
+      }
+      starsWrap.addEventListener("mouseleave", () => syncStars(0));
+      starsWrap.addEventListener("focusout", () => syncStars(0));
+      syncStars(0);
+      cornerRating.appendChild(starsWrap);
+
       if (target.rating) {
         const ack = document.createElement("div");
         ack.className = "corner-ack";
-        const msg = target.rating <= 2 ? dict.rateAckLow : target.rating === 3 ? dict.rateAckMid : dict.rateAckHigh;
-        ack.innerHTML = `<span class="corner-ack-score">${target.rating}/5</span><span>${msg}</span>`;
+        ack.textContent = target.rating <= 2 ? dict.rateAckLow : target.rating === 3 ? dict.rateAckMid : dict.rateAckHigh;
         cornerRating.appendChild(ack);
-      } else {
-        const scale = document.createElement("div");
-        scale.className = "corner-scale";
-        for (let n = 1; n <= 5; n++) {
-          const rb = document.createElement("button");
-          rb.type = "button";
-          rb.className = "rating-btn";
-          rb.textContent = String(n);
-          rb.addEventListener("click", () => {
-            target.rating = n;
-            saveSessions();
-            renderCornerToast();
-          });
-          scale.appendChild(rb);
-        }
-        cornerRating.appendChild(scale);
       }
 
       cornerToast.classList.add("is-open");
