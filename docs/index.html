@@ -1167,6 +1167,16 @@
       color: var(--cds-text-muted);
     }
 
+    .corner-promo-head a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 120ms ease;
+    }
+
+    .corner-promo-head a:hover {
+      color: var(--cds-text-primary);
+    }
+
     .corner-promo-link {
       display: block;
       border-radius: 9px;
@@ -2106,9 +2116,9 @@
     <div class="corner-promo">
       <div class="corner-promo-head">
         <span id="cornerPromoLead">推广</span>
-        <span>Plaude ↗</span>
+        <a href="https://ruaomol.github.io/Plaude/" target="_blank" rel="noopener">Plaude ↗</a>
       </div>
-      <a class="corner-promo-link" href="https://github.com/ruaomol/Plaude" target="_blank" rel="noopener" title="Plaude">
+      <a class="corner-promo-link" href="https://ruaomol.github.io/Plaude/" target="_blank" rel="noopener" title="Plaude">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title-still.webp" />
           <img class="corner-promo-media" src="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title.webp" alt="Plaude" loading="lazy" />
