@@ -1,0 +1,4 @@
+.DS_Store
+.human-skills/
+node_modules/
+*.log

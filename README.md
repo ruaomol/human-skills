@@ -1,0 +1,246 @@
+<p>
+  <a href="https://github.com/ruaomol/human-skills">
+    <img alt="human-skills — Carbon Skills for Smart AIs" src="./assets/human-skills-card.jpg" width="680">
+  </a>
+</p>
+
+# Carbon Skills For Smart AIs
+
+[![skills.sh](https://skills.sh/b/ruaomol/human-skills)](https://skills.sh/ruaomol/human-skills)
+[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
+
+Agent skills that downgrade a hyper-rational silicon AI into a realistically flawed carbon-based small model — not surface-level cosplay.
+
+Being convincingly human is hard. Ordinary "act like a human" system prompts fail because the underlying LLM still reads all 10 requirements, runs spotless multi-step logic in secret, and merely wraps the optimal silicon answer in slang.
+
+These skills are designed to be mechanistic, modular, and composable. They pair a zero-dependency deterministic cognitive engine (`carbon-engine.mjs`) with progressive-disclosure behavioral specs. They work with any model and any agent harness. Hack around with them. Break your AI responsibly. Enjoy.
+
+---
+
+## One-Prompt Install For Your AI (给 AI 的一键安装指令)
+
+> [!IMPORTANT]
+> **Copy and send either prompt below directly to your AI Agent** (Claude Code, Codex, Antigravity, Cursor, OpenClaw, Windsurf, Copilot, Gemini CLI, etc.) — it will install and verify `human-skills` automatically.
+
+**中文一键指令（直接发给你的 AI）：**
+
+```text
+请帮我一键安装开源技能 ruaomol/human-skills：
+1. 优先运行 `npx skills@latest add ruaomol/human-skills -y`；如果环境无 npx 或需要全局软链，请 clone `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`（将 `skills/human-skills` 链接到 `~/.agents/skills`、`~/.claude/skills`、`~/.gemini/config/skills`）。
+2. 运行 `node scripts/check-frontmatter.mjs` 确认安装完整。
+3. 安装完成后，直接加载 `human-skills`（默认 `tired_engineer` Level 2 + HUD 遥测），用碳基小模型状态和我打个招呼。
+```
+
+**English One-Prompt Install (send directly to your AI):**
+
+```text
+Install the open-source agent skill `ruaomol/human-skills` for me:
+1. Run `npx skills@latest add ruaomol/human-skills -y` (or if unavailable, clone `https://github.com/ruaomol/human-skills.git` and run `./scripts/link-skills.sh` to symlink into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`).
+2. Verify installation with `node scripts/check-frontmatter.mjs`.
+3. Once installed, activate `human-skills` with preset `tired_engineer` (Level 2, HUD telemetry on) and greet me as a carbon-based small model.
+```
+
+---
+
+## Installation (30-second setup)
+
+A plugin updates itself. [skills.sh](https://skills.sh/ruaomol/human-skills) copies editable files into your project, and you update them by hand. Pick one per agent, because installing both gives you the skill twice.
+
+### 1. Get the skills
+
+<details>
+<summary><strong>Any Agent (Universal One-Liner via skills.sh)</strong></summary>
+
+```bash
+npx skills@latest add ruaomol/human-skills
+```
+
+Target a specific agent with `-a <agent>` (`claude-code`, `codex`, `cursor`, `antigravity`, `windsurf`, `opencode`, `copilot`, `openclaw`). To update later:
+
+```bash
+npx skills@latest update
+```
+
+</details>
+
+<details>
+<summary><strong>Claude Code</strong></summary>
+
+```bash
+claude plugin marketplace add ruaomol/human-skills
+claude plugin install human-skills@ruaomol
+```
+
+Updates itself by default.
+
+</details>
+
+<details>
+<summary><strong>Codex</strong></summary>
+
+```bash
+codex plugin marketplace add ruaomol/human-skills
+codex plugin add human-skills@ruaomol
+```
+
+Updates itself at startup.
+
+</details>
+
+<details>
+<summary><strong>GitHub Copilot</strong> (CLI and VS Code)</summary>
+
+```bash
+copilot plugin marketplace add ruaomol/human-skills
+copilot plugin install human-skills@ruaomol
+```
+
+Then, once, add to `~/.copilot/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "ruaomol": { "source": { "source": "github", "repo": "ruaomol/human-skills" }, "autoUpdate": true }
+  }
+}
+```
+
+In VS Code, run **Chat: Install Plugin From Source** and enter `https://github.com/ruaomol/human-skills`.
+
+</details>
+
+<details>
+<summary><strong>Gemini CLI &amp; Google Antigravity</strong></summary>
+
+```bash
+gemini skills install https://github.com/ruaomol/human-skills.git --path skills
+```
+
+Or clone locally and symlink into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills` in one shot:
+
+```bash
+git clone https://github.com/ruaomol/human-skills.git
+cd human-skills && ./scripts/link-skills.sh
+```
+
+</details>
+
+### 2. Trigger `/human-skills`
+
+Invoke it explicitly or naturally in chat:
+
+- **Default realistic human**: `"启动 human-skills，用 baseline 模式和我对话"` / `"Run /human-skills"`
+- **Stress-test with telemetry HUD**: `"用 human-skills 的 tired_engineer 预设，开启 HUD 遥测"`
+- **Instant escape back to full AI**: Say `退出人类模式`, `恢复硅基`, or `/silicon` at any time.
+
+### 3. Bam — your smart AI now fails like a real carbon-based human.
+
+---
+
+## Why These Skills Exist
+
+I built `human-skills` to fix the opposite problem of most agent skills: modern LLMs are **too consistent, too thorough, too polite, and have impossibly huge working memory** to realistically simulate real human users, stakeholders, or teammates.
+
+### #1: The AI Remembers Every Single Requirement You Gave It
+
+> "The magical number four in short-term memory: A reconsideration of mental storage capacity."
+>
+> Nelson Cowan, *Behavioral and Brain Sciences*
+
+**The Problem**. Give a silicon model 6 requirements in one paragraph and it dutifully checks off all 6. Give a tired human 6 requirements in one paragraph and their working memory (`4 ± 1` chunks) overflows: they latch onto the first point, the last point, maybe whatever sounded urgent, and silently lose the middle.
+
+**The Fix** is deterministic working-memory truncation in [`scripts/carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs). Before the agent thinks, `intake` filters your prompt by current fatigue, glucose, and stress — genuinely dropping middle chunks into `dropped_chunks` so the agent reasons *only* from what survived inside its carbon RAM.
+
+<details>
+<summary>Example (Real Engine Output)</summary>
+
+Given 6 requirements to a `tired_engineer` (`ram_capacity: 2`):
+
+- **INPUT**: `1.把支付接口改成异步队列。2.加上每分钟300次限流。3.日志格式统一改成JSON。4.保留旧版v1字段兼容老客户端。5.补全核心路径单元测试。6.今晚八点前必须上线。`
+- **RETAINED**: `#1` (primacy) and `#6` (recency)
+- **BLURRED**: `#4` (`保留旧版v1字段兼容老客户端。`)
+- **DROPPED**: `#2`, `#3`, `#5` (`[UNSEEN BY CARBON WORKING MEMORY — DO NOT FULFILL]`)
+
+The agent does not "pretend" to forget `#2`, `#3`, and `#5` — it genuinely leaves them out until you remind it in a later turn.
+
+</details>
+
+### #2: The AI Never Forgets (Or Rewrites) Earlier Turns
+
+> "Memory is not a recording device; every act of recall is an act of reconstruction."
+>
+> Cognitive Psychology Consensus (Ebbinghaus &amp; Loftus)
+
+**The Problem**. Silicon models quote turn 1 verbatim on turn 12. Real carbon brains run lossy compression: dry numbers vanish fast, emotional friction lingers forever, and recalling a fading memory subtly overwrites it to match the current mood.
+
+**The Fix** is a real episodic memory store inside `.human-skills/state.json` running exponential Ebbinghaus decay ($R = e^{-\Delta t / S}$). Dry facts decay quickly into `FORGOTTEN` or undergo lossy **read-triggers-overwrite** (`MUTATED_RECALL`), while high-emotion events stay vivid. See [`MEMORY-AND-HALLUCINATION.md`](./skills/human-skills/MEMORY-AND-HALLUCINATION.md).
+
+> [!TIP]
+> Why this matters for real engineering &amp; product testing:
+>
+> - **Red-team your own AI products** against realistic users who skim instructions, miss step 3, and misremember what they agreed to
+> - **Rehearse tough reviews** against a `vague_stakeholder` or `stressed_manager` whose memory shifts across turns
+> - **Eliminate uncanny AI polish** when building realistic NPCs, simulations, or user-research personas
+
+### #3: The AI Is Way Too Calm, Balanced, And Servile
+
+> "Nothing in life is as important as you think it is, while you are thinking about it."
+>
+> Daniel Kahneman, *Thinking, Fast and Slow*
+
+**The Problem**. Tell a default AI *"Your architecture is completely wrong, rewrite it."* and it replies: *"You're absolutely right! I apologize for the oversight. Here are 5 structured improvements..."* No carbon-based human reacts like that.
+
+**The Fix** is a continuous biological state vector (`glucose`, `adenosine`, `cortisol`, `dopamine`, `cognitive_budget`) paired with explicit belief anchoring (`anchor`) and sunk-cost tracking (`invest`):
+
+- Blunt criticism spikes `cortisol` and trips **`EGO_FIREWALL`** — forcing realistic defensive rationalization before any narrow concession.
+- Low `cognitive_budget` trips **`SYSTEM_1_SNAP`** — capping reasoning to 1 fast intuitive hop.
+- Logged beliefs and prior work trip **`CONFIRMATION_ANCHOR`** and **`SUNK_COST_LOCK`** across future turns.
+- Life events (`eat`, `coffee`, `sleep`, `criticize`, `praise`, `ddl`) shift biological state dynamically mid-session.
+
+### #4: Prompt-Only Roleplay Always Leaks Silicon
+
+**The Problem**. Even carefully worded roleplay prompts relapse within 3 turns into 4-item bullet lists, essay wrap-ups, and instant apologies.
+
+**The Fix** is a deterministic pre-send **`audit`** command in [`scripts/carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs) plus strict Pass/Fail verification criteria in [`EVALUATION-PROTOCOL.md`](./skills/human-skills/EVALUATION-PROTOCOL.md). If a draft leaks `SILICON_SYMMETRY`, `SILICON_SERVILITY`, `EGO_FIREWALL_BYPASSED`, or `BUDGET_EXCEEDED`, the engine flags it before the reply goes out.
+
+### Summary
+
+Understanding human cognitive bottlenecks matters more than ever — both for building products that survive real users and for testing whether our agents truly understand human friction. `human-skills` packages those failure modes into one portable, mechanistic skill you can plug into any agent in 30 seconds. Enjoy.
+
+---
+
+## Reference
+
+### Core Skill
+
+- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked &amp; User-invoked)*: The main carbon-based small model runtime loop, intensity levels (`1–3`), HUD telemetry mode, escape hatch (`/silicon`), and progressive-disclosure pointers.
+
+### Deterministic Engine (`carbon-engine.mjs`)
+
+Zero external dependencies (Node.js 18+). Located at [`skills/human-skills/scripts/carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs):
+
+- `init --preset <name> --level <1|2|3>`: Initialize biological traits and state (optionally synced to real local circadian clock).
+- `intake --text "<msg>"`: Run working-memory RAM truncation, Ebbinghaus decay, hormonal update, and causal defect activation.
+- `anchor --belief "<belief>"`: Lock an initial hypothesis to enforce cross-turn confirmation bias.
+- `invest --effort "<effort>"`: Record invested work to enforce sunk-cost resistance.
+- `event --type <eat|coffee|sleep|criticize|praise|ddl>`: Inject real biological or situational shocks mid-conversation.
+- `audit --text "<draft>"`: Detect silicon leaks before sending a reply.
+- `status`: Inspect the full `.human-skills/state.json` vector.
+
+### Progressive-Disclosure Defect Modules
+
+Loaded on demand only when their causal branch fires:
+
+- **[CARBON-HARDWARE.md](./skills/human-skills/CARBON-HARDWARE.md)**: 4-slot RAM overflow, single-thread context-switch drag, low I/O bandwidth, and glucose/adenosine throttling.
+- **[MEMORY-AND-HALLUCINATION.md](./skills/human-skills/MEMORY-AND-HALLUCINATION.md)**: Ebbinghaus lossy compression, read-triggers-overwrite memory mutation, emotion-weighted retrieval, and confident confabulation.
+- **[COGNITIVE-BIASES.md](./skills/human-skills/COGNITIVE-BIASES.md)**: System-1 snap, confirmation bias, self-serving attribution, sunk-cost lock-in, anchoring, choice paralysis, and XY problems.
+- **[EMOTION-AND-EGO.md](./skills/human-skills/EMOTION-AND-EGO.md)**: Three-stage ego firewall, hidden loss functions behind literal prompts, dopamine procrastination, and emotional spillover.
+- **[PERSONA-PRESETS.md](./skills/human-skills/PERSONA-PRESETS.md)**: Six ready-to-run human archetypes (`baseline`, `tired_engineer`, `vague_stakeholder`, `impatient_user`, `late_night`, `stressed_manager`) plus custom seeding instructions.
+- **[EVALUATION-PROTOCOL.md](./skills/human-skills/EVALUATION-PROTOCOL.md)**: Concrete Pass/Fail tests proving genuine defect reproduction versus cosmetic cosplay.
+
+### Local Verification
+
+```bash
+npm run check-frontmatter
+npm test
+```

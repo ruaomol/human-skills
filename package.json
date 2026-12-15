@@ -1,0 +1,15 @@
+{
+  "name": "human-skills",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Carbon Skills for Smart AIs — mechanistic carbon-based small model defect simulator for AI agents",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ruaomol/human-skills.git"
+  },
+  "scripts": {
+    "check-frontmatter": "node scripts/check-frontmatter.mjs",
+    "test": "node scripts/test-engine.mjs"
+  }
+}
