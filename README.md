@@ -52,8 +52,8 @@ Rather than policing surface diction, the suite separates human behavioral failu
 
 <a href="https://ruaomol.github.io/human-skills/">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/human-skills-still.webp">
-    <img src="./assets/human-skills-interviews-en.webp" alt="Visit the Human Skills website" width="100%">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/human-skills-deadpan-still-en.webp">
+    <img src="./assets/human-skills-deadpan-en.webp" alt="Visit the Human Skills website" width="100%">
   </picture>
 </a>
 

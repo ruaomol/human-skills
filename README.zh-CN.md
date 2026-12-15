@@ -52,8 +52,8 @@
 
 <a href="https://ruaomol.github.io/human-skills/">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/human-skills-still.webp">
-    <img src="./assets/human-skills-interviews-zh.webp" alt="访问 Human Skills 官网" width="100%">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/human-skills-deadpan-still-zh.webp">
+    <img src="./assets/human-skills-deadpan-zh.webp" alt="访问 Human Skills 官网" width="100%">
   </picture>
 </a>
 
