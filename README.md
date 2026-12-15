@@ -1,6 +1,6 @@
 <p>
   <a href="https://github.com/ruaomol/human-skills">
-    <img alt="human-skills — Carbon Skills for Smart AIs" src="./assets/human-skills-card.jpg" width="680">
+    <img alt="human-skills — Carbon Skills for Smart AIs" src="./assets/human-skills-card.png" width="369">
   </a>
 </p>
 
