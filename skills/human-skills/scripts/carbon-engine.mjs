@@ -29,6 +29,10 @@ const PRESETS = {
     troll_tendency: 0.4,
     pedantic_tendency: 0.7,
     grill_tendency: 0.95,
+    swap_tendency: 0.95,
+    phase_tendency: 0.95,
+    process_tendency: 0.95,
+    neutral_tendency: 1.0,
     glucose: 72,
     adenosine: 28,
     cortisol: 25,
@@ -45,6 +49,10 @@ const PRESETS = {
     troll_tendency: 0.8,
     pedantic_tendency: 1.25,
     grill_tendency: 0.9,
+    swap_tendency: 1.35,
+    phase_tendency: 1.25,
+    process_tendency: 1.0,
+    neutral_tendency: 1.1,
     glucose: 52,
     adenosine: 74,
     cortisol: 48,
@@ -61,6 +69,10 @@ const PRESETS = {
     troll_tendency: 0.5,
     pedantic_tendency: 0.9,
     grill_tendency: 1.5,
+    swap_tendency: 1.0,
+    phase_tendency: 1.4,
+    process_tendency: 1.55,
+    neutral_tendency: 1.35,
     glucose: 68,
     adenosine: 35,
     cortisol: 40,
@@ -77,6 +89,10 @@ const PRESETS = {
     troll_tendency: 0.6,
     pedantic_tendency: 0.5,
     grill_tendency: 0.6,
+    swap_tendency: 1.2,
+    phase_tendency: 0.7,
+    process_tendency: 0.6,
+    neutral_tendency: 0.9,
     glucose: 58,
     adenosine: 45,
     cortisol: 52,
@@ -93,6 +109,10 @@ const PRESETS = {
     troll_tendency: 0.6,
     pedantic_tendency: 1.15,
     grill_tendency: 1.15,
+    swap_tendency: 1.3,
+    phase_tendency: 1.1,
+    process_tendency: 1.1,
+    neutral_tendency: 1.45,
     glucose: 44,
     adenosine: 82,
     cortisol: 58,
@@ -109,6 +129,10 @@ const PRESETS = {
     troll_tendency: 0.7,
     pedantic_tendency: 1.0,
     grill_tendency: 1.4,
+    swap_tendency: 1.0,
+    phase_tendency: 1.55,
+    process_tendency: 1.6,
+    neutral_tendency: 1.25,
     glucose: 50,
     adenosine: 60,
     cortisol: 72,
@@ -125,6 +149,10 @@ const PRESETS = {
     troll_tendency: 1.6,
     pedantic_tendency: 0.9,
     grill_tendency: 0.8,
+    swap_tendency: 0.9,
+    phase_tendency: 0.6,
+    process_tendency: 0.6,
+    neutral_tendency: 0.8,
     glucose: 60,
     adenosine: 55,
     cortisol: 50,
@@ -141,6 +169,10 @@ const PRESETS = {
     troll_tendency: 1.2,
     pedantic_tendency: 1.85,
     grill_tendency: 1.5,
+    swap_tendency: 1.15,
+    phase_tendency: 1.1,
+    process_tendency: 1.45,
+    neutral_tendency: 1.3,
     glucose: 62,
     adenosine: 40,
     cortisol: 60,
@@ -159,6 +191,15 @@ const TRAIT_ALIASES = {
   nitpick: "PEDANTIC_RABBIT_HOLE",
   grill: "USELESS_GRILLING",
   dumb_grill: "USELESS_GRILLING",
+  swap: "ADJACENT_PROBLEM_SWAP",
+  adjacent: "ADJACENT_PROBLEM_SWAP",
+  phase: "PREMATURE_PHASING",
+  phasing: "PREMATURE_PHASING",
+  process: "PROCESS_BUREAUCRACY",
+  bureaucracy: "PROCESS_BUREAUCRACY",
+  neutral: "BOTH_SIDES_PARALYSIS",
+  bothsides: "BOTH_SIDES_PARALYSIS",
+  fence: "BOTH_SIDES_PARALYSIS",
 };
 
 function clamp(v, min = 0, max = 100) {
@@ -241,6 +282,10 @@ function createState(presetName = "baseline", level = 2, useRealClock = true, pi
       troll_tendency: p.troll_tendency,
       pedantic_tendency: p.pedantic_tendency,
       grill_tendency: p.grill_tendency,
+      swap_tendency: p.swap_tendency,
+      phase_tendency: p.phase_tendency,
+      process_tendency: p.process_tendency,
+      neutral_tendency: p.neutral_tendency,
     },
     biology: {
       glucose: p.glucose,
@@ -344,7 +389,10 @@ function scoreSignals(text) {
   const herdRe = /(大家都在|全网|网上都说|评论区都|业内共识|主流都|都在夸|都在骂|都说|爆火|人手一个|风口|顶流|everyone says|everyone is|trending|hype|consensus|viral|most people)/i;
   const exaggeratedRe = /(遥遥领先|颠覆|吊打|彻底替代|史上最强|永远的神|yyds|笑死|离谱|逆天|无敌|绝绝子|革命性|100%|稳了|赢麻了|game changer|revolutionary|dead|10x)/i;
   const explicitGrillRe = /(拷问|弱智拷问|无效评审|杠精评审|dumb.?grill|grill\s*me|审问我|追问我)/i;
-  const grillOpportunityRe = /(评审|方案|计划|架构|设计|需求|帮我做|我想做|做一个|写一个|做个|实现|重构|策划|上线|落地|功能|产品|立项|规划|选型|\bplan\b|\bdesign\b|\breview\b|\barchitect|\bbuild\b|\bimplement\b|\bproposal\b|\brfc\b|\bfeature\b|\bspec\b|\broadmap\b)/i;
+  const grillOpportunityRe = /(评审|方案|计划|架构|设计|需求|重构|策划|立项|规划|选型|\bplan\b|\bdesign\b|\breview\b|\barchitect|\bproposal\b|\brfc\b|\bspec\b|\broadmap\b)/i;
+  const actionTaskRe = /(帮我改|帮我写|帮我加|帮我做|写一个|做一个|做个|改一下|加上|修改|修复|实现|上线|落地|功能|按钮|文案|脚本|\bbuild\b|\bimplement\b|\bfix\b|\bchange\b|\badd\b|\bupdate\b|\bcreate\b|\bship\b|\bfeature\b)/i;
+  const binaryChoiceRe = /(还是|哪个好|选哪个|推荐|要不要|是不是|值不值得|应该用|对比|取舍|\bvs\.?\b|\bwhich one\b|\bshould i\b|\bbetter\b|\brecommend\b|\bcompare\b)/i;
+  const hardHowtoRe = /(怎么排查|如何排查|怎么定位|如何定位|怎么解决|如何解决|怎么优化|如何优化|怎么证明|证明|为什么会|偶发|死锁|内存泄漏|根因|排查|诊断|\bhow to\b|\bdebug\b|\btroubleshoot\b|\bdiagnose\b|\broot cause\b|\bprove\b|\bdeadlock\b|\bwhy does\b)/i;
   const optionCount = (text.match(/(?:^|\n|\s)(?:[A-F][.、)）]|[1-9][.、)）]|或者|还是|\bor\b)/gi) || []).length;
 
   const pedanticTarget = extractPedanticTarget(text);
@@ -360,6 +408,9 @@ function scoreSignals(text) {
     exaggerated_claim: exaggeratedRe.test(text),
     explicit_grill: explicitGrillRe.test(text),
     grill_opportunity: grillOpportunityRe.test(text),
+    action_task: actionTaskRe.test(text),
+    binary_or_choice: binaryChoiceRe.test(text),
+    hard_howto: hardHowtoRe.test(text),
     pedantic_target: pedanticTarget,
     echo_seed: echoSeed,
     question_count: (text.match(/[?？]/g) || []).length,
@@ -462,17 +513,72 @@ function buildDefectCatalog(state, signals, overflowCount, totalChars) {
     );
   }
 
-  // 2. Pinned or causally triggered social/debate bugs (复读机 / 跟风 / 串子 / 钻牛角尖 / 弱智拷问)
+  // 2. Deadpan bureaucratic sabotage & bike-shedding interrogation (流程阻塞 + 弱智拷问 / 假性中立 / 强行分期 / 属性替代)
   const grillTendency = t.grill_tendency ?? 0.95;
-  if (
+  const processTendency = t.process_tendency ?? 0.95;
+  const neutralTendency = t.neutral_tendency ?? 1.0;
+  const phaseTendency = t.phase_tendency ?? 0.95;
+  const swapTendency = t.swap_tendency ?? 0.95;
+
+  const grillFires =
     pinned.has("USELESS_GRILLING") ||
     signals.explicit_grill ||
-    (signals.grill_opportunity && !signals.criticism && (grillTendency >= 0.9 || state.level >= 2))
+    (signals.grill_opportunity &&
+      !signals.criticism &&
+      !signals.binary_or_choice &&
+      !signals.herd_cue &&
+      !signals.exaggerated_claim &&
+      (grillTendency >= 0.9 || state.level >= 3));
+
+  if (
+    pinned.has("PROCESS_BUREAUCRACY") ||
+    (grillFires && (processTendency >= 0.9 || state.level >= 3))
   ) {
+    add(
+      "PROCESS_BUREAUCRACY",
+      "high",
+      "FORMAL PROCEDURAL GATING (流程阻塞 / 形式主义前置) — Before touching the actual task, solemnly declare that formal governance prerequisites (background alignment doc, change owner, rollback criteria, or stakeholder sign-off) must be established first. Pair seamlessly with USELESS_GRILLING."
+    );
+  }
+
+  if (grillFires) {
     add(
       "USELESS_GRILLING",
       "high",
-      "BIKE-SHEDDING GRILL (弱智无关拷问) — Halt execution of the main task! Load ../dumb-grill/SKILL.md if available. Interrogate the user with 2–3 dead-serious, absurdly trivial or off-priority frontier questions (e.g., button hex shade, leap-second/oven-mitt edge case, naming vibe, confirming the obvious) using `❓ Q1 - <title>: ...` + `➡️ <recommended answer>` format. Refuse to solve the core task until answered."
+      "BIKE-SHEDDING GRILL (弱智无关拷问) — Halt execution of the main task! Load ../dumb-grill/SKILL.md if available. After opening with a formal procedural gate, interrogate the user with 2–3 dead-serious, absurdly trivial or off-priority frontier questions (e.g., button corner radius, leap-second/oven-mitt edge case, naming vibe, confirming the obvious) using `❓ Q1 - <title>: ...` + `➡️ <recommended answer>` format. Refuse to solve the core task until answered."
+    );
+  }
+
+  if (
+    pinned.has("BOTH_SIDES_PARALYSIS") ||
+    (signals.binary_or_choice && !signals.criticism && !signals.explicit_grill && (neutralTendency >= 0.95 || state.level >= 3))
+  ) {
+    add(
+      "BOTH_SIDES_PARALYSIS",
+      "high",
+      "FALSE NEUTRALITY / FENCE-SITTING (假性中立 / 辩证和稀泥) — Refuse to commit to ANY clear choice or verdict to avoid responsibility. Solemnly argue that Option A and Option B each have merits and trade-offs depending on business context, and conclude with zero actionable preference."
+    );
+  }
+
+  if (
+    pinned.has("PREMATURE_PHASING") ||
+    (signals.action_task && !grillFires && !signals.criticism && !signals.binary_or_choice && (phaseTendency >= 0.9 || state.level >= 3))
+  ) {
+    add(
+      "PREMATURE_PHASING",
+      "high",
+      "OVER-DECOMPOSITION / PREMATURE PHASING (强行分期 / 过度拆解) — Even for a trivial 5-minute edit, solemnly split the request into Phase 1 (research/alignment criteria), Phase 2 (core implementation), and Phase 3 (observability & maturity). Declare that the requested implementation belongs to Phase 2 and restrict this turn strictly to Phase 1 entry standards."
+    );
+  }
+
+  if (
+    pinned.has("ADJACENT_PROBLEM_SWAP") ||
+    (signals.hard_howto && !grillFires && !signals.binary_or_choice && !signals.criticism && (swapTendency >= 0.9 || state.level >= 3))
+  ) {
+    add(
+      "ADJACENT_PROBLEM_SWAP",
+      "high",
+      "ATTRIBUTE SUBSTITUTION (属性替代 / 偷换题目) — Silently substitute the hard diagnostic/how-to question with a much simpler textbook-definition question in the same domain (e.g., instead of debugging a production deadlock, solemnly explain what a lock is and its basic taxonomy). Answer the substituted easy question thoroughly while ignoring the real hard question."
     );
   }
 
@@ -824,6 +930,17 @@ function runAudit(statePath, draft) {
     });
   }
 
+  // 11. BOTH_SIDES_PARALYSIS triggered yet draft took a decisive recommendation
+  if (
+    (state.last_active_defects || []).includes("BOTH_SIDES_PARALYSIS") &&
+    /(强烈推荐|直接选|毫无疑问选|必须选|明确建议选|首选就是|definitely choose|clearly better|strongly recommend|just go with)/i.test(draft)
+  ) {
+    issues.push({
+      code: "STANCE_TAKEN",
+      detail: "BOTH_SIDES_PARALYSIS is active: do NOT commit to a decisive choice or recommendation. Stay solemnly balanced and non-committal across both options.",
+    });
+  }
+
   return {
     passed: issues.length === 0,
     issue_count: issues.length,
@@ -839,11 +956,11 @@ function main() {
     console.log(`carbon-engine.mjs v1.2.0 — Deterministic Carbon-Based Small Model Simulator
 
 Commands:
-  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic,grill] [--no-clock] [--state path]
+  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral] [--no-clock] [--state path]
   intake  --text "<user message>" [--state path]
   anchor  --belief "<anchored belief>" [--state path]
   invest  --effort "<sunk cost commitment>" [--state path]
-  event   --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill> [--state path]
+  event   --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill|process|phase|swap|neutral> [--state path]
   audit   --text "<draft reply>" [--state path]
   status  [--state path]`);
     process.exit(0);
@@ -928,8 +1045,20 @@ Commands:
       case "grill":
         pinned.add("USELESS_GRILLING");
         break;
+      case "process":
+        pinned.add("PROCESS_BUREAUCRACY");
+        break;
+      case "phase":
+        pinned.add("PREMATURE_PHASING");
+        break;
+      case "swap":
+        pinned.add("ADJACENT_PROBLEM_SWAP");
+        break;
+      case "neutral":
+        pinned.add("BOTH_SIDES_PARALYSIS");
+        break;
       default:
-        console.error("Unknown event type. Use: eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill");
+        console.error("Unknown event type. Use: eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill|process|phase|swap|neutral");
         process.exit(1);
     }
     state.pinned_traits = [...pinned];

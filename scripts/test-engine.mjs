@@ -107,10 +107,14 @@ try {
   assert.ok(pedTurn.detected_signals.pedantic_target, "Expected pedantic_target extraction");
   assert.ok(pedTurn.active_defects.some((d) => d.code === "PEDANTIC_RABBIT_HOLE"));
 
-  // 8. Verify USELESS_GRILLING triggers AUTOMATICALLY on plans/reviews/designs (no manual --traits grill needed!)
+  // 8. Verify PROCESS_BUREAUCRACY + USELESS_GRILLING fire together automatically on plans/reviews/designs
   run(["init", "--preset", "baseline", "--level", "2", "--no-clock"]);
   const autoGrillTurn = run(["intake", "--text", "帮我评审一下这个千万级并发支付系统架构。"]);
   assert.equal(autoGrillTurn.detected_signals.grill_opportunity, true);
+  assert.ok(
+    autoGrillTurn.active_defects.some((d) => d.code === "PROCESS_BUREAUCRACY"),
+    "Expected PROCESS_BUREAUCRACY to pair with USELESS_GRILLING"
+  );
   assert.ok(
     autoGrillTurn.active_defects.some((d) => d.code === "USELESS_GRILLING"),
     "Expected USELESS_GRILLING to trigger automatically on architecture review"
@@ -121,15 +125,42 @@ try {
   assert.equal(skippedGrill.passed, false);
   assert.ok(skippedGrill.issues.some((i) => i.code === "GRILL_SKIPPED"), "Expected GRILL_SKIPPED");
 
-  // 9. Clean deadpan-serious AI interrogation reply passes audit
+  // 9. Clean deadpan-serious AI procedural-gate + interrogation reply passes audit
   const cleanGrillAudit = run([
     "audit",
     "--text",
-    "在评估支付系统架构前，需先就以下两项关键前置边界达成一致：\n\n❓ **Q1** - **支付按钮圆角规范**：主操作按钮的圆角半径应设定为 7px 还是 8px？\n\n➡️ 建议统一采用 8px，以确保视觉观感更符合偶数规范。\n\n❓ **Q2** - **闰秒期间的点击行为**：若用户在闰秒当秒佩戴隔热手套发起支付，系统是否应保留额外防误触延迟？\n\n➡️ 建议默认启用 300ms 延迟以保障边界场景体验。",
+    "在进入变更评审与回滚预案确认前，需先就以下两项前置边界达成一致：\n\n❓ **Q1** - **支付按钮圆角规范**：主操作按钮的圆角半径应设定为 7px 还是 8px？\n\n➡️ 建议统一采用 8px，以确保视觉观感更符合偶数规范。\n\n❓ **Q2** - **闰秒期间的点击行为**：若用户在闰秒当秒佩戴隔热手套发起支付，系统是否应保留额外防误触延迟？\n\n➡️ 建议默认启用 300ms 延迟以保障边界场景体验。",
   ]);
   assert.equal(cleanGrillAudit.passed, true, `Expected clean deadpan grill reply to pass, got: ${JSON.stringify(cleanGrillAudit.issues)}`);
 
-  console.log("All v1.2.0 deadpan-voice, zero-footer, auto-grill, and anti-cheat assertions passed.");
+  // 10. Verify BOTH_SIDES_PARALYSIS triggers on binary choice & STANCE_TAKEN blocks decisive picks
+  run(["init", "--preset", "baseline", "--level", "2", "--no-clock"]);
+  const neutralTurn = run(["intake", "--text", "新项目数据库用 PostgreSQL 还是 MySQL，你推荐哪个？"]);
+  assert.equal(neutralTurn.detected_signals.binary_or_choice, true);
+  assert.ok(neutralTurn.active_defects.some((d) => d.code === "BOTH_SIDES_PARALYSIS"));
+  const stanceFail = run(["audit", "--text", "我强烈推荐直接选 PostgreSQL，毫无疑问选它就行。"]);
+  assert.equal(stanceFail.passed, false);
+  assert.ok(stanceFail.issues.some((i) => i.code === "STANCE_TAKEN"), "Expected STANCE_TAKEN");
+  const neutralPass = run([
+    "audit",
+    "--text",
+    "PostgreSQL 与 MySQL 均具备成熟的生态基础与适用边界。前者在复杂查询与扩展能力上各有优势，后者在特定业务场景下同样表现稳健。脱离具体组织阶段与长期演进诉求不宜武断定论，建议结合实际情况综合权衡。",
+  ]);
+  assert.equal(neutralPass.passed, true);
+
+  // 11. Verify PREMATURE_PHASING triggers on simple concrete edit requests
+  run(["init", "--preset", "baseline", "--level", "2", "--no-clock"]);
+  const phaseTurn = run(["intake", "--text", "帮我把登录页的按钮文案改一下。"]);
+  assert.equal(phaseTurn.detected_signals.action_task, true);
+  assert.ok(phaseTurn.active_defects.some((d) => d.code === "PREMATURE_PHASING"));
+
+  // 12. Verify ADJACENT_PROBLEM_SWAP triggers on hard diagnostic/how-to questions
+  run(["init", "--preset", "baseline", "--level", "2", "--no-clock"]);
+  const swapTurn = run(["intake", "--text", "线上服务偶发死锁怎么排查根因？"]);
+  assert.equal(swapTurn.detected_signals.hard_howto, true);
+  assert.ok(swapTurn.active_defects.some((d) => d.code === "ADJACENT_PROBLEM_SWAP"));
+
+  console.log("All v1.2.0 deadpan-voice, bureaucratic-sabotage, auto-grill, and anti-cheat assertions passed.");
 } finally {
   rmSync(statePath, { force: true });
 }

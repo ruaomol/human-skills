@@ -244,24 +244,26 @@ Any subsequent attempt by the model to address dropped keywords (`限流`, `300`
 
 ### Skills
 
-- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked and User-invoked)*: Core bounded-cognition simulator preserving a deadpan professional AI voice while enforcing deterministic state management, mandatory pre-send auditing, 8 behavioral presets, automatic bike-shedding interrogation, `--traits` pinning (`echo,bandwagon,troll,pedantic,grill`), and immediate deactivation (`/silicon`).
-- **[dumb-grill](./skills/dumb-grill/SKILL.md)** *(Model-invoked and User-invoked)*: Structured multi-round interrogation skill targeting trivial, tangential, and low-leverage branches of a proposed plan until explicitly terminated.
+- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked and User-invoked)*: Core bounded-cognition simulator preserving a deadpan professional AI voice while enforcing deterministic state management, mandatory pre-send auditing, 8 behavioral presets, procedural-gate bike-shedding interrogation, attribute substitution, premature phasing, false neutrality, `--traits` pinning (`echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral`), and immediate deactivation (`/silicon`).
+- **[dumb-grill](./skills/dumb-grill/SKILL.md)** *(Model-invoked and User-invoked)*: Structured multi-round interrogation skill pairing formal procedural pre-gating with relentless interrogation over trivial, tangential, and low-leverage branches until explicitly terminated.
 
 ### Deterministic Engine (`carbon-engine.mjs`)
 
 Zero external dependencies (Node.js 18+). Path: [`skills/human-skills/scripts/carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs).
 
-- `init --preset <name> --level <1|2|3> [--traits echo,bandwagon,troll,pedantic,grill]`: Initialize biological profile, circadian baseline, and pinned behavioral modes.
+- `init --preset <name> --level <1|2|3> [--traits echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral]`: Initialize biological profile, circadian baseline, and pinned behavioral modes.
 - `intake --text "<msg>"`: Execute working-memory truncation, memory decay, state transition, pedantic target extraction, and causal defect activation.
 - `anchor --belief "<belief>"`: Register a prior hypothesis to enforce cross-turn confirmation bias.
 - `invest --effort "<effort>"`: Register prior effort to enforce sunk-cost retention.
-- `event --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill>`: Inject physiological or behavioral state transitions.
-- `audit --text "<draft>"`: Validate draft compliance against all eight anti-leak and structural rules.
+- `event --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill|process|phase|swap|neutral>`: Inject physiological or behavioral state transitions.
+- `audit --text "<draft>"`: Validate draft compliance against all eleven anti-leak, deadpan-voice, and structural rules.
 - `status`: Output the current `.human-skills/state.json` state vector.
 
 ### Behavioral Specification Modules
 
 Loaded progressively via conditional context pointers:
+
+- **[BUREAUCRATIC-SABOTAGE.md](./skills/human-skills/BUREAUCRATIC-SABOTAGE.md)**: Formal procedural pre-gating paired with trivial interrogation, Kahneman attribute substitution, premature three-phase roadmapping, and accountability-evading false neutrality.
 
 - **[CARBON-HARDWARE.md](./skills/human-skills/CARBON-HARDWARE.md)**: Working-memory capacity limits, context-switch overhead, incremental output constraints, and physiological throttling.
 - **[MEMORY-AND-HALLUCINATION.md](./skills/human-skills/MEMORY-AND-HALLUCINATION.md)**: Exponential decay, reconstructive recall mutation, salience-weighted retrieval, and gap confabulation.
