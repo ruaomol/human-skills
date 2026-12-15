@@ -1,0 +1,3657 @@
+<!doctype html>
+<html lang="zh-Hans" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="./locale.js"></script>
+  <title>Human 4.5 · Human Skills</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta name="description" content="Human 4.5 — Bounded carbon-based intelligence interface." />
+  <script>
+    const query = new URLSearchParams(location.search);
+    const preview = query.has("preview");
+    if (preview) document.documentElement.classList.add("preview");
+  </script>
+  <script defer src="./examples.js"></script>
+  <script defer src="./playback.js"></script>
+  <style>
+    @font-face {
+      font-family: Inter;
+      src: url("./fonts/inter.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { animation: none !important; transition: none !important }
+    }
+    /* ==========================================================================
+       Monochrome White / Cool-Gray / Charcoal Ink Design System
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Songti SC', 'Noto Serif SC', serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --cds-surface-1: #ffffff;
+      --cds-surface-2: #f4f4f6;
+      --cds-surface-3: #ffffff;
+      --cds-sidebar: #f7f7f8;
+      --cds-user-bubble: #f2f2f4;
+      --cds-text-primary: #111113;
+      --cds-text-secondary: #52525b;
+      --cds-text-muted: #8a8a93;
+      --cds-border: rgb(17 17 19 / 10%);
+      --cds-border-strong: rgb(17 17 19 / 20%);
+      --cds-hover: rgb(17 17 19 / 4.8%);
+      --cds-selected: rgb(17 17 19 / 8%);
+      --cds-clay: #18181b;
+      --cds-clay-hover: #2e2e33;
+      --cds-clay-soft: rgb(17 17 19 / 7%);
+      --cds-focus-ring: 0 0 0 1px #18181b, 0 0 0 3px rgb(17 17 19 / 8%);
+      --cds-code-bg: #f6f6f8;
+      --cds-shadow-composer: 0 0 0 .5px rgb(17 17 19 / 11%), 0 4px 20px rgb(17 17 19 / 4.5%);
+      --cds-shadow-composer-focus: 0 0 0 1px rgb(17 17 19 / 22%), 0 8px 28px rgb(17 17 19 / 7%);
+      --cds-shadow-dock: 0 0 0 .5px rgb(17 17 19 / 12%), 0 8px 28px rgb(17 17 19 / 7%);
+      --cds-shadow-popover: 0 12px 36px rgb(0 0 0 / 11%), 0 2px 6px rgb(0 0 0 / 5%);
+
+      --ease-out: cubic-bezier(.215, .61, .355, 1);
+      --ease-spring: cubic-bezier(.22, .75, .25, 1);
+      --ease-send: cubic-bezier(.16, 1, .3, 1);
+      --ease-disclosure: cubic-bezier(.19, 1, .22, 1);
+    }
+
+    html[data-mode="dark"] {
+      --cds-surface-1: #111113;
+      --cds-surface-2: #1c1c20;
+      --cds-surface-3: #1a1a1e;
+      --cds-sidebar: #161619;
+      --cds-user-bubble: #232328;
+      --cds-text-primary: #f4f4f5;
+      --cds-text-secondary: #a1a1aa;
+      --cds-text-muted: #71717a;
+      --cds-border: rgb(255 255 255 / 10%);
+      --cds-border-strong: rgb(255 255 255 / 22%);
+      --cds-hover: rgb(255 255 255 / 6%);
+      --cds-selected: rgb(255 255 255 / 10%);
+      --cds-clay: #f4f4f5;
+      --cds-clay-hover: #d4d4d8;
+      --cds-clay-soft: rgb(255 255 255 / 10%);
+      --cds-focus-ring: 0 0 0 1px rgb(255 255 255 / 45%), 0 0 0 3px rgb(255 255 255 / 10%);
+      --cds-code-bg: #161619;
+      --cds-shadow-composer: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 24px rgb(0 0 0 / 35%);
+      --cds-shadow-composer-focus: 0 0 0 1px rgb(255 255 255 / 24%), 0 8px 30px rgb(0 0 0 / 45%);
+      --cds-shadow-dock: 0 0 0 .5px rgb(255 255 255 / 14%), 0 10px 30px rgb(0 0 0 / 42%);
+      --cds-shadow-popover: 0 14px 40px rgb(0 0 0 / 55%), 0 2px 8px rgb(0 0 0 / 28%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--cds-surface-1);
+      color: var(--cds-text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: default;
+    }
+
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       Sidebar (Plaude sidebar.css micro-motion & hairline geometry)
+       ========================================================================== */
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      height: 100%;
+      background: var(--cds-sidebar);
+      border-right: .5px solid var(--cds-border);
+      display: flex;
+      flex-direction: column;
+      padding: 10px 8px 8px;
+      transition: width 260ms var(--ease-out), padding 260ms var(--ease-out), opacity 180ms ease;
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    .sidebar.is-collapsed {
+      width: 0;
+      padding-inline: 0;
+      border-right-color: transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      padding: 0 4px 0 8px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-wordmark {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: var(--cds-text-primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .sidebar-wordmark svg {
+      color: var(--cds-clay);
+      flex: none;
+    }
+
+    .rail-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-secondary);
+      transition: background-color 120ms ease-out, color 120ms ease-out;
+      flex: none;
+    }
+
+    .rail-icon-btn:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .rail-icon-btn:active {
+      transform: scale(.95);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 14px;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 450;
+      color: var(--cds-text-primary);
+      text-align: left;
+      white-space: nowrap;
+      transition: background-color 120ms ease-out;
+    }
+
+    .nav-row:hover {
+      background: var(--cds-hover);
+    }
+
+    .nav-row .sidebar-glyph {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-secondary);
+      transition: transform 280ms var(--ease-spring), color 140ms ease-out;
+    }
+
+    .nav-row[data-glyph="add"] .sidebar-glyph {
+      color: var(--cds-clay);
+    }
+
+    .nav-row[data-glyph="add"]:hover .sidebar-glyph {
+      transform: rotate(90deg);
+    }
+
+    .nav-row[data-glyph="skill"]:hover .sidebar-glyph {
+      transform: translateY(-1px) rotate(-6deg);
+      color: var(--cds-text-primary);
+    }
+
+    .nav-row:active .sidebar-glyph {
+      transform: scale(.92);
+      transition-duration: 70ms;
+    }
+
+    .sidebar-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--cds-text-muted);
+      padding: 4px 10px 6px;
+      white-space: nowrap;
+    }
+
+    .sidebar-recents {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      scrollbar-width: thin;
+      padding-bottom: 8px;
+    }
+
+    .sidebar-group-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--cds-text-muted);
+      padding: 10px 10px 4px;
+      letter-spacing: 0.01em;
+    }
+
+    .sidebar-group-title:first-child {
+      padding-top: 2px;
+    }
+
+    .recent-item-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+      transition: background-color 110ms ease-out;
+    }
+
+    .recent-item-wrap:hover {
+      background: var(--cds-hover);
+    }
+
+    .recent-item-wrap.is-active {
+      background: var(--cds-selected);
+    }
+
+    .recent-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      padding: 0 8px 0 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--cds-text-secondary);
+      text-align: left;
+      transition: color 110ms ease-out;
+    }
+
+    .recent-item-wrap:hover .recent-row,
+    .recent-item-wrap.is-active .recent-row {
+      color: var(--cds-text-primary);
+    }
+
+    .recent-item-wrap.is-active .recent-row {
+      font-weight: 500;
+    }
+
+    .recent-title-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .recent-pin-dot {
+      color: var(--cds-clay);
+      flex: none;
+      display: inline-flex;
+      opacity: 0.85;
+    }
+
+    .recent-actions {
+      display: none;
+      align-items: center;
+      gap: 1px;
+      padding-right: 4px;
+      flex: none;
+    }
+
+    .recent-item-wrap:hover .recent-actions,
+    .recent-item-wrap:focus-within .recent-actions {
+      display: inline-flex;
+    }
+
+    .recent-action-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-muted);
+      transition: background-color 100ms ease, color 100ms ease;
+    }
+
+    .recent-action-btn:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .recent-action-btn.is-danger:hover {
+      color: #c24135;
+    }
+
+    .recent-rename-input {
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      margin: 3px 6px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--cds-clay);
+      background: var(--cds-surface-3);
+      color: var(--cds-text-primary);
+      font-size: 13px;
+      outline: none;
+      box-shadow: var(--cds-focus-ring);
+    }
+
+    .sidebar-search-wrap {
+      padding: 0 2px 8px;
+    }
+
+    .sidebar-search {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px 0 28px;
+      border-radius: 8px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-1);
+      color: var(--cds-text-primary);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 130ms ease;
+    }
+
+    .sidebar-search:focus {
+      border-color: var(--cds-border-strong);
+    }
+
+    .sidebar-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .sidebar-search-icon {
+      position: absolute;
+      left: 9px;
+      color: var(--cds-text-muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .sidebar-empty {
+      padding: 14px 10px;
+      font-size: 12px;
+      color: var(--cds-text-muted);
+    }
+
+    .sidebar-footer {
+      border-top: .5px solid var(--cds-border);
+      padding: 8px 6px 2px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-account {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+    }
+
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--cds-text-secondary);
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .account-chip:hover {
+      color: var(--cds-text-primary);
+    }
+
+    .account-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cds-text-primary);
+      color: var(--cds-surface-1);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+    }
+
+    /* ==========================================================================
+       Main Surface & Topbar
+       ========================================================================== */
+    .main-pane {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--cds-surface-1);
+    }
+
+    .topbar {
+      height: 48px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      z-index: 15;
+    }
+
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--cds-text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 42vw;
+    }
+
+    .ghost-pill {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--cds-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 120ms ease-out, color 120ms ease-out;
+    }
+
+    .ghost-pill:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    /* ==========================================================================
+       Stage: Home Mode vs. Active Transcript Mode
+       ========================================================================== */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage.is-home {
+      justify-content: center;
+      align-items: center;
+      padding: 0 20px 10vh;
+    }
+
+    .home-greeting {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      animation: pane-in 260ms var(--ease-spring) both;
+    }
+
+    @keyframes pane-in {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .home-greeting h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3.6vw, 38px);
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--cds-text-primary);
+    }
+
+    .stage:not(.is-home) .home-greeting {
+      display: none;
+    }
+
+    /* ==========================================================================
+       Claude / Plaude Turn Mark (20px working -> 32px settled) & Brain Motion
+       ========================================================================== */
+    .spark-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: var(--cds-text-primary);
+      flex: none;
+      transform-origin: center;
+      user-select: none;
+      transition: width 320ms cubic-bezier(.22, 1, .36, 1), height 320ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease;
+    }
+
+    .spark-mark.is-hero {
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+    }
+
+    .spark-mark.is-working-slot {
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+    }
+
+    .spark-mark.is-settled-slot {
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+    }
+
+    .spark-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Smooth, restrained Claude-grade organic motion (no tacky orbiting dots) */
+    .spark-mark.is-working svg {
+      animation: brain-organic 1.9s cubic-bezier(.45, .05, .55, .95) infinite;
+    }
+
+    .spark-mark.is-working .bf-1 { animation: fold-pulse 1.6s ease-in-out 0.00s infinite; }
+    .spark-mark.is-working .bf-2 { animation: fold-pulse 1.6s ease-in-out 0.26s infinite; }
+    .spark-mark.is-working .bf-3 { animation: fold-pulse 1.6s ease-in-out 0.52s infinite; }
+    .spark-mark.is-working .bf-4 { animation: fold-pulse 1.6s ease-in-out 0.14s infinite; }
+    .spark-mark.is-working .bf-5 { animation: fold-pulse 1.6s ease-in-out 0.40s infinite; }
+    .spark-mark.is-working .bf-6 { animation: fold-pulse 1.6s ease-in-out 0.66s infinite; }
+
+    @keyframes brain-organic {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.06, 0.96) rotate(-2.5deg); }
+      70% { transform: scale(0.96, 1.05) rotate(2.5deg); }
+    }
+
+    @keyframes fold-pulse {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 1; }
+    }
+
+    .spark-mark.is-tickle svg {
+      animation: spark-tickle 320ms steps(7, end) 1;
+    }
+
+    @keyframes spark-tickle {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(.82, 1.12) rotate(-6deg); }
+      52% { transform: scale(1.13, .90) rotate(5deg); }
+      78% { transform: scale(.97, 1.03) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Claude TurnStatus row (chat.css line 40: 12px gap, 36px min-height, tabular timer) */
+    .turn-status-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 34px;
+      color: var(--cds-text-secondary);
+      animation: pane-in 180ms var(--ease-spring) both;
+    }
+
+    .turn-status-text {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--cds-text-secondary);
+    }
+
+    .turn-status-elapsed {
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--cds-text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-left: -4px;
+    }
+
+    .pre-think-interrupted {
+      font-size: 13px;
+      color: var(--cds-text-muted);
+    }
+
+    /* Transcript Scroller (Plaude chat.css exact 794px measure & fades) */
+    .transcript-wrap {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      width: 100%;
+    }
+
+    .stage:not(.is-home) .transcript-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .transcript-top-fade {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 12px;
+      height: 22px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, var(--cds-surface-1), transparent);
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 140ms ease-out;
+    }
+
+    .transcript-top-fade.is-visible {
+      opacity: 1;
+    }
+
+    .transcript-bottom-fade {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 12px;
+      height: 36px;
+      pointer-events: none;
+      background: linear-gradient(to top, var(--cds-surface-1), transparent);
+      z-index: 5;
+    }
+
+    .transcript-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-gutter: stable;
+    }
+
+    .transcript-content {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 28px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    /* User Message (exact chat.css line 185-186) */
+    .user-message {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .user-bubble {
+      max-width: 82%;
+      width: fit-content;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: var(--cds-user-bubble);
+      color: var(--cds-text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      color: var(--cds-text-muted);
+      opacity: 0;
+      transition: opacity 120ms ease-out;
+    }
+
+    .user-message:hover .user-actions {
+      opacity: 1;
+    }
+
+    /* Assistant Turn (exact Plaude prose + activity disclosure + shimmer + stream fade) */
+    .assistant-turn {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Claude Activity Timeline & Thought Disclosure (Plaude activity-timeline.jsx) */
+    .activity-group {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--cds-text-muted);
+    }
+
+    .activity-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      color: var(--cds-text-muted);
+      font-size: 13.5px;
+      transition: color 120ms ease-out;
+    }
+
+    .activity-group[data-live="true"] .activity-toggle {
+      color: var(--cds-text-secondary);
+    }
+
+    .activity-toggle:hover {
+      color: var(--cds-text-primary);
+    }
+
+    .activity-caret {
+      transition: transform 180ms var(--ease-disclosure);
+      color: var(--cds-text-muted);
+      flex: none;
+    }
+
+    .activity-group.is-open .activity-caret {
+      transform: rotate(90deg);
+    }
+
+    /* Subtle Plaude ShimmerText */
+    .shimmer-text {
+      background: linear-gradient(
+        105deg,
+        var(--cds-text-muted) 0%,
+        var(--cds-text-muted) 36%,
+        var(--cds-text-primary) 50%,
+        var(--cds-text-muted) 64%,
+        var(--cds-text-muted) 100%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer-sweep 2.1s linear infinite;
+    }
+
+    @keyframes shimmer-sweep {
+      from { background-position: 100% 0; }
+      to { background-position: -100% 0; }
+    }
+
+    .tool-disclosure {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 210ms var(--ease-disclosure), opacity 160ms ease-out;
+    }
+
+    .tool-disclosure > div {
+      overflow: hidden;
+    }
+
+    .activity-group.is-open .tool-disclosure {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0 4px 2px;
+    }
+
+    .timeline-rail-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 16px;
+      flex: none;
+      padding-top: 2px;
+      color: var(--cds-text-muted);
+    }
+
+    .timeline-rail-line {
+      width: 1px;
+      flex: 1;
+      min-height: 16px;
+      background: var(--cds-border);
+      margin-top: 4px;
+    }
+
+    .thought-rail {
+      flex: 1;
+      min-width: 0;
+      color: var(--cds-text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.62;
+      white-space: pre-wrap;
+    }
+
+    /* Claude Response Prose (AnthropicSerif / Newsreader + word-fade streaming!) */
+    .claude-prose {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      line-height: 1.72;
+      color: var(--cds-text-primary);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .claude-prose > :first-child { margin-top: 0; }
+    .claude-prose > :last-child { margin-bottom: 0; }
+    .claude-prose p { margin: 0 0 14px; }
+    .claude-prose h1, .claude-prose h2, .claude-prose h3 {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 20px 0 8px;
+      line-height: 1.35;
+    }
+    .claude-prose h1 { font-size: 1.3em; }
+    .claude-prose h2 { font-size: 1.15em; }
+    .claude-prose h3 { font-size: 1.03em; }
+    .claude-prose ul, .claude-prose ol { margin: 0 0 14px; padding-left: 22px; }
+    .claude-prose li { margin: 4px 0; }
+    .claude-prose blockquote {
+      margin: 12px 0;
+      padding: 2px 0 2px 14px;
+      border-left: 2px solid var(--cds-border-strong);
+      color: var(--cds-text-secondary);
+    }
+    .claude-prose code:not(pre code) {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      background: var(--cds-code-bg);
+      border: .5px solid var(--cds-border);
+    }
+    .claude-prose pre {
+      margin: 14px 0;
+      border-radius: 12px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-code-bg);
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .code-block-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border-bottom: .5px solid var(--cds-border);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+    }
+    .code-block-copy {
+      font-size: 11.5px;
+      color: var(--cds-text-secondary);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .code-block-copy:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+    .claude-prose pre code {
+      display: block;
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+    .claude-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+    }
+    .claude-prose th, .claude-prose td {
+      border: .5px solid var(--cds-border);
+      padding: 7px 11px;
+      text-align: left;
+    }
+    .claude-prose th {
+      background: var(--cds-surface-2);
+      font-weight: 500;
+    }
+
+    /* Exact Plaude chat.css wordFade animation */
+    .stream-word {
+      animation: stream-text-in 380ms linear both;
+    }
+
+    @keyframes stream-text-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Turn Footer: Settled Spark + Hover Action Icons + Zero-Token Telemetry */
+    .turn-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .turn-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .response-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: var(--cds-text-muted);
+    }
+
+    .action-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-muted);
+      transition: background-color 110ms ease-out, color 110ms ease-out;
+    }
+
+    .action-icon:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .token-telemetry {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    /* Non-intrusive Bottom-Right Floating Feedback & Plaude Corner Card */
+    .corner-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 248px;
+      border: .5px solid var(--cds-border);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--cds-surface-3) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 28px rgb(17 17 19 / 8%), 0 1px 3px rgb(17 17 19 / 4%);
+      overflow: hidden;
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+    }
+
+    html[data-mode="dark"] .corner-toast {
+      box-shadow: 0 10px 32px rgb(0 0 0 / 48%), 0 1px 4px rgb(0 0 0 / 28%);
+    }
+
+    .corner-toast.is-open {
+      display: flex;
+      animation: corner-in 260ms cubic-bezier(.22, .85, .3, 1) both;
+    }
+
+    @keyframes corner-in {
+      from { opacity: 0; transform: translateY(10px) scale(.97); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .corner-rating {
+      padding: 11px 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .corner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .corner-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--cds-text-secondary);
+    }
+
+    .corner-close {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-muted);
+      transition: background-color 110ms ease, color 110ms ease;
+    }
+
+    .corner-close:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .corner-stars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      padding: 2px 0;
+    }
+
+    .star-btn {
+      flex: 1;
+      height: 30px;
+      border-radius: 7px;
+      color: var(--cds-text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 120ms ease, color 120ms ease, transform 130ms var(--ease-spring);
+    }
+
+    .star-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+      transition: fill 130ms ease, stroke 130ms ease, transform 140ms var(--ease-spring);
+    }
+
+    .star-btn:hover {
+      background: var(--cds-hover);
+    }
+
+    .star-btn.is-lit {
+      color: var(--cds-text-primary);
+    }
+
+    .star-btn.is-lit svg {
+      fill: currentColor;
+    }
+
+    .star-btn.is-hovered svg {
+      transform: scale(1.1);
+    }
+
+    .star-btn:active svg {
+      transform: scale(.92);
+    }
+
+    .corner-ack {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--cds-text-muted);
+      animation: pane-in 180ms var(--ease-spring) both;
+    }
+
+    /* Monochrome-harmonized compact Plaude cinema card (blooms to full color on hover) */
+    .corner-promo {
+      border-top: .5px solid var(--cds-border);
+      padding: 10px;
+    }
+
+    .corner-promo-link {
+      display: block;
+      border-radius: 9px;
+      overflow: hidden;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-2);
+      transition: transform 220ms var(--ease-spring), border-color 180ms ease, box-shadow 220ms ease;
+    }
+
+    .corner-promo-link:hover {
+      transform: translateY(-1.5px);
+      border-color: var(--cds-border-strong);
+      box-shadow: 0 6px 16px rgb(17 17 19 / 10%);
+    }
+
+    .corner-promo-media {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2.35 / 1;
+      object-fit: cover;
+      filter: grayscale(88%) contrast(1.04);
+      opacity: .92;
+      transition: filter 340ms ease, opacity 260ms ease, transform 380ms var(--ease-out);
+    }
+
+    .corner-promo-link:hover .corner-promo-media {
+      filter: grayscale(0%) contrast(1);
+      opacity: 1;
+      transform: scale(1.02);
+    }
+
+    @media (max-width: 1080px) {
+      .corner-toast {
+        display: none !important;
+      }
+    }
+
+    /* Quota inline settled receipt in transcript */
+    .quota-receipt {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+      padding: 2px 0;
+      margin-top: -14px;
+    }
+
+    /* ==========================================================================
+       Bottom Dock: Plaude .question-dock + Exact Claude Composer
+       ========================================================================== */
+    .dock-shell {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: none;
+      position: relative;
+      z-index: 12;
+    }
+
+    .stage.is-home .dock-shell {
+      padding-bottom: 0;
+    }
+
+    /* Exact Plaude sidebar.css .question-dock sitting right above composer! */
+    .question-dock-host {
+      display: none;
+      width: 100%;
+    }
+
+    .question-dock-host.is-open {
+      display: block;
+    }
+
+    .question-dock {
+      width: 100%;
+      overflow: hidden;
+      border: .5px solid var(--cds-border);
+      border-radius: 16px;
+      background: var(--cds-surface-3);
+      box-shadow: var(--cds-shadow-dock);
+      color: var(--cds-text-primary);
+      animation: question-dock-enter 190ms cubic-bezier(.22, .85, .3, 1) both;
+    }
+
+    @keyframes question-dock-enter {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .question-dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px 4px;
+    }
+
+    .question-dock-subtitle {
+      font-size: 12px;
+      color: var(--cds-text-muted);
+    }
+
+    .question-dock-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--cds-text-primary);
+      padding: 2px 16px 6px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .question-dock-body {
+      padding: 6px 16px 14px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .question-dock-textarea {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      max-height: 148px;
+      resize: none;
+      padding: 9px 12px;
+      border: .5px solid var(--cds-border-strong);
+      border-radius: 11px;
+      background: var(--cds-surface-2);
+      color: var(--cds-text-primary);
+      font-size: 14.5px;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color 130ms ease-out, background-color 130ms ease-out;
+    }
+
+    .question-dock-textarea:focus {
+      background: var(--cds-surface-3);
+      border-color: var(--cds-text-primary);
+    }
+
+    .question-dock-submit {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 11px;
+      background: var(--cds-text-primary);
+      color: var(--cds-surface-1);
+      font-size: 13px;
+      font-weight: 500;
+      flex: none;
+      transition: opacity 120ms ease-out, transform 100ms ease-out;
+    }
+
+    .question-dock-submit:hover:not(:disabled) {
+      opacity: .86;
+    }
+
+    .question-dock-submit:active:not(:disabled) {
+      transform: scale(.97);
+    }
+
+    .question-dock-submit:disabled {
+      opacity: .28;
+    }
+
+    /* Claude Native Composer (exact desktop.css line 134-146) */
+    .composer {
+      width: 100%;
+      border-radius: 20px;
+      background: var(--cds-surface-3);
+      box-shadow: var(--cds-shadow-composer);
+      padding: 13px 13px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: box-shadow 180ms ease-out, opacity 150ms ease-out;
+    }
+
+    .composer:focus-within {
+      box-shadow: var(--cds-shadow-composer-focus);
+    }
+
+    .composer.is-hidden-for-dock {
+      display: none;
+    }
+
+    .composer.is-locked {
+      opacity: .6;
+    }
+
+    .composer-textarea {
+      width: 100%;
+      min-height: 44px;
+      max-height: 200px;
+      resize: none;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--cds-text-primary);
+    }
+
+    .composer-textarea::placeholder {
+      color: var(--cds-text-muted);
+    }
+
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .composer-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .composer-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .menu-anchor {
+      position: relative;
+    }
+
+    .composer-control {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 450;
+      color: var(--cds-text-secondary);
+      white-space: nowrap;
+      transition: background-color 120ms ease-out, color 120ms ease-out;
+    }
+
+    .composer-control:hover, .composer-control.is-open {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .composer-control.is-effort-peak {
+      color: var(--effort-accent, var(--cds-clay));
+      font-weight: 500;
+    }
+
+    /* 1:1 Web Port of Plaude ReasoningPicker.swift + EffortTrack.swift */
+    .effort-popover {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 0;
+      width: 268px;
+      padding: 12px;
+      border-radius: 12px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-3);
+      box-shadow: var(--cds-shadow-popover);
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      z-index: 70;
+      user-select: none;
+    }
+
+    .effort-popover.is-open {
+      display: flex;
+      animation: menu-pop 150ms var(--ease-spring) both;
+    }
+
+    .effort-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 20px;
+    }
+
+    .effort-head-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-secondary);
+      transition: color 180ms ease-out;
+    }
+
+    .effort-popover[data-peak="true"] .effort-head-icon {
+      color: var(--effort-accent, var(--cds-clay));
+    }
+
+    .effort-head-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--cds-text-secondary);
+    }
+
+    .effort-head-value {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--cds-text-primary);
+      transition: color 180ms ease-out;
+    }
+
+    .effort-popover[data-peak="true"] .effort-head-value {
+      font-weight: 600;
+      color: var(--effort-accent, var(--cds-clay));
+    }
+
+    .effort-track-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .effort-axis-labels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--cds-text-muted);
+    }
+
+    /* EffortTrack.swift exact geometry: 20px height, 8px radius, 18x20 thumb */
+    .effort-track {
+      position: relative;
+      height: 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .effort-track-bg {
+      position: absolute;
+      inset: 2px 0;
+      border-radius: 8px;
+      background: var(--cds-hover);
+      overflow: hidden;
+      transition: box-shadow 180ms ease-out;
+    }
+
+    .effort-popover[data-peak="true"] .effort-track-bg {
+      box-shadow: 0 2px 10px rgb(17 17 19 / 26%);
+    }
+
+    html[data-mode="dark"] .effort-popover[data-peak="true"] .effort-track-bg {
+      box-shadow: 0 2px 12px rgb(255 255 255 / 18%);
+    }
+
+    .effort-track-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      border-radius: 8px;
+      background: rgb(135 134 127 / 24%);
+      transition: width 180ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease-out;
+    }
+
+    html[data-mode="dark"] .effort-track-fill {
+      background: rgb(184 182 175 / 26%);
+    }
+
+    .effort-track.is-dragging .effort-track-fill,
+    .effort-track.is-dragging .effort-track-thumb {
+      transition: none;
+    }
+
+    /* PeakEffortLight monochrome obsidian-graphite prism */
+    .effort-peak-light {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease-out;
+      background: linear-gradient(90deg, #18181b, #3f3f46 38%, #63636e 72%, #27272a);
+    }
+
+    html[data-mode="dark"] .effort-peak-light {
+      background: linear-gradient(90deg, #3f3f46, #71717a 42%, #a1a1aa 76%, #52525b);
+    }
+
+    .effort-popover[data-peak="true"] .effort-peak-light {
+      opacity: 1;
+    }
+
+    .effort-peak-sweep {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 48%;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 24%), transparent);
+      pointer-events: none;
+    }
+
+    .effort-particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .effort-dots {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .effort-dot {
+      position: absolute;
+      top: 50%;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgb(135 134 127 / 48%);
+      transform: translate(-50%, -50%);
+      transition: background-color 160ms ease, width 160ms ease, height 160ms ease;
+    }
+
+    .effort-dot.is-active {
+      width: 4px;
+      height: 4px;
+      background: rgb(135 134 127 / 85%);
+    }
+
+    .effort-popover[data-peak="true"] .effort-dot {
+      background: rgb(255 255 255 / 55%);
+    }
+
+    .effort-popover[data-peak="true"] .effort-dot.is-active {
+      background: #ffffff;
+    }
+
+    .effort-track-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 18px;
+      height: 20px;
+      border-radius: 9px;
+      background: var(--cds-surface-3);
+      border: .6px solid rgb(20 20 19 / 20%);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+      transform: translate(0, -50%);
+      transition: left 180ms cubic-bezier(.22, 1, .36, 1), transform 120ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+      pointer-events: none;
+    }
+
+    html[data-mode="dark"] .effort-track-thumb {
+      border-color: rgb(255 255 255 / 24%);
+    }
+
+    .effort-track.is-dragging .effort-track-thumb {
+      transform: translate(0, -50%) scale(1.06);
+      box-shadow: 0 1px 4px rgb(0 0 0 / 24%);
+    }
+
+    .effort-popover[data-peak="true"] .effort-track-thumb {
+      background: #ffffff;
+      border-color: rgb(17 17 19 / 32%);
+      box-shadow: 0 0 6px rgb(17 17 19 / 28%), 0 1px 3px rgb(0 0 0 / 18%);
+    }
+
+    /* Direct one-click level chips (ReasoningPicker.swift lines 106-137) */
+    .effort-chips {
+      display: flex;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--cds-hover) 70%, transparent);
+    }
+
+    .effort-chip {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--cds-text-muted);
+      border: .6px solid transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .effort-chip:hover:not(.is-active) {
+      color: var(--cds-text-secondary);
+    }
+
+    .effort-chip.is-active {
+      background: var(--cds-surface-3);
+      color: var(--cds-text-primary);
+      font-weight: 500;
+      border-color: var(--cds-border);
+    }
+
+    .effort-chip.is-active.is-peak {
+      color: var(--cds-text-primary);
+      font-weight: 600;
+      border-color: var(--cds-border-strong);
+    }
+
+    .effort-detail {
+      font-size: 11.5px;
+      line-height: 16px;
+      color: var(--cds-text-muted);
+      min-height: 16px;
+    }
+
+    .composer-send {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--cds-text-primary);
+      color: var(--cds-surface-1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 130ms ease-out, opacity 130ms ease-out, transform 90ms ease-out;
+      flex: none;
+    }
+
+    .composer-send:hover:not(:disabled) {
+      opacity: .84;
+    }
+
+    .composer-send:active:not(:disabled) {
+      transform: scale(.94);
+    }
+
+    .composer-send:disabled {
+      opacity: .34;
+    }
+
+    /* Claude Popover Menu */
+    .cds-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      min-width: 244px;
+      padding: 5px;
+      border-radius: 13px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-3);
+      box-shadow: var(--cds-shadow-popover);
+      display: none;
+      flex-direction: column;
+      gap: 1px;
+      z-index: 60;
+    }
+
+    .cds-menu.align-left { left: 0; }
+    .cds-menu.align-right { right: 0; }
+
+    .cds-menu.is-open {
+      display: flex;
+      animation: menu-pop 140ms var(--ease-spring) both;
+    }
+
+    @keyframes menu-pop {
+      from { opacity: 0; transform: translateY(4px) scale(.985); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .cds-menu-item {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 100ms ease-out;
+    }
+
+    .cds-menu-item:hover {
+      background: var(--cds-hover);
+    }
+
+    .cds-menu-item.is-selected {
+      background: var(--cds-selected);
+    }
+
+    .cds-menu-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cds-text-primary);
+    }
+
+    .cds-menu-desc {
+      display: block;
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+      margin-top: 1px;
+    }
+
+    .cds-menu-check {
+      color: var(--cds-clay);
+      font-size: 13px;
+      flex: none;
+    }
+
+    /* Home Suggestion Pills (desktop.css .suggestions) */
+    .suggestions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stage:not(.is-home) .suggestions {
+      display: none;
+    }
+
+    .suggestion-pill {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-3);
+      color: var(--cds-text-secondary);
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+    }
+
+    .suggestion-pill:hover {
+      background: var(--cds-surface-2);
+      border-color: var(--cds-border-strong);
+      color: var(--cds-text-primary);
+    }
+
+    /* Install Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgb(20 20 19 / 28%);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(480px, 100%);
+      background: var(--cds-surface-3);
+      border: .5px solid var(--cds-border);
+      border-radius: 16px;
+      box-shadow: var(--cds-shadow-popover);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: menu-pop 160ms var(--ease-spring) both;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .cmd-box {
+      border: .5px solid var(--cds-border);
+      border-radius: 10px;
+      background: var(--cds-surface-1);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    .cmd-label {
+      font-size: 12px;
+      color: var(--cds-text-muted);
+      margin-bottom: 5px;
+    }
+
+    .copy-chip {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-3);
+      color: var(--cds-text-secondary);
+      flex: none;
+    }
+
+    .copy-chip:hover {
+      color: var(--cds-text-primary);
+      border-color: var(--cds-border-strong);
+    }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        box-shadow: var(--cds-shadow-popover);
+      }
+      .transcript-content {
+        padding: 16px 18px 28px;
+      }
+      .dock-shell {
+        padding: 0 12px 12px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="playback.css">
+  <link rel="stylesheet" href="responses.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <a class="sidebar-wordmark" href="./index.html" target="_top" title="Human Skills">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 2.5a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 3.8 8a3 3 0 0 0 .9 2.3A3.2 3.2 0 0 0 3.8 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19.2a3 3 0 0 0 3-1.2V4a3.5 3.5 0 0 0-2.5-1.5Z"/>
+            <path d="M14.5 2.5a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20.2 8a3 3 0 0 1-.9 2.3A3.2 3.2 0 0 1 20.2 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19.2a3 3 0 0 1-3-1.2V4a3.5 3.5 0 0 1 2.5-1.5Z"/>
+            <path d="M8.4 7.8c.9 0 1.4.5 1.4 1.2M7.2 12.6c1 0 1.9-.3 2.5-1M8.6 15.8c.6-.5 1.2-.7 1.8-.6M15.6 7.8c-.9 0-1.4.5-1.4 1.2M16.8 12.6c-1 0-1.9-.3-2.5-1M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
+          </svg>
+          <span>Human</span>
+        </a>
+        <button class="rail-icon-btn" id="collapseBtn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-row" id="newChatBtn" data-glyph="add" type="button">
+          <span class="sidebar-glyph">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span data-i18n="newChat">新对话</span>
+        </button>
+        <button class="nav-row" id="openSkillModalBtn" data-glyph="skill" type="button">
+          <span class="sidebar-glyph">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </span>
+          <span data-i18n="skillsMenu">安装技能</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-search-wrap">
+        <div class="sidebar-search-box">
+          <span class="sidebar-search-icon">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <input type="text" class="sidebar-search" id="sidebarSearch" placeholder="搜索对话..." />
+        </div>
+      </div>
+
+      <div class="sidebar-recents" id="recentList"></div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-account">
+          <a class="account-chip" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
+            <span class="account-dot">H</span>
+            <span>human-skills</span>
+          </a>
+          <button class="rail-icon-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle theme">
+            <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Pane -->
+    <main class="main-pane">
+      <header class="topbar">
+        <div class="topbar-group">
+          <button class="rail-icon-btn" id="expandBtn" style="display:none;" title="Open sidebar" aria-label="Open sidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+          </button>
+          <span class="topbar-title" id="topbarTitle"></span>
+        </div>
+        <div class="topbar-group">
+          <button class="ghost-pill" id="langBtn" type="button">EN</button>
+          <a class="ghost-pill" href="./index.html" target="_top" id="backHome">← Human Skills</a>
+        </div>
+      </header>
+
+      <section class="stage is-home" id="stage">
+        <!-- Home Greeting -->
+        <div class="home-greeting">
+          <button class="spark-mark is-hero" id="heroSpark" type="button" aria-label="Human brain mark">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="brain-lobe-l" d="M9.5 2.6a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 3.8 8.1a3 3 0 0 0 .9 2.3A3.2 3.2 0 0 0 3.8 13.1a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19.3a3 3 0 0 0 3-1.2V4.1a3.5 3.5 0 0 0-2.5-1.5Z"/>
+              <path class="brain-lobe-r" d="M14.5 2.6a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20.2 8.1a3 3 0 0 1-.9 2.3A3.2 3.2 0 0 1 20.2 13.1a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19.3a3 3 0 0 1-3-1.2V4.1a3.5 3.5 0 0 1 2.5-1.5Z"/>
+              <path class="brain-synapse" d="M8.3 7.8c.9 0 1.4.5 1.4 1.2M7.2 12.6c1 0 1.9-.3 2.5-1M8.6 15.8c.6-.5 1.2-.7 1.8-.6M15.7 7.8c-.9 0-1.4.5-1.4 1.2M16.8 12.6c-1 0-1.9-.3-2.5-1M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
+            </svg>
+          </button>
+          <h1 id="heroGreeting">人类你好</h1>
+        </div>
+
+        <!-- Transcript Viewport -->
+        <div class="transcript-wrap">
+          <div class="transcript-top-fade" id="topFade"></div>
+          <div class="transcript-scroll" id="transcriptScroll">
+            <div class="transcript-content" id="transcriptContent"></div>
+          </div>
+          <div class="transcript-bottom-fade"></div>
+        </div>
+
+        <!-- Bottom Dock: Question Dock + Native Claude Composer -->
+        <div class="dock-shell">
+          <!-- Minimal Question Dock -->
+          <div class="question-dock-host" id="questionDockHost">
+            <div class="question-dock" id="questionDock">
+              <div class="question-dock-header">
+                <div class="question-dock-subtitle" id="qdSubtitle">额度不足 · 回答即可获赠 1 次</div>
+              </div>
+              <div class="question-dock-title" id="qdQuestion"></div>
+              <div class="question-dock-body">
+                <textarea class="question-dock-textarea" id="qdInput" rows="1"></textarea>
+                <button type="button" class="question-dock-submit" id="qdSubmit" disabled>提交</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Composer -->
+          <div class="composer" id="composerBox">
+            <textarea
+              id="composerInput"
+              class="composer-textarea"
+              rows="1"
+              placeholder="今天想聊点什么？"
+            ></textarea>
+            <div class="composer-bar">
+              <div class="composer-left">
+                <div class="menu-anchor">
+                  <button type="button" class="composer-control" id="skillBtn" aria-expanded="false" aria-controls="skillMenu">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                      <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+                    </svg>
+                    <span id="skillLabel">自动</span>
+                  </button>
+                  <div class="cds-menu align-left" id="skillMenu" role="group"></div>
+                </div>
+                <!-- 1:1 Plaude ReasoningPicker.swift + EffortTrack.swift -->
+                <div class="menu-anchor">
+                  <button type="button" class="composer-control" id="effortBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 2"/></svg>
+                    <span id="effortLabel">高</span>
+                  </button>
+                  <div class="effort-popover" id="effortPopover" data-peak="false">
+                    <div class="effort-head">
+                      <span class="effort-head-icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 2"/></svg>
+                      </span>
+                      <span class="effort-head-title" id="effortHeadTitle">思考强度</span>
+                      <span class="effort-head-value" id="effortTierName">高</span>
+                    </div>
+                    <div class="effort-track-group">
+                      <div class="effort-axis-labels">
+                        <span id="effortFasterLabel">更快</span>
+                        <span id="effortDeeperLabel">更深入</span>
+                      </div>
+                      <div class="effort-track" id="effortSlider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="思考强度">
+                        <div class="effort-track-bg">
+                          <div class="effort-track-fill" id="effortSliderFill"></div>
+                          <div class="effort-peak-light">
+                            <div class="effort-peak-sweep" id="effortPeakSweep"></div>
+                            <canvas class="effort-particles" id="effortParticles"></canvas>
+                          </div>
+                        </div>
+                        <div class="effort-dots" id="effortDots" aria-hidden="true"></div>
+                        <div class="effort-track-thumb" id="effortSliderThumb"></div>
+                      </div>
+                    </div>
+                    <div class="effort-chips" id="effortChips"></div>
+                    <div class="effort-detail" id="effortPopDesc">为复杂任务多想一步</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="composer-right">
+                <!-- Model Selector (right next to terracotta send button, just like Claude) -->
+                <div class="menu-anchor">
+                  <button type="button" class="composer-control" id="modelBtn">
+                    <span id="modelLabel">Human 4.5</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="cds-menu align-right" id="modelMenu"></div>
+                </div>
+
+                <!-- Terracotta Clay Send Button -->
+                <button type="button" class="composer-send" id="sendBtn" disabled aria-label="Send">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="suggestions" id="suggestionsRow"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Non-intrusive Corner Feedback & Dynamic Plaude Card -->
+  <aside class="corner-toast" id="cornerToast" aria-label="Feedback">
+    <div class="corner-rating" id="cornerRating"></div>
+    <div class="corner-promo">
+      <a class="corner-promo-link" href="https://ruaomol.github.io/Plaude/" target="_blank" rel="noopener" title="Plaude">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title-still.webp" />
+          <img class="corner-promo-media" src="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title.webp" alt="Plaude" loading="lazy" />
+        </picture>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Minimal Install Modal -->
+  <div class="modal-backdrop" id="skillModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>human-skills</h2>
+        <button class="rail-icon-btn" id="closeSkillModalBtn" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div>
+        <div class="cmd-label" data-i18n="installLabel">安装</div>
+        <div class="cmd-box">
+          <span>npx skills@latest add ruaomol/human-skills -y</span>
+          <button class="copy-chip" data-copy="npx skills@latest add ruaomol/human-skills -y">Copy</button>
+        </div>
+      </div>
+      <div>
+        <div class="cmd-label" data-i18n="uninstallLabel">卸载</div>
+        <div class="cmd-box">
+          <span>npx skills remove human-skills human-speaking human-working dumb-grill</span>
+          <button class="copy-chip" data-copy="npx skills remove human-skills human-speaking human-working dumb-grill">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./responses.js"></script>
+  <script>
+    if (!preview) {
+      for (const file of ["marked@12.0.2/marked.min.js", "katex@0.16.11/dist/katex.min.js", "katex@0.16.11/dist/katex.min.css"]) {
+        const asset = document.createElement(file.endsWith(".css") ? "link" : "script");
+        const url = "https://cdn.jsdelivr.net/npm/" + file;
+        if (asset.tagName === "LINK") {
+          asset.rel = "stylesheet";
+          asset.href = url;
+        } else asset.src = url;
+        document.head.appendChild(asset);
+      }
+    }
+    if (query.has("embed")) {
+      document.getElementById("backHome").remove();
+    }
+    const STORAGE_KEY = "human_skills_web_sessions_v1";
+
+    function brainSvg(size = 22) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9.5 2.6a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 3.8 8.1a3 3 0 0 0 .9 2.3A3.2 3.2 0 0 0 3.8 13.1a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19.3a3 3 0 0 0 3-1.2V4.1a3.5 3.5 0 0 0-2.5-1.5Z"/>
+        <path d="M14.5 2.6a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20.2 8.1a3 3 0 0 1-.9 2.3A3.2 3.2 0 0 1 20.2 13.1a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19.3a3 3 0 0 1-3-1.2V4.1a3.5 3.5 0 0 1 2.5-1.5Z"/>
+        <path class="bf-1" d="M8.3 7.8c.9 0 1.4.5 1.4 1.2"/>
+        <path class="bf-2" d="M7.2 12.6c1 0 1.9-.3 2.5-1"/>
+        <path class="bf-3" d="M8.6 15.8c.6-.5 1.2-.7 1.8-.6"/>
+        <path class="bf-4" d="M15.7 7.8c-.9 0-1.4.5-1.4 1.2"/>
+        <path class="bf-5" d="M16.8 12.6c-1 0-1.9-.3-2.5-1"/>
+        <path class="bf-6" d="M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
+      </svg>`;
+    }
+
+    const I18N = {
+      zh: {
+        langToggle: "EN",
+        newChat: "新对话",
+        skillsMenu: "安装技能",
+        recents: "最近对话",
+        searchPlaceholder: "搜索对话...",
+        groupPinned: "置顶",
+        groupToday: "今天",
+        groupEarlier: "更早",
+        emptyRecents: "暂无匹配对话",
+        pinTitle: "置顶",
+        renameTitle: "重命名",
+        deleteTitle: "删除",
+        placeholder: "给 Human 发消息...",
+        installLabel: "安装",
+        uninstallLabel: "卸载",
+        copied: "已复制",
+        greeting: "你好，人类",
+        suggestions: ["证明费马大定理", "设计高并发限流器", "用一句话解释熵增", "写一封请假邮件"],
+        qdSubtitle: "额度不足 · 回答即可获赠 1 次",
+        qdPlaceholder: "输入回答...",
+        qdSubmit: "提交",
+        preThinkSteps: ["思考中", "思考中", "思考中"],
+        preThinkInterrupted: "额度不足",
+        preThoughts: ["正在核对可用额度。","正在查找可用的回答者。","正在分配这次提问。"],
+        thinking: "思考中",
+        thoughtLabel: "思考过程",
+        thoughtFor: (s) => `已思考 ${s} 秒`,
+        telemetry: () => `由你作答 · 0 tokens`,
+        rateTitle: "你对自己的回答满意吗？",
+        rateAckLow: ["已记录你的自我批评。","已将意见转交给你本人。"],
+        rateAckMid: ["已记录你的自评。"],
+        rateAckHigh: ["已记录你对自己的充分肯定。","本次评价与回答来自同一人。"],
+        models: [
+          { id: "human-4.5", name: "Human 4.5", desc: "适合日常对话" },
+          { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "适合反复权衡" },
+          { id: "human-4.5-sonnet", name: "Human 4.5 Sonnet", desc: "适合推敲措辞" },
+          { id: "human-4.5-haiku", name: "Human 4.5 Haiku", desc: "适合简短回复" },
+          { id: "human-4.5-inquiry", name: "Human 4.5 Inquiry", desc: "适合追问细节" }
+        ],
+        effortTitle: "思考强度",
+        effortFaster: "更快",
+        effortDeeper: "更深入",
+        efforts: [
+          { id: "none", chip: "关闭", tierName: "关闭", desc: "关闭额外推理", watts: "5W Carbon", delay: 0 },
+          { id: "low", chip: "低", tierName: "低", desc: "偏向更快的响应", watts: "8W Carbon", delay: 850 },
+          { id: "medium", chip: "中", tierName: "中", desc: "平衡速度与推理深度", watts: "12W Carbon", delay: 1500 },
+          { id: "high", chip: "高", tierName: "高", desc: "为复杂任务多想一步", watts: "20W Carbon", delay: 2200 },
+          { id: "max", chip: "最高", tierName: "最高", desc: "使用最高思考强度", watts: "20W Peak", delay: 3000 }
+        ],
+        thoughts: {
+          "human-4.5": ["已收到一个答案，采用原文。","本次提问已由提问者解决。"],
+          "human-4.5-opus": ["比较了所有候选答案。共一份。","复核完成，结论与你的一致。"],
+          "human-4.5-sonnet": ["保留原有措辞和标点。","已逐字核对，未作修改。"],
+          "human-4.5-haiku": ["采用原文。","同意。"],
+          "human-4.5-inquiry": ["未收到其他意见，按原稿通过。","已确认回答者了解问题。"]
+        }
+      },
+      en: {
+        langToggle: "中文",
+        newChat: "New chat",
+        skillsMenu: "Install Skills",
+        recents: "Recents",
+        searchPlaceholder: "Search chats...",
+        groupPinned: "Pinned",
+        groupToday: "Today",
+        groupEarlier: "Earlier",
+        emptyRecents: "No matching chats",
+        pinTitle: "Pin",
+        renameTitle: "Rename",
+        deleteTitle: "Delete",
+        placeholder: "How can Human help you today?",
+        installLabel: "Install",
+        uninstallLabel: "Uninstall",
+        copied: "Copied",
+        greeting: "Hello, Human",
+        suggestions: ["Prove Fermat's Last Theorem", "Design a rate limiter", "Explain entropy briefly", "Draft an architecture RFC"],
+        qdSubtitle: "Out of credits · Answer to earn +1",
+        qdPlaceholder: "Your answer...",
+        qdSubmit: "Submit",
+        preThinkSteps: ["Thinking", "Thinking", "Thinking"],
+        preThinkInterrupted: "Out of credits",
+        preThoughts: ["Checking available credits.","Looking for someone to answer.","Assigning the question."],
+        thinking: "Thinking",
+        thoughtLabel: "Thinking process",
+        thoughtFor: (s) => `Thought for ${s}s`,
+        telemetry: () => `Answered by you · 0 tokens`,
+        rateTitle: "How would you rate your answer?",
+        rateAckLow: ["Your self-critique has been recorded.","Your feedback has been forwarded to you."],
+        rateAckMid: ["Self-assessment recorded."],
+        rateAckHigh: ["Your confidence in yourself has been noted.","The author and the reviewer are the same person."],
+        models: [
+          { id: "human-4.5", name: "Human 4.5", desc: "Everyday conversations" },
+          { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "Weighing options" },
+          { id: "human-4.5-sonnet", name: "Human 4.5 Sonnet", desc: "Choosing words" },
+          { id: "human-4.5-haiku", name: "Human 4.5 Haiku", desc: "Brief replies" },
+          { id: "human-4.5-inquiry", name: "Human 4.5 Inquiry", desc: "Asking follow-up questions" }
+        ],
+        effortTitle: "Thinking effort",
+        effortFaster: "Faster",
+        effortDeeper: "Deeper",
+        efforts: [
+          { id: "none", chip: "Off", tierName: "Off", desc: "Disable additional reasoning", watts: "5W Carbon", delay: 0 },
+          { id: "low", chip: "Low", tierName: "Low", desc: "Favor faster responses", watts: "8W Carbon", delay: 850 },
+          { id: "medium", chip: "Med", tierName: "Medium", desc: "Balance speed and reasoning depth", watts: "12W Carbon", delay: 1500 },
+          { id: "high", chip: "High", tierName: "High", desc: "Think further for complex tasks", watts: "20W Carbon", delay: 2200 },
+          { id: "max", chip: "Max", tierName: "Max", desc: "Use maximum thinking effort", watts: "20W Peak", delay: 3000 }
+        ],
+        thoughts: {
+          "human-4.5": ["One answer received. Using it as submitted.","The author of the question has resolved it."],
+          "human-4.5-opus": ["Compared all candidate answers. There was one.","The review confirms your conclusion."],
+          "human-4.5-sonnet": ["Keeping the original wording and punctuation.","Checked every word. No changes."],
+          "human-4.5-haiku": ["As written.","Agreed."],
+          "human-4.5-inquiry": ["No further comments. Accepted as submitted.","Confirmed that the author understood the question."]
+        }
+      }
+    };
+
+    function loadPersistedSessions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return [];
+    }
+
+    function saveSessions() {
+      if (preview) return;
+      try {
+        // Persist settled state cleanly
+        const clean = state.sessions.map((s) => ({
+          id: s.id,
+          title: s.title,
+          modeId: s.modeId,
+          pinned: Boolean(s.pinned),
+          updatedAt: s.updatedAt || Date.now(),
+          pendingQuestion: s.pendingQuestion || null,
+          turns: s.turns.map((turn) => ({
+            ...turn,
+            thinking: false,
+            streaming: false,
+            streamTokens: []
+          }))
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+      } catch {}
+    }
+
+    const validMode = mode => Object.hasOwn(humanReplies.modes, mode) ? mode : "auto";
+    const state = {
+      modeId: validMode(query.get("skill")),
+      lang,
+      mode: "light",
+      modelId: "human-4.5",
+      effortId: "high",
+      sessions: preview ? [] : loadPersistedSessions(),
+      activeSessionId: null,
+      pendingQuestion: null,
+      searchQuery: "",
+      editingSessionId: null,
+      busy: false
+    };
+
+    // DOM Elements
+    const sidebar = document.getElementById("sidebar");
+    const collapseBtn = document.getElementById("collapseBtn");
+    const expandBtn = document.getElementById("expandBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const sidebarSearch = document.getElementById("sidebarSearch");
+    const recentList = document.getElementById("recentList");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const langBtn = document.getElementById("langBtn");
+    const topbarTitle = document.getElementById("topbarTitle");
+    const stage = document.getElementById("stage");
+    const heroSpark = document.getElementById("heroSpark");
+    const heroGreeting = document.getElementById("heroGreeting");
+    const topFade = document.getElementById("topFade");
+    const transcriptScroll = document.getElementById("transcriptScroll");
+    const transcriptContent = document.getElementById("transcriptContent");
+    const questionDockHost = document.getElementById("questionDockHost");
+    const qdSubtitle = document.getElementById("qdSubtitle");
+    const qdQuestion = document.getElementById("qdQuestion");
+    const qdInput = document.getElementById("qdInput");
+    const qdSubmit = document.getElementById("qdSubmit");
+    const composerBox = document.getElementById("composerBox");
+    const composerInput = document.getElementById("composerInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const modelBtn = document.getElementById("modelBtn");
+    const modelLabel = document.getElementById("modelLabel");
+    const modelMenu = document.getElementById("modelMenu");
+    const skillBtn = document.getElementById("skillBtn");
+    const skillLabel = document.getElementById("skillLabel");
+    const skillMenu = document.getElementById("skillMenu");
+    const effortBtn = document.getElementById("effortBtn");
+    const effortLabel = document.getElementById("effortLabel");
+    const effortPopover = document.getElementById("effortPopover");
+    const effortHeadTitle = document.getElementById("effortHeadTitle");
+    const effortTierName = document.getElementById("effortTierName");
+    const effortFasterLabel = document.getElementById("effortFasterLabel");
+    const effortDeeperLabel = document.getElementById("effortDeeperLabel");
+    const effortSlider = document.getElementById("effortSlider");
+    const effortSliderFill = document.getElementById("effortSliderFill");
+    const effortPeakSweep = document.getElementById("effortPeakSweep");
+    const effortDots = document.getElementById("effortDots");
+    const effortSliderThumb = document.getElementById("effortSliderThumb");
+    const effortParticles = document.getElementById("effortParticles");
+    const effortChips = document.getElementById("effortChips");
+    const effortPopDesc = document.getElementById("effortPopDesc");
+    const suggestionsRow = document.getElementById("suggestionsRow");
+    const cornerToast = document.getElementById("cornerToast");
+    const cornerRating = document.getElementById("cornerRating");
+    const skillModal = document.getElementById("skillModal");
+    const openSkillModalBtn = document.getElementById("openSkillModalBtn");
+    const closeSkillModalBtn = document.getElementById("closeSkillModalBtn");
+
+    function t() { return I18N[state.lang]; }
+    function currentModel() { return t().models.find((m) => m.id === state.modelId) || t().models[0]; }
+    function currentEffort() { return t().efforts.find((e) => e.id === state.effortId) || t().efforts[3]; }
+    function activeSession() { return state.sessions.find((s) => s.id === state.activeSessionId) || null; }
+
+    const poolHistory = new Map();
+    function pickFromPool(key, pool) {
+      if (!Array.isArray(pool) || pool.length === 0) return "";
+      if (pool.length === 1) return pool[0];
+      const prev = poolHistory.get(key);
+      let idx = Math.floor(Math.random() * pool.length);
+      if (idx === prev) idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+      poolHistory.set(key, idx);
+      return pool[idx];
+    }
+
+    function timeGreeting() {
+      return t().greeting;
+    }
+
+    function autoSize(el, max = 200) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, max) + "px";
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    /* Plaude-inspired Markdown + KaTeX Renderer */
+    function renderRichMarkdown(raw) {
+      if (!raw) return "";
+      let text = raw;
+      const mathSlots = [];
+
+      // Protect display math $$...$$ and inline math $...$ before Marked
+      if (window.katex) {
+        text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
+          const idx = mathSlots.length;
+          try {
+            mathSlots.push(window.katex.renderToString(expr.trim(), { displayMode: true, throwOnError: false }));
+          } catch {
+            mathSlots.push(`<code>${escapeHtml(expr)}</code>`);
+          }
+          return `@@MATH_SLOT_${idx}@@`;
+        });
+        text = text.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, expr) => {
+          const idx = mathSlots.length;
+          try {
+            mathSlots.push(window.katex.renderToString(expr.trim(), { displayMode: false, throwOnError: false }));
+          } catch {
+            mathSlots.push(`<code>${escapeHtml(expr)}</code>`);
+          }
+          return `@@MATH_SLOT_${idx}@@`;
+        });
+      }
+
+      let html = "";
+      if (window.marked) {
+        const renderer = new window.marked.Renderer();
+        renderer.html = escapeHtml;
+        renderer.image = (_href, _title, alt) => escapeHtml(alt);
+        renderer.link = (href, _title, label) => /^https?:\/\//i.test(href)
+          ? `<a href="${escapeHtml(href)}" rel="noopener noreferrer" target="_blank">${label}</a>`
+          : label;
+        renderer.code = (code, infostring) => {
+          const codeText = typeof code === "object" ? code.text : code;
+          const lang = (typeof code === "object" ? code.lang : infostring) || "text";
+          return `<pre><div class="code-block-bar"><span>${escapeHtml(lang)}</span><button type="button" class="code-block-copy" data-code="${escapeHtml(codeText)}">Copy</button></div><code>${escapeHtml(codeText)}</code></pre>`;
+        };
+        html = window.marked.parse(text, { breaks: true, gfm: true, renderer });
+      } else {
+        html = `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>`;
+      }
+
+      for (let i = 0; i < mathSlots.length; i++) {
+        html = html.replace(`@@MATH_SLOT_${i}@@`, mathSlots[i]);
+      }
+      return html;
+    }
+
+    function wireCodeCopyButtons(root) {
+      root.querySelectorAll(".code-block-copy").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const code = btn.getAttribute("data-code") || "";
+          navigator.clipboard.writeText(code).catch(() => {});
+          btn.textContent = t().copied;
+          setTimeout(() => { btn.textContent = "Copy"; }, 900);
+        });
+      });
+    }
+
+    function tickleSpark(el) {
+      el.classList.remove("is-tickle");
+      void el.offsetWidth;
+      el.classList.add("is-tickle");
+      setTimeout(() => el.classList.remove("is-tickle"), 340);
+    }
+
+    function sparkSvg(size = 22) {
+      return brainSvg(size);
+    }
+
+    function updateComposerState() {
+      const hasDock = Boolean(state.pendingQuestion);
+      composerBox.classList.toggle("is-hidden-for-dock", hasDock);
+      composerBox.classList.toggle("is-locked", state.busy && !hasDock);
+      composerInput.disabled = state.busy || hasDock;
+      skillBtn.disabled = modelBtn.disabled = effortBtn.disabled = state.busy || hasDock;
+      sendBtn.disabled = state.busy || hasDock || !composerInput.value.trim();
+    }
+
+    // Exact 1:1 PeakEffortLight renderer from Plaude EffortTrack.swift (lines 119-164)
+    let peakRaf = null;
+
+    function paintPeakEffortLight(ts) {
+      if (!effortPopover.classList.contains("is-open") || effortPopover.getAttribute("data-peak") !== "true") {
+        peakRaf = null;
+        return;
+      }
+      const phase = ts / 1000;
+      const canvas = effortParticles;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 244;
+      const h = canvas.clientHeight || 16;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      // Sweep highlight: 3.4s cycle, 48% width (EffortTrack.swift line 130)
+      const sweepOffset = w * (((phase % 3.4) / 3.4) * 1.7 - 0.5);
+      effortPeakSweep.style.transform = `translateX(${sweepOffset.toFixed(1)}px)`;
+
+      // 20 golden-ratio particles: 4-point starlight, pixel square motes, micro-dots (lines 132-158)
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const count = 20;
+      for (let i = 0; i < count; i++) {
+        const seed = i;
+        const x = ((seed * 0.61803398875 + phase * 0.035) % 1) * w;
+        const y = 3.5 + (Math.sin(seed * 2.3 + phase * 0.65) * 0.5 + 0.5) * Math.max(1, h - 7);
+        const opacity = 0.28 + 0.65 * (Math.sin(phase * 1.9 + seed * 1.4) * 0.5 + 0.5);
+        ctx.fillStyle = `rgba(255, 255, 255, ${opacity.toFixed(3)})`;
+
+        if (i % 4 === 0) {
+          const arm = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(x, y - arm);
+          ctx.quadraticCurveTo(x, y, x + arm, y);
+          ctx.quadraticCurveTo(x, y, x, y + arm);
+          ctx.quadraticCurveTo(x, y, x - arm, y);
+          ctx.quadraticCurveTo(x, y, x, y - arm);
+          ctx.closePath();
+          ctx.fill();
+        } else if (i % 5 === 0) {
+          const side = 1.8;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(opacity * 0.9).toFixed(3)})`;
+          ctx.fillRect(x - side * 0.5, y - side * 0.5, side, side);
+        } else {
+          const r = i % 3 === 0 ? 1.1 : 0.75;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(opacity * 0.8).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      peakRaf = requestAnimationFrame(paintPeakEffortLight);
+    }
+
+    function ensurePeakLoop() {
+      if (peakRaf) cancelAnimationFrame(peakRaf);
+      if (effortPopover.classList.contains("is-open") && effortPopover.getAttribute("data-peak") === "true") {
+        peakRaf = requestAnimationFrame(paintPeakEffortLight);
+      } else {
+        const ctx = effortParticles.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, effortParticles.width, effortParticles.height);
+      }
+    }
+
+    function effortIndex() {
+      const idx = t().efforts.findIndex((e) => e.id === state.effortId);
+      return idx >= 0 ? idx : 3;
+    }
+
+    function setEffortByIndex(idx) {
+      const efforts = t().efforts;
+      const clamped = Math.max(0, Math.min(efforts.length - 1, idx));
+      state.effortId = efforts[clamped].id;
+      renderMenus();
+    }
+
+    function renderEffortVisual(continuousValue = null) {
+      const efforts = t().efforts;
+      const maxIndex = efforts.length - 1;
+      const rawVal = continuousValue !== null ? continuousValue : effortIndex();
+      const clamped = Math.max(0, Math.min(maxIndex, rawVal));
+      const selected = Math.round(clamped);
+      const e = efforts[selected];
+      const isPeak = selected === maxIndex;
+      const progress = clamped / maxIndex;
+
+      effortPopover.setAttribute("data-peak", String(isPeak));
+      effortBtn.classList.toggle("is-effort-peak", isPeak);
+
+      effortHeadTitle.textContent = t().effortTitle;
+      effortFasterLabel.textContent = t().effortFaster;
+      effortDeeperLabel.textContent = t().effortDeeper;
+      effortTierName.textContent = e.tierName;
+      effortPopDesc.textContent = e.desc;
+      effortSlider.setAttribute("aria-valuenow", String(selected));
+
+      const trackWidth = effortSlider.clientWidth || 244;
+      const travel = Math.max(1, trackWidth - 18);
+      effortSliderFill.style.width = isPeak ? "100%" : `${8 + travel * progress}px`;
+      effortSliderThumb.style.left = `${Math.max(0, Math.min(trackWidth - 18, travel * progress))}px`;
+
+      effortDots.innerHTML = "";
+      for (let i = 0; i < efforts.length; i++) {
+        const dot = document.createElement("span");
+        dot.className = "effort-dot" + (i === selected ? " is-active" : "");
+        dot.style.left = `${9 + (travel * i) / maxIndex}px`;
+        effortDots.appendChild(dot);
+      }
+
+      effortChips.innerHTML = "";
+      efforts.forEach((item, i) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "effort-chip" + (i === selected ? " is-active" : "") + (i === maxIndex ? " is-peak" : "");
+        chip.textContent = item.chip;
+        chip.addEventListener("click", () => setEffortByIndex(i));
+        effortChips.appendChild(chip);
+      });
+
+      ensurePeakLoop();
+    }
+
+    function renderCornerToast() {
+      const sess = activeSession();
+      const target = sess
+        ? [...sess.turns].reverse().find((x) => x.type === "assistant" && x.showFeedback && !x.feedbackDismissed && !x.thinking && !x.streaming)
+        : null;
+
+      if (!target || state.pendingQuestion || state.busy) {
+        cornerToast.classList.remove("is-open");
+        return;
+      }
+
+      const dict = t();
+      cornerRating.innerHTML = `
+        <div class="corner-head">
+          <span class="corner-title">${dict.rateTitle}</span>
+          <button type="button" class="corner-close" aria-label="Close">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `;
+      cornerRating.querySelector(".corner-close").addEventListener("click", () => {
+        target.feedbackDismissed = true;
+        saveSessions();
+        renderCornerToast();
+      });
+
+      const starsWrap = document.createElement("div");
+      starsWrap.className = "corner-stars";
+      const starBtns = [];
+      const syncStars = (previewVal) => {
+        const active = previewVal || target.rating || 0;
+        starBtns.forEach((btn, idx) => {
+          btn.classList.toggle("is-lit", idx < active);
+          btn.classList.toggle("is-hovered", previewVal > 0 && idx < previewVal);
+        });
+      };
+
+      for (let n = 1; n <= 5; n++) {
+        const sb = document.createElement("button");
+        sb.type = "button";
+        sb.className = "star-btn";
+        sb.setAttribute("aria-label", `${n} / 5`);
+        sb.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.75l2.84 5.76 6.36.92-4.6 4.49 1.09 6.33L12 17.26l-5.69 2.99 1.09-6.33-4.6-4.49 6.36-.92L12 2.75z"/></svg>`;
+        sb.addEventListener("mouseenter", () => syncStars(n));
+        sb.addEventListener("focus", () => syncStars(n));
+        sb.addEventListener("click", () => {
+          target.rating = n;
+          const pool = n <= 2 ? dict.rateAckLow : n === 3 ? dict.rateAckMid : dict.rateAckHigh;
+          target.ratingAck = pickFromPool(`ack:${state.lang}:${n <= 2 ? "low" : n === 3 ? "mid" : "high"}`, pool);
+          saveSessions();
+          renderCornerToast();
+        });
+        starBtns.push(sb);
+        starsWrap.appendChild(sb);
+      }
+      starsWrap.addEventListener("mouseleave", () => syncStars(0));
+      starsWrap.addEventListener("focusout", () => syncStars(0));
+      syncStars(0);
+      cornerRating.appendChild(starsWrap);
+
+      if (target.rating) {
+        const ack = document.createElement("div");
+        ack.className = "corner-ack";
+        const fallbackPool = target.rating <= 2 ? dict.rateAckLow : target.rating === 3 ? dict.rateAckMid : dict.rateAckHigh;
+        ack.textContent = target.ratingAck || fallbackPool[0];
+        cornerRating.appendChild(ack);
+      }
+
+      cornerToast.classList.add("is-open");
+    }
+
+    function renderMenus() {
+      const m = currentModel();
+      const e = currentEffort();
+      modelLabel.textContent = m.name;
+      effortLabel.textContent = e.tierName;
+
+      modelMenu.innerHTML = "";
+      for (const item of t().models) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cds-menu-item" + (item.id === state.modelId ? " is-selected" : "");
+        btn.innerHTML = `<span><span class="cds-menu-title">${item.name}</span><span class="cds-menu-desc">${item.desc}</span></span><span class="cds-menu-check">${item.id === state.modelId ? "✓" : ""}</span>`;
+        btn.addEventListener("click", () => {
+          state.modelId = item.id;
+          closeMenus();
+          renderMenus();
+        });
+        modelMenu.appendChild(btn);
+      }
+
+      renderEffortVisual();
+    }
+
+    function renderSkills() {
+      const en = state.lang === "en";
+      const name = en ? 1 : 0;
+      const label = humanReplies.modes[state.modeId][name];
+      skillLabel.textContent = label;
+      skillBtn.title = (en ? "Reply mode · " : "回复技能 · ") + label;
+      skillBtn.setAttribute("aria-label", skillBtn.title);
+      skillMenu.setAttribute("aria-label", en ? "Reply mode" : "回复技能");
+      skillMenu.replaceChildren();
+      for (const [id, copy] of Object.entries(humanReplies.modes)) {
+        const button = document.createElement("button");
+        button.className = "cds-menu-item";
+        button.dataset.mode = id;
+        button.setAttribute("aria-pressed", id === state.modeId);
+        button.innerHTML = `<span class="cds-menu-title">${copy[name]}</span>
+          <span class="cds-menu-desc">${copy[name+2]}</span>
+          <span class="cds-menu-check">${id === state.modeId ? "✓" : ""}</span>`;
+        button.onclick = () => {
+          state.modeId = id;
+          const session = activeSession();
+          if (session) {
+            session.modeId = id;
+            saveSessions();
+          }
+          closeMenus();
+          renderSkills();
+          composerInput.focus({ preventScroll: true });
+        };
+        skillMenu.append(button);
+      }
+      suggestionsRow.replaceChildren();
+      const prompts = state.modeId === "manual"
+        ? t().suggestions.map(text => [text, text])
+        : humanReplies.suggestions(state.modeId, state.lang);
+      for (const [title, text] of prompts) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggestion-pill";
+        btn.textContent = title;
+        btn.title = text;
+        btn.addEventListener("click", () => {
+          composerInput.value = text;
+          submitPrompt();
+        });
+        suggestionsRow.appendChild(btn);
+      }
+    }
+
+    function renderCopy() {
+      const dict = t();
+      langBtn.textContent = dict.langToggle;
+      langBtn.setAttribute("aria-label", localize("Switch to English", "切换到中文"));
+      document.querySelectorAll(".copy-chip").forEach(el => { el.textContent = localize("复制", "Copy") });
+      heroGreeting.textContent = timeGreeting();
+      composerInput.placeholder = dict.placeholder;
+      sidebarSearch.placeholder = dict.searchPlaceholder;
+      qdSubtitle.textContent = dict.qdSubtitle;
+      qdInput.placeholder = dict.qdPlaceholder;
+      qdSubmit.textContent = dict.qdSubmit;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (typeof dict[k] === "string") el.textContent = dict[k];
+      });
+
+      renderSkills();
+      renderMenus();
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      recentList.innerHTML = "";
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.sessions
+        .filter((s) => !q || s.title.toLowerCase().includes(q) || s.turns.some((turn) => (turn.text || turn.fullText || "").toLowerCase().includes(q)))
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      if (filtered.length === 0) {
+        if (!q) return;
+        const empty = document.createElement("div");
+        empty.className = "sidebar-empty";
+        empty.textContent = t().emptyRecents;
+        recentList.appendChild(empty);
+        return;
+      }
+
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      const todayMs = startOfToday.getTime();
+
+      const groups = [
+        { label: t().groupPinned, items: filtered.filter((s) => s.pinned) },
+        { label: t().groupToday, items: filtered.filter((s) => !s.pinned && (s.updatedAt || 0) >= todayMs) },
+        { label: t().groupEarlier, items: filtered.filter((s) => !s.pinned && (s.updatedAt || 0) < todayMs) }
+      ];
+
+      for (const grp of groups) {
+        if (grp.items.length === 0) continue;
+        const head = document.createElement("div");
+        head.className = "sidebar-group-title";
+        head.textContent = grp.label;
+        recentList.appendChild(head);
+
+        for (const s of grp.items) {
+          const wrap = document.createElement("div");
+          wrap.className = "recent-item-wrap" + (s.id === state.activeSessionId ? " is-active" : "");
+
+          if (state.editingSessionId === s.id) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "recent-rename-input";
+            input.value = s.title;
+            const commit = () => {
+              const next = input.value.trim();
+              if (next) s.title = next;
+              state.editingSessionId = null;
+              saveSessions();
+              renderSidebar();
+              if (s.id === state.activeSessionId) topbarTitle.textContent = s.title;
+            };
+            input.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") { ev.preventDefault(); commit(); }
+              else if (ev.key === "Escape") { state.editingSessionId = null; renderSidebar(); }
+            });
+            input.addEventListener("blur", commit);
+            wrap.appendChild(input);
+            recentList.appendChild(wrap);
+            setTimeout(() => { input.focus(); input.select(); }, 10);
+            continue;
+          }
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "recent-row";
+          btn.innerHTML = `${s.pinned ? '<span class="recent-pin-dot"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3H8v2l2 2v5l-3 3v2h4v4h2v-4h4v-2l-3-3V7l2-2V3z"/></svg></span>' : ""}<span class="recent-title-text"></span>`;
+          btn.querySelector(".recent-title-text").textContent = s.title;
+          btn.addEventListener("click", () => {
+            if (state.busy) return;
+            state.activeSessionId = s.id;
+            state.pendingQuestion = s.pendingQuestion || null;
+            state.modeId = validMode(s.modeId);
+            renderSkills();
+            if (window.innerWidth <= 760) collapseBtn.click();
+            renderSidebar();
+            renderTranscript();
+            renderQuestionDock();
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "recent-actions";
+
+          const pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = "recent-action-btn";
+          pinBtn.title = t().pinTitle;
+          pinBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="${s.pinned ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
+          pinBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            s.pinned = !s.pinned;
+            saveSessions();
+            renderSidebar();
+          });
+
+          const renameBtn = document.createElement("button");
+          renameBtn.type = "button";
+          renameBtn.className = "recent-action-btn";
+          renameBtn.title = t().renameTitle;
+          renameBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+          renameBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            state.editingSessionId = s.id;
+            renderSidebar();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "recent-action-btn is-danger";
+          delBtn.title = t().deleteTitle;
+          delBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>`;
+          delBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (state.busy && state.activeSessionId === s.id) return;
+            state.sessions = state.sessions.filter((x) => x.id !== s.id);
+            if (state.activeSessionId === s.id) {
+              state.activeSessionId = null;
+              state.pendingQuestion = null;
+              renderTranscript();
+              renderQuestionDock();
+            }
+            saveSessions();
+            renderSidebar();
+          });
+
+          actions.appendChild(pinBtn);
+          actions.appendChild(renameBtn);
+          actions.appendChild(delBtn);
+
+          wrap.appendChild(btn);
+          wrap.appendChild(actions);
+          recentList.appendChild(wrap);
+        }
+      }
+    }
+
+    function scrollToBottom() {
+      transcriptScroll.scrollTop = transcriptScroll.scrollHeight;
+    }
+
+    /* Exact Plaude send-motion.jsx flight animation from composer to transcript */
+    function animateSentBubble(bubbleEl, sourceRect) {
+      if (!bubbleEl || !sourceRect || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const targetRect = bubbleEl.getBoundingClientRect();
+      const dx = Math.max(-36, Math.min(36, sourceRect.right - 12 - targetRect.right));
+      const dy = Math.max(-132, Math.min(132, sourceRect.top + 14 - targetRect.top));
+      const duration = Math.abs(dy) > 40 ? 330 : 240;
+      bubbleEl.animate(
+        [
+          { transform: `translate3d(${dx}px, ${dy}px, 0) scale(.965)`, opacity: 0.32, transformOrigin: "bottom right" },
+          { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1, transformOrigin: "bottom right" }
+        ],
+        { duration, easing: "cubic-bezier(.16, 1, .3, 1)" }
+      );
+    }
+
+    function renderQuestionDock() {
+      const pq = state.pendingQuestion;
+      if (!pq) {
+        questionDockHost.classList.remove("is-open");
+        qdInput.value = "";
+        autoSize(qdInput, 168);
+        qdSubmit.disabled = true;
+        updateComposerState();
+        return;
+      }
+      qdQuestion.textContent = pq.question;
+      questionDockHost.classList.add("is-open");
+      updateComposerState();
+      setTimeout(() => { if (document.hasFocus()) qdInput.focus() }, 40);
+    }
+
+    function renderSkillReply(prose, turn) {
+      const [first, ...rest] = turn.fullText.split("\n");
+      const line = document.createElement(turn.skill === "human-speaking" ? "blockquote" : "p");
+      line.textContent = first;
+      prose.append(line);
+      if (!rest.length) return;
+      if (turn.skill === "human-skills") {
+        const conclusion = document.createElement("strong");
+        conclusion.textContent = rest.join(" ");
+        prose.append(conclusion);
+        return;
+      }
+      const work = turn.skill === "human-working";
+      const list = document.createElement(work ? "ul" : "ol");
+      for (const task of rest) {
+        const item = document.createElement("li");
+        if (work) {
+          item.className = task.startsWith("☑") ? "completed" : "pending";
+          item.textContent = task.slice(2);
+        } else item.textContent = task.replace(/^\d+\. /, "");
+        list.append(item);
+      }
+      prose.append(list);
+    }
+
+    function renderTranscript(animateId = null, sourceRect = null) {
+      const sess = activeSession();
+      if (!sess || sess.turns.length === 0) {
+        stage.classList.add("is-home");
+        topbarTitle.textContent = "";
+        transcriptContent.innerHTML = "";
+        return;
+      }
+
+      stage.classList.remove("is-home");
+      topbarTitle.textContent = sess.title;
+      transcriptContent.innerHTML = "";
+
+      for (const turn of sess.turns) {
+        if (turn.type === "user") {
+          const row = document.createElement("div");
+          row.className = "user-message";
+          const bubble = document.createElement("div");
+          bubble.className = "user-bubble";
+          bubble.textContent = turn.text;
+          row.appendChild(bubble);
+          transcriptContent.appendChild(row);
+          if (animateId === turn.id && sourceRect) {
+            requestAnimationFrame(() => animateSentBubble(bubble, sourceRect));
+          }
+        } else if (turn.type === "prethink") {
+          const wrap = document.createElement("article");
+          wrap.className = "assistant-turn";
+          wrap.dataset.preId = turn.id;
+          if (turn.active) {
+            if (turn.liveThought) {
+              const grp = document.createElement("div");
+              grp.className = "activity-group is-open";
+              grp.setAttribute("data-live", "true");
+              grp.innerHTML = `
+                <div class="activity-toggle">
+                  <span class="shimmer-text">${t().thoughtLabel}</span>
+                </div>
+                <div class="tool-disclosure"><div>
+                  <div class="timeline-row">
+                    <div class="timeline-rail-col">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                      <span class="timeline-rail-line"></span>
+                    </div>
+                    <div class="thought-rail js-pre-thought"></div>
+                  </div>
+                </div></div>
+              `;
+              grp.querySelector(".js-pre-thought").textContent = turn.liveThought;
+              wrap.appendChild(grp);
+            }
+            const statusRow = document.createElement("div");
+            statusRow.className = "turn-status-row";
+            statusRow.innerHTML = `
+              <span class="spark-mark is-working-slot is-working">${brainSvg(20)}</span>
+              <span class="turn-status-text shimmer-text">${t().thinking}</span>
+              <span class="turn-status-elapsed js-pre-elapsed">${turn.elapsed || "0.0s"}</span>
+            `;
+            wrap.appendChild(statusRow);
+          } else {
+            const paused = document.createElement("div");
+            paused.className = "pre-think-interrupted";
+            paused.textContent = t().preThinkInterrupted;
+            wrap.appendChild(paused);
+          }
+          transcriptContent.appendChild(wrap);
+        } else if (turn.type === "receipt") {
+          // Intentionally omitted for clean minimal transcript flow
+        } else if (turn.type === "assistant") {
+          const wrap = document.createElement("article");
+          wrap.className = "assistant-turn";
+          wrap.dataset.turnId = turn.id;
+
+          // Claude Activity Disclosure: streams thought live while thinking, auto-collapses when answer starts
+          if (turn.thoughtText) {
+            const grp = document.createElement("div");
+            const isOpen = turn.thinking ? true : Boolean(turn.thoughtOpen);
+            grp.className = "activity-group" + (isOpen ? " is-open" : "");
+            grp.setAttribute("data-live", turn.thinking ? "true" : "false");
+            const captionHtml = turn.thinking
+              ? `<span class="shimmer-text">${t().thoughtLabel}</span>`
+              : `<span>${t().thoughtFor(turn.thoughtSeconds)}</span>`;
+            grp.innerHTML = `
+              <button type="button" class="activity-toggle">
+                ${captionHtml}
+                <svg class="activity-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <div class="tool-disclosure"><div>
+                <div class="timeline-row">
+                  <div class="timeline-rail-col">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span class="timeline-rail-line"></span>
+                  </div>
+                  <div class="thought-rail js-thought-rail"></div>
+                </div>
+              </div></div>
+            `;
+            const rail = grp.querySelector(".js-thought-rail");
+            rail.textContent = turn.thinking ? (turn.liveThought || "") : turn.thoughtText;
+            if (turn.skill) {
+              const label = document.createElement("span");
+              label.className = "skill-name";
+              label.textContent = humanReplies.modes[validMode(turn.skill)][state.lang === "en" ? 1 : 0] + " · ";
+              grp.querySelector(".activity-toggle").prepend(label);
+            }
+            grp.querySelector(".activity-toggle").addEventListener("click", () => {
+              if (turn.thinking) return;
+              turn.thoughtOpen = !turn.thoughtOpen;
+              grp.classList.toggle("is-open", turn.thoughtOpen);
+            });
+            wrap.appendChild(grp);
+          }
+
+          // Streaming or Settled Prose
+          if (!turn.thinking) {
+            const prose = document.createElement("div");
+            prose.className = "claude-prose";
+            if (turn.skill) prose.dataset.skill = turn.skill;
+            if (turn.streaming) {
+              for (const tok of turn.streamTokens) {
+                const span = document.createElement("span");
+                span.className = "stream-word";
+                span.textContent = tok;
+                prose.appendChild(span);
+              }
+            } else if (turn.skill) {
+              renderSkillReply(prose, turn);
+            } else {
+              prose.innerHTML = renderRichMarkdown(turn.fullText);
+              wireCodeCopyButtons(prose);
+            }
+            wrap.appendChild(prose);
+          }
+
+          // Claude TurnStatus (20px working brain + live timer -> 30px settled brain + actions + 0 tokens)
+          if (turn.thinking || turn.streaming) {
+            const workingRow = document.createElement("div");
+            workingRow.className = "turn-status-row";
+            workingRow.innerHTML = turn.thinking
+              ? `<span class="spark-mark is-working-slot is-working">${brainSvg(20)}</span><span class="turn-status-text shimmer-text">${t().thinking}</span><span class="turn-status-elapsed js-turn-elapsed">${turn.elapsed || "0.0s"}</span>`
+              : `<span class="spark-mark is-working-slot is-working">${brainSvg(20)}</span>`;
+            wrap.appendChild(workingRow);
+          } else {
+            const footer = document.createElement("div");
+            footer.className = "turn-footer";
+            footer.innerHTML = `
+              <div class="turn-footer-left">
+                <button type="button" class="spark-mark is-settled-slot" title="Human">${brainSvg(30)}</button>
+                <div class="response-actions">
+                  <button type="button" class="action-icon js-copy" title="Copy">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                  <button type="button" class="action-icon js-retry" title="Retry">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="token-telemetry">${t().telemetry(turn.modelName, turn.watts)}</div>
+            `;
+
+            const markBtn = footer.querySelector(".spark-mark");
+            if (turn.skill) footer.querySelector(".token-telemetry").textContent = turn.skill;
+            markBtn.addEventListener("mousedown", (ev) => {
+              ev.preventDefault();
+              tickleSpark(markBtn);
+            });
+
+            const copyBtn = footer.querySelector(".js-copy");
+            copyBtn.addEventListener("click", () => {
+              navigator.clipboard.writeText(turn.fullText).catch(() => {});
+              copyBtn.style.color = "var(--cds-text-primary)";
+              setTimeout(() => { copyBtn.style.color = ""; }, 900);
+            });
+
+            footer.querySelector(".js-retry").addEventListener("click", () => {
+              if (!state.busy && !state.pendingQuestion) {
+                startReply(turn.originalQuestion, turn.skill || "manual");
+              }
+            });
+
+            wrap.appendChild(footer);
+          }
+
+          transcriptContent.appendChild(wrap);
+        }
+      }
+
+      scrollToBottom();
+      renderCornerToast();
+    }
+
+    function ensureSession(firstQuestion) {
+      let sess = activeSession();
+      if (!sess) {
+        sess = {
+          id: "s_" + Date.now(),
+          modeId: state.modeId,
+          title: firstQuestion.slice(0, 30),
+          pinned: false,
+          updatedAt: Date.now(),
+          turns: [],
+          pendingQuestion: null
+        };
+        state.sessions.unshift(sess);
+        state.activeSessionId = sess.id;
+      } else {
+        sess.updatedAt = Date.now();
+      }
+      saveSessions();
+      renderSidebar();
+      return sess;
+    }
+
+    function openQuotaChallenge(question) {
+      const sess = ensureSession(question);
+      const challenge = { id: "q_" + Date.now(), question };
+      sess.pendingQuestion = challenge;
+      state.pendingQuestion = challenge;
+      state.busy = false;
+      saveSessions();
+      renderTranscript();
+      renderQuestionDock();
+      scrollToBottom();
+      renderCornerToast();
+    }
+
+    function runPreThinkThenQuota(question) {
+      const sess = ensureSession(question);
+      state.busy = true;
+      updateComposerState();
+
+      const started = performance.now();
+      const preThoughtFull = pickFromPool(`pre:${state.lang}`, t().preThoughts);
+      const preTokens = tokenizeForWordFade(preThoughtFull);
+      const pre = {
+        id: "pt_" + Date.now(),
+        type: "prethink",
+        active: true,
+        liveThought: "",
+        elapsed: "0.0s"
+      };
+      sess.turns.push(pre);
+      renderTranscript();
+
+      // Live tabular timer matching Claude TurnStatus
+      const clock = setInterval(() => {
+        pre.elapsed = ((performance.now() - started) / 1000).toFixed(1) + "s";
+        const el = transcriptContent.querySelector(`[data-pre-id="${pre.id}"] .js-pre-elapsed`);
+        if (el) el.textContent = pre.elapsed;
+      }, 100);
+
+      // Stream live thought text after 420ms (matches Plaude: keep only bottom status until thought text arrives)
+      let tIdx = 0;
+      const streamPre = () => {
+        if (!pre.active || tIdx >= preTokens.length) return;
+        pre.liveThought += preTokens[tIdx++];
+        if (tIdx === 1) {
+          renderTranscript();
+        } else {
+          const rail = transcriptContent.querySelector(`[data-pre-id="${pre.id}"] .js-pre-thought`);
+          if (rail) rail.textContent = pre.liveThought;
+        }
+        setTimeout(streamPre, 75 + Math.random() * 65);
+      };
+      setTimeout(streamPre, 420);
+
+      setTimeout(() => {
+        clearInterval(clock);
+        pre.active = false;
+        openQuotaChallenge(question);
+      }, 1950);
+    }
+
+    function submitPrompt() {
+      const text = composerInput.value.trim();
+      if (!text || state.busy || state.pendingQuestion) return;
+
+      state.busy = true;
+      const sourceRect = composerBox.getBoundingClientRect();
+      composerInput.value = "";
+      autoSize(composerInput);
+
+      const sess = ensureSession(text);
+      const userId = "u_" + Date.now();
+      sess.turns.push({ id: userId, type: "user", text });
+      renderTranscript(userId, sourceRect);
+      updateComposerState();
+
+      closeMenus();
+      saveSessions();
+      setTimeout(() => startReply(text, state.modeId), 240);
+    }
+
+    function startReply(question, mode) {
+      if (mode === "manual") return runPreThinkThenQuota(question);
+      const result = humanReplies.respond(question, activeSession().turns, mode, state.lang, state.modelId);
+      streamReply(question, result);
+    }
+
+    function tokenizeForWordFade(text) {
+      // Split into natural words / CJK 2-char chunks for Claude's signature wordFade
+      return text.match(/(\s+|[\u4e00-\u9fff]{1,2}|[A-Za-z0-9_]+|[^\s\u4e00-\u9fffA-Za-z0-9_]+)/g) || [text];
+    }
+
+    function submitQuotaAnswer() {
+      const answer = qdInput.value.trim();
+      const pq = state.pendingQuestion;
+      const sess = activeSession();
+      if (!answer || !pq || !sess || state.busy) return;
+
+      sess.pendingQuestion = null;
+      state.pendingQuestion = null;
+      sess.updatedAt = Date.now();
+      sess.turns = sess.turns.filter((x) => !(x.type === "prethink" && !x.active));
+      const modelId = currentModel().id;
+      const thoughtPool = t().thoughts[modelId] || t().thoughts["human-4.5"];
+      streamReply(pq.question, { fullText: answer, thoughtText: pickFromPool(`thought:${state.lang}:${modelId}`, thoughtPool) });
+    }
+
+    function streamReply(question, result) {
+      const sess = activeSession();
+      state.busy = true;
+      renderQuestionDock();
+      const { fullText: answer, thoughtText } = result;
+      const model = currentModel();
+      const effort = currentEffort();
+      const thinkDuration = Math.max(result.skill ? 480 : 1150, effort.delay);
+      const started = performance.now();
+
+      const turn = {
+        id: "a_" + Date.now(),
+        type: "assistant",
+        modelName: model.name,
+        watts: effort.watts,
+        originalQuestion: question,
+        ...result,
+        liveThought: "",
+        elapsed: "0.0s",
+        thoughtSeconds: (thinkDuration / 1000).toFixed(1),
+        thoughtOpen: false,
+        thinking: true,
+        streaming: false,
+        streamTokens: []
+      };
+
+      sess.turns.push(turn);
+      renderTranscript();
+
+      // Live tabular timer + live thought text streaming (auto-collapses when answer starts)
+      const thinkClock = setInterval(() => {
+        const sec = ((performance.now() - started) / 1000).toFixed(1);
+        turn.elapsed = sec + "s";
+        turn.thoughtSeconds = sec;
+        const el = transcriptContent.querySelector(`[data-turn-id="${turn.id}"] .js-turn-elapsed`);
+        if (el) el.textContent = turn.elapsed;
+      }, 100);
+
+      const thoughtTokens = tokenizeForWordFade(thoughtText);
+      const perThoughtMs = Math.max(28, Math.floor((thinkDuration - 260) / Math.max(1, thoughtTokens.length)));
+      let thIdx = 0;
+      const streamThought = () => {
+        if (!turn.thinking || thIdx >= thoughtTokens.length) return;
+        turn.liveThought += thoughtTokens[thIdx++];
+        const rail = transcriptContent.querySelector(`[data-turn-id="${turn.id}"] .js-thought-rail`);
+        if (rail) {
+          rail.textContent = turn.liveThought;
+          scrollToBottom();
+        }
+        setTimeout(streamThought, perThoughtMs);
+      };
+      setTimeout(streamThought, 160);
+
+      const beginStream = () => {
+        clearInterval(thinkClock);
+        turn.thoughtSeconds = Math.max(0.5, (performance.now() - started) / 1000).toFixed(1);
+        turn.thinking = false;
+        turn.thoughtOpen = false;
+        turn.streaming = true;
+        renderTranscript();
+
+        const allTokens = tokenizeForWordFade(answer);
+        let idx = 0;
+
+        // Organic LLM-like variable-cadence streaming (natural jitter + punctuation micro-pauses)
+        const emitNext = () => {
+          const proseEl = transcriptContent.querySelector(`[data-turn-id="${turn.id}"] .claude-prose`);
+          const tok = allTokens[idx];
+          turn.streamTokens.push(tok);
+          if (proseEl) {
+            const span = document.createElement("span");
+            span.className = "stream-word";
+            span.textContent = tok;
+            proseEl.appendChild(span);
+          }
+          idx += 1;
+          scrollToBottom();
+
+          if (idx >= allTokens.length) {
+            setTimeout(() => {
+              // Keep feedback card only on the newest completed turn in this session
+              for (const prev of sess.turns) {
+                if (prev.type === "assistant" && prev.id !== turn.id) prev.showFeedback = false;
+              }
+              turn.streaming = false;
+              turn.showFeedback = !turn.skill;
+              state.busy = false;
+              sess.updatedAt = Date.now();
+              saveSessions();
+              renderSidebar();
+              renderTranscript();
+              updateComposerState();
+              if (document.hasFocus()) composerInput.focus({ preventScroll: true });
+            }, 260);
+            return;
+          }
+
+          let delay = 26 + Math.random() * 44;
+          if (/[。！？.!?]/.test(tok)) delay += 150 + Math.random() * 90;
+          else if (/[，,；;：:\n]/.test(tok)) delay += 70 + Math.random() * 60;
+          else if (allTokens.length > 120) delay *= 0.58;
+          setTimeout(emitNext, delay);
+        };
+
+        setTimeout(emitNext, 120);
+      };
+
+      setTimeout(beginStream, thinkDuration);
+    }
+
+    function closeMenus() {
+      skillMenu.classList.remove("is-open");
+      skillBtn.setAttribute("aria-expanded", "false");
+      modelMenu.classList.remove("is-open");
+      effortPopover.classList.remove("is-open");
+      modelBtn.classList.remove("is-open");
+      effortBtn.classList.remove("is-open");
+      ensurePeakLoop();
+    }
+
+    function fitMenu(menu, button) {
+      const bounds = button.getBoundingClientRect();
+      const top = stage.getBoundingClientRect().top;
+      menu.style.maxHeight = Math.max(100, bounds.top - top - 16) + "px";
+      menu.style.marginLeft = "";
+      const rect = menu.getBoundingClientRect();
+      const leftLimit = stage.getBoundingClientRect().left + 8;
+      if (rect.left < leftLimit) menu.style.marginLeft = (leftLimit - rect.left) + "px";
+      else if (rect.right > innerWidth - 8) menu.style.marginLeft = (innerWidth - 8 - rect.right) + "px";
+    }
+
+    // Event Wiring
+    composerInput.addEventListener("input", () => {
+      autoSize(composerInput);
+      updateComposerState();
+    });
+
+    composerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        submitPrompt();
+      }
+    });
+
+    sendBtn.addEventListener("click", submitPrompt);
+
+    qdInput.addEventListener("input", () => {
+      autoSize(qdInput, 168);
+      qdSubmit.disabled = !qdInput.value.trim();
+    });
+
+    qdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (qdInput.value.trim()) submitQuotaAnswer();
+      }
+    });
+
+    qdSubmit.addEventListener("click", submitQuotaAnswer);
+
+    skillBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !skillMenu.classList.contains("is-open");
+      closeMenus();
+      if (!open) return;
+      skillBtn.setAttribute("aria-expanded", "true");
+      skillMenu.classList.add("is-open");
+      fitMenu(skillMenu, skillBtn);
+      if (e.detail === 0) skillMenu.querySelector("[aria-pressed=true]").focus();
+    });
+    skillMenu.addEventListener("keydown", e => {
+      if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+      e.preventDefault();
+      const choices = [...skillMenu.children];
+      const offset = e.key === "ArrowDown" ? 1 : -1;
+      choices[(choices.indexOf(document.activeElement) + offset + choices.length) % choices.length].focus();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (skillMenu.classList.contains("is-open")) skillBtn.focus();
+      closeMenus();
+    });
+    modelBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !modelMenu.classList.contains("is-open");
+      closeMenus();
+      if (open) {
+        modelMenu.classList.add("is-open");
+        modelBtn.classList.add("is-open");
+        fitMenu(modelMenu, modelBtn);
+      }
+    });
+
+    effortBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !effortPopover.classList.contains("is-open");
+      closeMenus();
+      if (open) {
+        effortPopover.classList.add("is-open");
+        effortBtn.classList.add("is-open");
+        renderEffortVisual();
+        fitMenu(effortPopover, effortBtn);
+      }
+    });
+
+    effortPopover.addEventListener("click", (e) => e.stopPropagation());
+
+    // Drag & click handling matching Plaude EffortTrack.swift
+    let sliderDragging = false;
+    function updateSliderFromPointer(clientX) {
+      const rect = effortSlider.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 9) / Math.max(1, rect.width - 18)));
+      const continuous = ratio * (t().efforts.length - 1);
+      const idx = Math.round(continuous);
+      state.effortId = t().efforts[idx].id;
+      effortLabel.textContent = currentEffort().tierName;
+      renderEffortVisual(continuous);
+    }
+
+    effortSlider.addEventListener("pointerdown", (e) => {
+      sliderDragging = true;
+      effortSlider.classList.add("is-dragging");
+      effortSlider.setPointerCapture(e.pointerId);
+      updateSliderFromPointer(e.clientX);
+    });
+
+    effortSlider.addEventListener("pointermove", (e) => {
+      if (!sliderDragging) return;
+      updateSliderFromPointer(e.clientX);
+    });
+
+    const endSliderDrag = () => {
+      if (!sliderDragging) return;
+      sliderDragging = false;
+      effortSlider.classList.remove("is-dragging");
+      renderEffortVisual();
+    };
+    effortSlider.addEventListener("pointerup", endSliderDrag);
+    effortSlider.addEventListener("pointercancel", endSliderDrag);
+
+    effortSlider.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        setEffortByIndex(effortIndex() + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        setEffortByIndex(effortIndex() - 1);
+      }
+    });
+
+    document.addEventListener("click", closeMenus);
+
+    heroSpark.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      tickleSpark(heroSpark);
+    });
+
+    collapseBtn.addEventListener("click", () => {
+      sidebar.classList.add("is-collapsed");
+      expandBtn.style.display = "inline-flex";
+    });
+
+    expandBtn.addEventListener("click", () => {
+      sidebar.classList.remove("is-collapsed");
+      expandBtn.style.display = "none";
+    });
+
+    newChatBtn.addEventListener("click", () => {
+      if (state.busy) return;
+      if (window.innerWidth <= 760) collapseBtn.click();
+      state.activeSessionId = null;
+      state.pendingQuestion = null;
+      renderSidebar();
+      renderTranscript();
+      renderQuestionDock();
+      composerInput.focus();
+    });
+
+    sidebarSearch.addEventListener("input", () => {
+      state.searchQuery = sidebarSearch.value;
+      renderSidebar();
+    });
+
+    langBtn.addEventListener("click", () => {
+      setLanguage(localize("en", "zh"));
+    });
+    window.addEventListener("site-language", () => {
+      state.lang = lang;
+      if (preview) return;
+      renderCopy();
+      renderTranscript();
+      renderCornerToast();
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      state.mode = state.mode === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-mode", state.mode);
+    });
+
+    transcriptScroll.addEventListener("scroll", () => {
+      topFade.classList.toggle("is-visible", transcriptScroll.scrollTop > 8);
+    });
+
+    openSkillModalBtn.addEventListener("click", () => skillModal.classList.add("is-open"));
+    closeSkillModalBtn.addEventListener("click", () => skillModal.classList.remove("is-open"));
+    skillModal.addEventListener("click", (e) => {
+      if (e.target === skillModal) skillModal.classList.remove("is-open");
+    });
+
+    document.querySelectorAll(".copy-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(btn.getAttribute("data-copy") || "").catch(() => {});
+        const orig = btn.textContent;
+        btn.textContent = t().copied;
+        setTimeout(() => { btn.textContent = orig; }, 900);
+      });
+    });
+
+    if (window.innerWidth <= 760) {
+      sidebar.classList.add("is-collapsed");
+      expandBtn.style.display = "inline-flex";
+    }
+
+    renderCopy();
+    renderTranscript();
+    updateComposerState();
+  </script>
+</body>
+</html>

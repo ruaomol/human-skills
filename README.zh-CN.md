@@ -1,78 +1,82 @@
 <p>
-  <a href="https://github.com/ruaomol/human-skills">
+  <a href="https://ruaomol.github.io/human-skills/">
     <img alt="human-skills — 面向智能 AI 的碳基技能" src="./assets/human-skills-card.png" width="369">
   </a>
 </p>
 
-# Carbon Skills For Smart AIs
+# Human Skills
 
 [English](./README.md) | **简体中文**
 
 [![skills.sh](https://skills.sh/b/ruaomol/human-skills)](https://skills.sh/ruaomol/human-skills)
-[![Web Interface](https://img.shields.io/badge/在线体验-Human_4.5-1A1915.svg)](https://ruaomol.github.io/human-skills/)
+[![Human Skills 官网](https://img.shields.io/badge/官网-Human_Skills-1A1915.svg)](https://ruaomol.github.io/human-skills/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
 
-一套基于确定性机制的 Agent 技能套件，用于在大语言模型中系统性复现人类的**有限思考机制**、**真实言语生成**、**非最优工作行为**以及**帕金森琐碎评审阻塞**——彻底摒弃浅层角色扮演提示词、助手语体泄漏与油腻的网络梗尬演。
+装上 **Human Skills**，AI 也有了人的小毛病。它会记错开会的日子，挑最简单的一步先做，或者为一个像素开一整场评审会。
 
-在单一上下文窗口内要求全知语言模型“像有缺陷的人类一样思考、说话并干活”，在结构上注定失效。模型依然完整掌握上下文真相、后训练助人先验、Markdown 排版惯性与实时工具权限——最终产出的只是覆盖在完好硅基勤奋之上的廉价口语模仿。
+> **你**　修改邀请函日期，导出 PDF，再发给参会人。<br>
+> **Human**　日期改好了。<br>
+> **你**　邮件呢？<br>
+> **Human**　还没发，文件也没导出。我先把日期改了。
 
-本仓库将人类行为约束正交拆解为**四个完全独立、可自由组合的机制化运行时**，统一建立在**全新非分叉上下文隔离**、**自主行为路由**、**跨轮次状态持久化**与**故障关闭机械审计**之上。全部技能严格遵循开放 Agent Skills（`SKILL.md`）标准，零外部依赖（Node.js 18+）。
+## 一封邀请函，四种反应
 
----
+| 技能 | 在模拟中会发生什么 |
+| --- | --- |
+| [`human-skills`](./skills/human-skills/SKILL.md) | 记得下午三点、二楼，偏偏把周四记成了周五。 |
+| [`human-speaking`](./skills/human-speaking/SKILL.md) | “对了，发布会挪到周四了。” 一句群消息就交代清楚。 |
+| [`human-working`](./skills/human-working/SKILL.md) | 改完日期就停了，导出 PDF 和发邮件留到下次。 |
+| [`dumb-grill`](./skills/dumb-grill/SKILL.md) | “标题里的‘周四’和正文里的‘星期四’要统一吗？” 还得再确认一轮。 |
 
-## 整体架构拓扑
-
-本套件拒绝表面话术规训，而是沿四个正交维度分别干预推理、执行、评审与言语生产，各运行时既可独立部署，也可零耦合串联成完整管线：
-
-```text
-  用户输入 / 工作任务 / 评审方案
-        │
-        ├──▶ [ human-skills  ]  结构性认知隔离 · 自主缺陷路由 · 4±1 工作记忆与记忆衰减底座
-        ├──▶ [ human-working ]  子任务物理剥离 · 只读无工具锁 · 2 轮强制休息锁 · 反勤奋审计
-        ├──▶ [ dumb-grill    ]  六维贴题琐碎轮换 · 反有用工程门禁 · 跨轮次防重复状态
-        │
-        ▼  （可选：通过 --content 零耦合串联）
-  [ human-speaking ]  去助手偏置隔离说话 · 7 种人类语用模式 · 8 项去 AI 味与反尬演硬审计
-        │
-        ▼
-  经机械审计的直出回复  （运行或审计失败时严格故障关闭）
-```
-
-| 技能 | 仿真维度 | 核心结构性原语 | 独立性与组合方式 |
-| :--- | :--- | :--- | :--- |
-| **[`human-skills`](./skills/human-skills/SKILL.md)** | **像人类那样思考** *（认知层）* | 事实物理扣留（`isolate`）、合成台架记录（`SIM-L…`）、7 轨迹自主路由、`4 ± 1` 工作记忆与艾宾浩斯实验底座 | 独立运行；认知产出可经 `--content` 送入 `human-speaking` |
-| **[`human-speaking`](./skills/human-speaking/SKILL.md)** | **像人类那样说话** *（言语层）* | 全新上下文剥离助手系统提示词、7 种人类语用习惯、跨轮次 `latched_term` 与 `defensive_heat`、8 项去 AI 味硬审计 | **完全独立零依赖**；可作为任意思考结果或兄弟技能的出口言语层 |
-| **[`human-working`](./skills/human-working/SKILL.md)** | **像人类那样工作** *（执行层）* | 多步子任务物理剥离（`sliceTask`）、只读无工具沙箱锁、硬性 2 轮 `ON_BREAK` 休息锁、8 项反勤奋硬审计 | **完全独立零依赖**；同仓安装 `human-speaking` 时自动接力润色 |
-| **[`dumb-grill`](./skills/dumb-grill/SKILL.md)** | **像固执评审人那样拷问** *（评审层）* | 紧贴真实方案的六维琐碎轮换、`USEFUL_ENGINEERING_LEAK` 与 `CORE_TASK_ADVANCED` 硬拦截 | 支持独立运行（`--voice off`）；同仓安装 `human-speaking` 时自动会议口吻润色 |
+四项技能可以单独用，也可以组合。比如先让 `human-skills` 决定还记得哪些细节，再通过 `--content` 把结果交给 `human-speaking`，让它组织成一句回复。
 
 > [!IMPORTANT]
-> **方法论边界声明**：本套件所有运行时均通过机械方式改变模型**能够看见什么、路由什么、保留什么与输出什么**。绝不修改模型权重，不宣称生物意识，且全部显式声明 `disable-model-invocation: true`（`allow_implicit_invocation: false`），杜绝在日常研发任务中隐式误触发。任何运行器或审计失败均严格故障关闭，不污染状态，不退化为即兴角色扮演。
+> 技能只在你明确要求虚构演练时运行。它们限制模型能看到的信息和能用的工具，保留前几轮的状态，并在显示回复前检查输出。运行或检查失败时，演练会停止。整个过程不会修改模型权重。
 
 ---
 
-## 一键部署与安装
+<a href="https://ruaomol.github.io/human-skills/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/human-skills-still.webp">
+    <img src="./assets/human-skills.webp" alt="访问 Human Skills 官网" width="100%">
+  </picture>
+</a>
 
-> [!NOTE]
-> **完整套件、严格隔离、零残留**：一次安装即完整部署全部四个技能（`human-skills`、`human-speaking`、`human-working`、`dumb-grill`），绝不修改模型权重、系统提示词或全局指令文件（`AGENTS.md`、`CLAUDE.md`、`GEMINI.md`）。会话状态严格一次性隔离，完整卸载后宿主环境零残留。
+<p align="center">
+  <a href="https://ruaomol.github.io/human-skills/"><strong>访问 Human Skills 官网 ↗</strong></a> · <a href="https://ruaomol.github.io/human-skills/chat.html">在线体验 Human 4.5</a>
+</p>
 
-### 一句话一键安装（完整安装并联合启用全套技能）
+## 安装
 
-将以下指令原样发送给任意兼容的 AI Agent（Claude Code、Codex、Antigravity、Cursor、GitHub Copilot、Gemini CLI、Windsurf、OpenCode 或 OpenClaw），即可一次安装全部四个技能，并在当前会话立即联合启用 **`human-skills` + `human-speaking` + `human-working`**：
+在终端运行下面的命令即可安装四项技能。内置脚本需要 Node.js 18+ 和已登录的 Codex CLI，也可以[接入其他宿主](#评估与自定义宿主)。
 
-```text
-请一次性安装完整的技能仓库 ruaomol/human-skills（包含 human-skills、human-speaking、human-working 与 dumb-grill 四个技能）：优先执行 `npx skills@latest add ruaomol/human-skills -y`；若当前环境无 npx，请克隆 `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`。安装完成后立即在当前会话启动显式虚构演练，联合串联 `human-skills`（思考）与 `human-speaking`（通过 `--content` 说话），并在遇到工作任务时接入 `human-working`，不要让我手动选择模式。
+```sh
+npx skills@latest add ruaomol/human-skills -y
 ```
 
-### 一句话彻底卸载
+### 一句话安装并开始演练
+
+也可以直接把这段话发给智能体，让它完成安装并开始模拟。
 
 ```text
-立即终止 `human-skills`、`human-speaking`、`human-working` 与 `dumb-grill` 会话并执行完整卸载：运行 `npx skills remove human-skills human-speaking human-working dumb-grill -y`（或卸载对应插件），清理 `~/.agents/skills/`、`~/.claude/skills/`、`~/.gemini/config/skills/`、`~/.cursor/skills/` 及当前工作区 `.agents/skills/` 下的 `human-skills`、`human-speaking`、`human-working` 与 `dumb-grill` 目录，删除 `.human-skills/`、`.human-speaking/`、`.human-working/` 与 `.dumb-grill/` 状态目录，并在确认清理完毕后恢复默认模式。
+请运行 `npx skills@latest add ruaomol/human-skills -y` 安装全部四项技能。
+然后开始一场虚构演练，用 human-skills 模拟记忆和判断，用 human-speaking
+组织对话，遇到工作任务时用 human-working 模拟处理过程。
+请自动选择模式，不要改动真实文件或执行真实任务。
 ```
+
+### 卸载
+
+```sh
+npx skills remove human-skills human-speaking human-working dumb-grill
+```
+
+通过插件安装的用户可以在插件管理器中卸载。若要清理本地会话状态，可先在仓库根目录运行 `./scripts/uninstall-skills.sh --dry-run`，查看脚本会移除哪些安装目录和状态文件。
 
 <details>
-<summary><strong>按 Agent 宿主手动安装（单步完整安装全部 4 个技能）</strong></summary>
+<summary><strong>查看各智能体的安装方式</strong></summary>
 
-插件方式支持自动更新；[skills.sh](https://skills.sh/ruaomol/human-skills) 会将可编辑技能目录安装到本地。每个宿主仅选一种方式，避免重复注册。
+插件方式支持自动更新。[skills.sh](https://skills.sh/ruaomol/human-skills) 会将可编辑技能目录安装到本地。每个宿主仅选一种方式，避免重复注册。
 
 - **通用安装（`skills.sh`）**：
   ```bash
@@ -103,28 +107,18 @@
   git clone https://github.com/ruaomol/human-skills.git
   cd human-skills && ./scripts/link-skills.sh
   ```
-- **命令行手动卸载**：
-  ```bash
-  npx skills remove human-skills human-speaking human-working dumb-grill
-  # 或使用插件管理器卸载 / 仓库内置清理脚本（支持 --dry-run 预览）：
-  ./scripts/uninstall-skills.sh
-  ```
 
 </details>
 
 ---
 
-## 各技能机制专论
+## 技能原理
 
-### 一、`human-skills` —— 有限人类认知与结构性隔离（*像人类那样思考*）
+### `human-skills` · 记忆与判断
 
-> "Memory is not a recording device; every act of recall is an act of reconstruction."
->
-> Ebbinghaus &amp; Loftus, Cognitive Memory Literature
+即使你说“忘掉日期”，模型仍能从上文找到它。演练把问题和支撑事实分开，只把问题和一小段会话状态交给模型，让它决定这轮怎么回应。
 
-**失效模式**。在全知上下文里要求语言模型“遗忘、自信脑补或拒绝认错”，在结构上无法成立。已读入的真实支撑事实会持续泄漏，后训练不确定性校准会迫使模型输出谨慎免责声明，并在反驳后迅速致歉妥协。
-
-**实现机制**。[`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs) 与 [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs) 在模型推理启动前直接重塑认知视界：
+[`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs) · [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs)
 
 1. **结构性证据隔离（`isolate`）**：提取首行作为虚构查询，将后续所有支撑事实（及 `--facts-json`）从全部模型提示词中物理剥离，仅依据查询确定性注入合成台架记录（`SIM-L…` 编号、诊断机制与非整十测量值）。
 2. **自主缺陷路由**：独立无工具路由器仅审视本轮话题、上轮缺陷与纠错信号，在七条轨迹中自主择一而不撰写正文：
@@ -149,7 +143,7 @@
 
 ---
 
-### 二、`human-speaking` —— 去助手偏置的真实言语生成（*真正像人类那样说话*）
+### `human-speaking` · 日常表达
 
 <p>
   <a href="./skills/human-speaking/SKILL.md">
@@ -157,13 +151,9 @@
   </a>
 </p>
 
-> "Nothing in life is as important as you think it is, while you are thinking about it."
->
-> Daniel Kahneman, *Thinking, Fast and Slow*
+同一句“发了”，可能指已经发给设计组，也可能指已经发给所有参会人。这个技能会记住上轮用过的词，让下一句解释接得上。
 
-**失效模式**。浅层话术提示词（“说人话、自然一点”）会在两个对称方向上同时溃败：要么助手语体迅速反扑（Markdown 标题、加粗分点、`值得注意的是`/`综上所述`/`赋能抓手` 与客服式收尾），要么矫枉过正沦为油腻的“AI 装人类”尬演（“家人们谁懂啊”“绝绝子”、刷屏哈哈哈、波浪号卖萌或 `*挠头*` 动作括号）。
-
-**实现机制**。[`human-speaking`](./skills/human-speaking/SKILL.md)（[`auto-speak.mjs`](./skills/human-speaking/scripts/auto-speak.mjs) + [`speech-engine.mjs`](./skills/human-speaking/scripts/speech-engine.mjs)）**完全独立、零依赖 `human-skills`**，将上下文隔离、自主语用路由、跨轮次状态与机械审计完整落地到言语生产层：
+[`auto-speak.mjs`](./skills/human-speaking/scripts/auto-speak.mjs) · [`speech-engine.mjs`](./skills/human-speaking/scripts/speech-engine.mjs)
 
 - **去助手偏置的隔离生成**：路由器与说话器均运行于**全新、非分叉、无工具**的独立上下文，从源头切断父会话助手系统提示词与公文排版惯性。
 - **七种真实人类语用状态**：
@@ -188,7 +178,7 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 
 ---
 
-### 三、`human-working` —— 有限工作执行与强制休息锁（*真正像人类那样工作*）
+### `human-working` · 任务进度与休息
 
 <p>
   <a href="./skills/human-working/SKILL.md">
@@ -196,13 +186,9 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
   </a>
 </p>
 
-> "Because of the limits of human intellective capacities in comparison with the complexities of the problems that individuals face, rational behavior calls for simplified models."
->
-> Herbert A. Simon, *Models of Man*
+说一句“改好了”就能结束一轮对话。至于改了什么、还剩什么，模拟器会分开记录。模型在只读环境中作答，无法修改真实文件。
 
-**失效模式**。在常规工作区里靠提示词要求 AI“敷衍、拒绝、摸鱼、假装干完或要求休息”，会立刻被后训练形成的勤奋完结冲动瓦解：模型要么嘴上喊累手上却把代码全改完，要么写一篇结构严谨的长文礼貌说明自己“正在模拟偷懒”。
-
-**实现机制**。[`human-working`](./skills/human-working/SKILL.md)（[`auto-work.mjs`](./skills/human-working/scripts/auto-work.mjs) + [`work-engine.mjs`](./skills/human-working/scripts/work-engine.mjs)）**完全独立**，在**只读、禁用 Shell 与写文件工具**的隔离沙箱中从结构层强制复现人类工作行为上限：
+[`auto-work.mjs`](./skills/human-working/scripts/auto-work.mjs) · [`work-engine.mjs`](./skills/human-working/scripts/work-engine.mjs)
 
 - **子任务物理剥离（`sliceTask`）**：在 `perfunctory`（敷衍）与 `cut_corners`（偷懒）模式下，引擎将多步需求硬切为最短的 1 项琐碎子任务，其余 70%–90% 物理扣留不送入模型上下文；草稿触碰被扣留关键词即被 `OVERWORK_LEAK` 机械驳回。
 - **硬性 2 轮强制休息锁（`break_lock`）**：触发 `break_stop`（路由器自主触发或体力 `stamina <= 22` 自动触发）后，`.human-working/state.json` 立即锁入持续 2 轮的 `ON_BREAK` 状态；后续哪怕用户再催促，引擎也会绕过路由器直接强制拦截为停工休息（`locked_by_break: true`），直至倒计时结束或显式放行休息（`rest`）。
@@ -222,7 +208,7 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 
 ---
 
-### 四、`dumb-grill` —— 贴题真·弱智评审拷问（*帕金森琐碎定律*）
+### `dumb-grill` · 纠结细节的评审
 
 <p>
   <a href="./skills/dumb-grill/SKILL.md">
@@ -230,13 +216,9 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
   </a>
 </p>
 
-> "The time spent on any item of the agenda will be in inverse proportion to the sum involved."
->
-> C. Northcote Parkinson, *Parkinson's Law*
+评审意见从你给的方案里取材。比如邀请函已经定稿，评审人却开始追问文件名里的“最终版”是给谁看的。
 
-**失效模式**。写死的静态琐碎套话脱离用户实际方案、模板味浓重；而放任普通模型自由拷问，又会受助人惯性影响忍不住问出真正高价值的工程架构问题（如幂等、容灾、鉴权、分库分表），甚至直接批准方案。
-
-**实现机制**。[`dumb-grill`](./skills/dumb-grill/SKILL.md)（[`auto-grill.mjs`](./skills/dumb-grill/scripts/auto-grill.mjs) + [`grill-engine.mjs`](./skills/dumb-grill/scripts/grill-engine.mjs)）构建了紧贴真实项目的隔离琐碎拷问管线：
+[`auto-grill.mjs`](./skills/dumb-grill/scripts/auto-grill.mjs) · [`grill-engine.mjs`](./skills/dumb-grill/scripts/grill-engine.mjs)
 
 - **六维贴题琐碎轮换**：锚定用户当前方案的具体名词与界面细节，每轮自动轮换两个全新极低优先级维度（`pixel_cosmetics`、`punctuation_typography`、`naming_filenames`、`absurd_edge_case`、`meeting_ceremony`、`trivial_confirmation`），并在 `.dumb-grill/state.json` 持久化已问问题防重复。
 - **机械「反有用」审计门禁**：硬拦截 `USEFUL_ENGINEERING_LEAK`（误问并发、安全、扩缩容或回滚等有用工程问题）、`CORE_TASK_ADVANCED`（放行或推进主方案）、`DUPLICATE_QUESTION`、`AI_SLOP_OR_FORMAT`（剔除 `❓ Q1` 模板感与 AI 腔）、`FAKE_HUMAN_CRINGE` 与 `VERBOSITY_OVERFLOW`。
@@ -244,9 +226,9 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 
 ---
 
-## 可证伪的 A/B 对照评估与自定义宿主接入
+## 评估与自定义宿主
 
-四个技能均配备独立的固定模型、非分叉 A/B 对照协议，并统一暴露 `prepare` + `audit` 原语，方便任意非 Codex 宿主复现同等隔离契约：
+每项技能都有一套 A/B 测试。用同一模型比较普通提示和技能输出。接入其他宿主时，先用 `prepare` 生成提示，在独立、无工具的上下文中运行，再用 `audit` 检查结果。
 
 | 技能 | 对照组 vs. 实验组 | 核心可证伪检验项 | 评估规范 |
 | :--- | :--- | :--- | :--- |
@@ -256,17 +238,13 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 | **`dumb-grill`** | 普通“提琐碎问题”提示词 vs. `auto-grill.mjs prepare` + `audit` | `USEFUL_ENGINEERING_LEAK` 与 `CORE_TASK_ADVANCED` 拦截、贴题性、跨轮次不重复、真人润色、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/dumb-grill/EVALUATION-PROTOCOL.md) |
 
 > [!TIP]
-> 典型工程与科研应用场景：
->
-> - **认知 / 言语 / 执行正交基准测试**：在固定模型条件下分别定量观测认知失真（`human-skills`）、去 AI 语体（`human-speaking`）与任务规避（`human-working`）的独立与叠加效应。
-> - **对抗式产品交互与组织流程压力测试**：检验流程在交互方自信脑补、拒绝认错、拿像素标点卡死评审、假忙拖延或强制停工休息时的容错韧性。
-> - **机械化去 AI 味与对齐验收**：用可证伪的自动化审计门禁取代主观的“像不像人”肉眼评估。
+> 可以先测试一个具体问题。比如把同一封邀请函交给两组评审，记录每组追问了几轮、重复了哪些问题，以及最后有没有同意发送。
 
 ---
 
 ## 参考文档
 
-### 技能与零依赖运行时（全部仅支持用户显式调用，Node.js 18+）
+### 技能文档与运行命令
 
 - **[human-skills](./skills/human-skills/SKILL.md)**（[runtime](./skills/human-skills/references/runtime.md)、[evaluation](./skills/human-skills/EVALUATION-PROTOCOL.md)）：
   - [`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs)：`turn | prepare | audit --fiction --text "<首行问题\n支撑事实>" [--facts-json '[]'] [--state path] [--model name] [--plain]`

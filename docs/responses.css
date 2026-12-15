@@ -1,0 +1,43 @@
+#skillMenu {
+  width: max-content;
+  min-width: min(250px, 80vw);
+  max-width: calc(100vw - 40px);
+}
+#skillMenu .cds-menu-item { align-items: center; min-height: 37px; gap: 10px }
+#skillMenu .cds-menu-desc { flex: 1; color: var(--cds-text-secondary) }
+#skillMenu .cds-menu-title { min-width: 2.4em }
+#skillMenu [aria-pressed=true] { background: var(--cds-selected) }
+#skillMenu [data-mode=manual] { border-top: 1px solid var(--cds-border) }
+#skillMenu .cds-menu-check { width: 14px }
+#skillBtn[aria-expanded=true] { background: var(--cds-hover) }
+.cds-menu,.effort-popover { overflow-y: auto; overscroll-behavior: contain }
+.skill-name { color: var(--cds-text-secondary); font-weight: 500 }
+.claude-prose[data-skill] { white-space: pre-line }
+.claude-prose[data-skill] p { margin-bottom: 7px }
+.claude-prose[data-skill] blockquote { padding-left: 16px; color: var(--cds-text-primary) }
+.claude-prose[data-skill] ul { padding: 0; list-style: none }
+.claude-prose[data-skill] ul li { display: flex; gap: 10px; align-items: baseline }
+.claude-prose[data-skill] ul li::before {
+  content: ""; display: inline-block; flex: none; position: relative; top: 1px;
+  width: 14px; height: 14px; border-radius: 4px; border: 1.4px solid var(--cds-border-strong);
+}
+.claude-prose[data-skill] ul .completed { color: var(--cds-text-muted); text-decoration: line-through }
+.claude-prose[data-skill] ul .completed::before {
+  color: var(--cds-surface-1); content: "✓"; background: var(--cds-text-primary);
+  font: 600 11px/14px var(--font-sans); text-align: center; top: -1px;
+}
+.claude-prose[data-skill] ol li::marker { font: 500 .85em var(--font-sans); color: var(--cds-text-secondary) }
+@media (max-width: 510px) {
+  .stage.is-home { padding-inline: 4px }
+  .composer-left,.composer-bar,.composer-right { gap: 2px }
+  .composer-control { padding-inline: 5px }
+  #modelLabel { overflow: hidden; text-overflow: ellipsis; max-width: 24vw }
+  .topbar-group:first-child { min-width: 0 }
+  .topbar-group:last-child { flex-shrink: 0 }
+  .token-telemetry { font-size: 10px; text-align: right }
+  .suggestion-pill { height: auto; min-height: 34px; padding-block: 6px; line-height: 1.45 }
+}
+@media (max-width: 365px) {
+  .composer-control { padding-inline: 3px; gap: 3px; font-size: 12px }
+  #skillMenu { left: -9px }
+}

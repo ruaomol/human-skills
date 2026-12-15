@@ -1,0 +1,60 @@
+/* The product film uses only the transcript from the working chat screen. */
+.preview .sidebar, .preview .topbar, .preview .dock-shell,
+.preview .token-telemetry, .preview .transcript-top-fade,
+.preview .transcript-bottom-fade, .preview .home-greeting {
+  display: none;
+}
+.preview .transcript-scroll {
+  overflow: clip;
+  scrollbar-gutter: auto;
+}
+.preview .transcript-content {
+  position: relative;
+  gap: clamp(20px, 5vw, 34px);
+  padding: 0 8%;
+  transform-origin: top center;
+}
+.preview .user-bubble {
+  font-size: clamp(16px, 3.2vw, 23px);
+  padding: .7em 1.1em;
+  border-radius: 1.2em;
+  max-width: 87%;
+  line-height: 1.55;
+  background: #f1f1f1;
+  text-wrap: pretty;
+}
+.preview .assistant-turn {
+  position: relative;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.preview .claude-prose {
+  font: 400 clamp(18px, 3.85vw, 28px)/1.58 var(--font-sans);
+  letter-spacing: -.02em;
+  text-wrap: pretty;
+}
+.preview .turn-status-row {
+  position: absolute;
+  inset: 0 auto auto 0;
+  animation: none;
+}
+.preview .turn-status-text { font-size: clamp(15px, 2.8vw, 20px) }
+.preview .is-working-slot { width: 26px; height: 26px }
+.preview .turn-footer { margin: 0 }
+.preview .turn-footer-left { gap: 8px }
+.preview .action-icon svg { width: 16px; height: 16px }
+.preview .is-settled-slot { width: 28px; height: 28px }
+.preview .turn-footer .response-actions { color: #858585 }
+.preview .claude-prose em { font-style: normal; font-weight: 620 }
+.preview:not(.playing) * { animation-play-state: paused !important }
+@media (max-width: 440px) {
+  .preview .transcript-content { padding: 0 6% }
+  .preview .user-bubble { font-size: 15px }
+  .preview .assistant-turn { gap: 8px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview .transcript-content { padding: 10px 5%; gap: 12px }
+  .preview .user-bubble { font-size: 15px; padding: 8px 13px }
+  .preview .claude-prose { font-size: 16px }
+  .preview .turn-footer, .preview .turn-status-row { display: none }
+}
