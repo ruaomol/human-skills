@@ -231,6 +231,12 @@ Any subsequent attempt by the model to address dropped keywords (`限流`, `300`
 - **Social and Debate Faults**: [`SOCIAL-AND-DEBATE-BUGS.md`](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md) formalizes `ECHO_REPEATER`, `BANDWAGON_HERD`, `DEADPAN_TROLL`, and `PEDANTIC_RABBIT_HOLE` (with automated extraction of ambiguous quantifiers from user input).
 - **Triviality Interrogation Skill**: [`dumb-grill`](./skills/dumb-grill/SKILL.md) implements structured, round-based frontier questioning exclusively across low-priority or irrelevant decision branches, reproducing real-world bike-shedding resistance.
 
+<p>
+  <a href="./skills/dumb-grill/SKILL.md">
+    <img alt="/dumb-grill — Relentless Triviality Interrogation" src="./assets/dumb-grill-card.png" width="369">
+  </a>
+</p>
+
 ---
 
 ## Reference
