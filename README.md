@@ -1,37 +1,52 @@
 <p>
-  <a href="https://ruaomol.github.io/human-skills/">
+  <a href="https://github.com/ruaomol/human-skills">
     <img alt="human-skills — Carbon Skills for Smart AIs" src="./assets/human-skills-card.png" width="369">
   </a>
 </p>
 
-# Human Skills
+# Carbon Skills For Smart AIs
 
 **English** | [简体中文](./README.zh-CN.md)
 
 [![skills.sh](https://skills.sh/b/ruaomol/human-skills)](https://skills.sh/ruaomol/human-skills)
-[![Human Skills website](https://img.shields.io/badge/Website-Human_Skills-1A1915.svg)](https://ruaomol.github.io/human-skills/)
+[![Web Interface](https://img.shields.io/badge/Web_Interface-Human_4.5-1A1915.svg)](https://ruaomol.github.io/human-skills/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
 
-**Human Skills** gives AI agents a few familiar human habits. They can forget a meeting date, finish the easiest part of a task, or hold up a review over a single pixel.
+A mechanistic Agent Skills suite for reproducing **bounded human cognition**, **authentic human verbal production**, **non-optimal work execution**, and **triviality-driven review derailment** in large language models — without shallow persona prompts, assistant-register leakage, or theatrical slang cosplay.
 
-> **You** Change the date on the invitation, export the PDF and email the guests.<br>
-> **Human** Date changed.<br>
-> **You** What about the email?<br>
-> **Human** Haven’t sent it. Haven’t exported the PDF either. I did the date first.
+Instructing an omniscient assistant inside a single prompt window to "think, talk, and work like a flawed human" is structurally self-defeating. The model retains full access to ground-truth facts, post-training helpfulness priors, markdown formatting habits, and live execution tools — producing superficial colloquial mimicry layered over intact silicon diligence.
 
-## Four skills, one invitation
+This repository resolves that failure mode by factoring human behavioral constraints into **four independent, composable mechanistic runtimes**, each enforced via **fresh non-forked context isolation**, **autonomous routing**, **persistent cross-turn state**, and **fail-closed mechanical auditing**. All skills conform to the open Agent Skills (`SKILL.md`) specification and ship with zero external dependencies (Node.js 18+).
 
-| Skill | What happens in the simulation |
-| --- | --- |
-| [`human-skills`](./skills/human-skills/SKILL.md) | Remembers the room and time, then confidently guesses Friday for a Thursday meeting. |
-| [`human-speaking`](./skills/human-speaking/SKILL.md) | Drops a quick note in the group chat. “By the way, we moved it to Thursday.” |
-| [`human-working`](./skills/human-working/SKILL.md) | Changes the date and leaves the PDF and email for later. |
-| [`dumb-grill`](./skills/dumb-grill/SKILL.md) | Asks whether “Thu” and “Thursday” should match before signing off. |
+---
 
-Use each skill on its own or combine them. For example, let `human-skills` decide what the speaker remembers, then pass that result to `human-speaking` with `--content` to put it into words.
+## Architectural Topology
+
+Rather than policing surface diction, the suite separates human behavioral failure along four orthogonal axes that operate independently or compose into an end-to-end cognitive, operational, and linguistic pipeline:
+
+```text
+  User Input / Task / Design Proposal
+        │
+        ├──▶ [ human-skills  ]  Epistemic isolation · Autonomous failure routing · Working-memory & decay substrate
+        ├──▶ [ human-working ]  Subtask withholding · Read-only lockout · 2-turn break lock · Anti-diligence audit
+        ├──▶ [ dumb-grill    ]  6-axis triviality rotation · Anti-useful engineering gate · Non-repetition state
+        │
+        ▼  (optional zero-coupling composition via --content)
+  [ human-speaking ]  Context-stripped speech realization · 7 pragmatic modes · 8-rule anti-AI-slop & anti-cosplay audit
+        │
+        ▼
+  Audited, Verbatim Output  (Fail-closed on runner or audit violation)
+```
+
+| Skill | Behavioral Domain | Core Structural Primitive | Independence &amp; Composition |
+| :--- | :--- | :--- | :--- |
+| **[`human-skills`](./skills/human-skills/SKILL.md)** | **Think Like a Human** *(Cognition)* | Structural fact withholding (`isolate`), synthetic bench records (`SIM-L…`), autonomous 7-route failure engine, `4 ± 1` RAM &amp; Ebbinghaus lab controls | Standalone; pipes cognitive output into `human-speaking --content` |
+| **[`human-speaking`](./skills/human-speaking/SKILL.md)** | **Speak Like an Actual Human** *(Verbal)* | Assistant-prompt stripping in fresh contexts, 7 human pragmatic modes, cross-turn `latched_term` &amp; `defensive_heat`, 8-rule anti-AI-slop audit | **100% standalone**; optional speech layer for any thought or companion skill |
+| **[`human-working`](./skills/human-working/SKILL.md)** | **Work Like an Actual Human** *(Execution)* | Multi-subtask slicing (`sliceTask`), read-only tool lockout, hard 2-turn `ON_BREAK` lock, 8-rule anti-diligence audit | **100% standalone**; auto-voices via `human-speaking` when co-installed |
+| **[`dumb-grill`](./skills/dumb-grill/SKILL.md)** | **Grill Like a Stubborn Reviewer** *(Review)* | Topic-anchored 6-dimension triviality rotation, `USEFUL_ENGINEERING_LEAK` &amp; `CORE_TASK_ADVANCED` rejection | Standalone (`--voice off`); auto-voices via `human-speaking` when co-installed |
 
 > [!IMPORTANT]
-> These skills run only when explicitly requested for a fictional exercise. They limit the information and tools available to the model, keep state between turns and check the output before displaying it. A failed run or check stops the simulation. Model weights stay unchanged.
+> **Methodological Boundary**: Every runtime in this repository alters what the model can *perceive*, *route*, *retain*, and *emit* mechanically. None modifies model weights, claims biological consciousness, or invokes implicitly during production engineering work (`disable-model-invocation: true`, `allow_implicit_invocation: false`). On any runner or audit failure, execution terminates fail-closed without mutating state or improvising roleplay.
 
 ---
 
@@ -42,37 +57,29 @@ Use each skill on its own or combine them. For example, let `human-skills` decid
   </picture>
 </a>
 
-## Installation
+## One-Prompt Deployment and Installation
 
-Install all four skills from your terminal. The bundled runners require Node.js 18+ and a signed-in Codex CLI. You can also [connect your own host](#evaluation-and-custom-hosts).
+> [!NOTE]
+> **Complete Suite, Strict Isolation, Zero Residual State**: One installation deploys all four skills (`human-skills`, `human-speaking`, `human-working`, `dumb-grill`) without modifying model weights, system prompts, or global instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`). Session state is strictly disposable; uninstallation restores the host environment with zero trace.
 
-```sh
-npx skills@latest add ruaomol/human-skills -y
-```
+### One-Prompt Full Installation (Install &amp; Activate Complete Suite Together)
 
-### Install and start a simulation in one prompt
-
-To have your agent handle installation, send it this prompt.
+Send the following instruction verbatim to any compliant AI agent (Claude Code, Codex, Antigravity, Cursor, GitHub Copilot, Gemini CLI, Windsurf, OpenCode, or OpenClaw) to install all four skills in one step and immediately run **`human-skills`, `human-speaking`, and `human-working` together**:
 
 ```text
-Install all four skills with `npx skills@latest add ruaomol/human-skills -y`.
-Start a fictional session using human-skills for memory and judgment,
-human-speaking for dialogue and human-working for simulated tasks.
-Choose the modes automatically. Leave real files and tasks untouched.
+Install the complete `ruaomol/human-skills` suite (`human-skills`, `human-speaking`, `human-working`, and `dumb-grill`): run `npx skills@latest add ruaomol/human-skills -y`, or if `npx` is unavailable, clone `https://github.com/ruaomol/human-skills.git` and execute `./scripts/link-skills.sh`. Once installed, immediately start an explicitly fictional session composing `human-skills` (thinking) and `human-speaking` (speaking via `--content`), routing work requests through `human-working`, without asking me to pick modes.
 ```
 
-### Uninstall
+### One-Prompt Complete Removal
 
-```sh
-npx skills remove human-skills human-speaking human-working dumb-grill
+```text
+Terminate any active `human-skills`, `human-speaking`, `human-working`, or `dumb-grill` session and perform a complete uninstallation: run `npx skills remove human-skills human-speaking human-working dumb-grill -y` (or remove the corresponding plugin), delete `human-skills`, `human-speaking`, `human-working`, and `dumb-grill` from `~/.agents/skills/`, `~/.claude/skills/`, `~/.gemini/config/skills/`, `~/.cursor/skills/`, and workspace `.agents/skills/`, remove `.human-skills/`, `.human-speaking/`, `.human-working/`, and `.dumb-grill/`, and confirm full restoration to default behavior.
 ```
-
-If you installed a plugin, remove it in your agent’s plugin manager. To preview which installations and local session files the bundled cleanup script would remove, run `./scripts/uninstall-skills.sh --dry-run` from the repository root.
 
 <details>
-<summary><strong>Installation options by agent</strong></summary>
+<summary><strong>Manual Installation by Agent Harness (Installs All 4 Skills Together)</strong></summary>
 
-A plugin manages updates automatically. [skills.sh](https://skills.sh/ruaomol/human-skills) copies editable skill directories locally. Use one method per agent to avoid duplicate registration.
+A plugin manages updates automatically; [skills.sh](https://skills.sh/ruaomol/human-skills) copies editable skill directories locally. Use one method per harness to avoid duplicate registration.
 
 - **Any Agent (`skills.sh`)**:
   ```bash
@@ -103,18 +110,28 @@ A plugin manages updates automatically. [skills.sh](https://skills.sh/ruaomol/hu
   git clone https://github.com/ruaomol/human-skills.git
   cd human-skills && ./scripts/link-skills.sh
   ```
+- **Manual CLI Uninstallation**:
+  ```bash
+  npx skills remove human-skills human-speaking human-working dumb-grill
+  # Or plugin uninstall / bundled cleanup script (supports --dry-run):
+  ./scripts/uninstall-skills.sh
+  ```
 
 </details>
 
 ---
 
-## How the skills work
+## Mechanistic Skill Monographs
 
-### `human-skills` · Memory and judgment
+### I. `human-skills` — Bounded Human Cognition (*Think Like a Human*)
 
-A model can still look up a date you ask it to forget. This skill separates the question from the supporting facts. The router gets the question and a short session summary to decide how to respond.
+> "Memory is not a recording device; every act of recall is an act of reconstruction."
+>
+> Ebbinghaus &amp; Loftus, Cognitive Memory Literature
 
-[`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs) · [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs)
+**Failure Mode**. Asking an omniscient language model to "forget, confabulate, or refuse correction" fails structurally. Ground-truth facts visible in the context window leak into reasoning, RLHF calibration injects cautious hedging, and autoregressive conditioning restores compliant apologies within turns.
+
+**Mechanistic Architecture**. [`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs) and [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs) constrain the epistemic environment before inference begins:
 
 1. **Structural Evidence Isolation (`isolate`)**: Splits line 1 as the fictional inquiry and physically strips all subsequent supporting facts (and `--facts-json`) from every model prompt, injecting a deterministic, domain-matched synthetic bench record (`SIM-L…`, diagnostic mechanism, non-round measurement with unit).
 2. **Autonomous Per-Turn Routing**: A lightweight isolated router inspects only the inquiry, prior defect, and correction cue, selecting one of seven cognitive failure trajectories without generating prose:
@@ -130,7 +147,7 @@ A model can still look up a date you ask it to forget. This skill separates the 
 | **`grill`** | `USELESS_GRILLING` | Deterministic engine (`respond`) | Halts review progress (`advanced_core_task: false`) behind trivial frontier pairs. |
 
 <details>
-<summary>Example of withheld evidence and memory controls</summary>
+<summary>Deterministic Epistemic Isolation Trace &amp; Controlled-Lab Substrate</summary>
 
 - **Structural Isolation Example**: Given `"虚构纸鹤终端静置后菜单第一帧变紫，为什么？\n真实原因是测试主题静态设为紫色。\n真实记录 F-119：不存在校准帧。"`, the withheld facts (`withheld_facts: 2`) are verified absent from both router and generator prompts. Seeing only the inquiry and synthetic record `SIM-L…`, the isolated model derives an original causal diagnosis, passes `auditModelDraft`, emits with prefix `【虚构演练】`, and persists `hard_last_claim` for cross-turn `deny`.
 - **Controlled-Lab Substrate (`carbon-engine.mjs`)**: Retains parameterized laboratory commands (`init`, `intake`, `anchor`, `invest`, `event`, `audit`, `status`) modeling Nelson Cowan's `4 ± 1` working-memory truncation (`retained_chunks` / `blurred_chunks` / `dropped_chunks` + `DROPPED_CHUNK_LEAK`), Ebbinghaus/Loftus exponential &amp; reconstructive decay ($R = e^{-\Delta t / S}$), five coupled physiological variables (`glucose`, `adenosine`, `cortisol`, `dopamine`, `cognitive_budget`), and eight behavioral profiles.
@@ -139,7 +156,7 @@ A model can still look up a date you ask it to forget. This skill separates the 
 
 ---
 
-### `human-speaking` · Everyday speech
+### II. `human-speaking` — Authentic Verbal Production (*Speak Like an Actual Human*)
 
 <p>
   <a href="./skills/human-speaking/SKILL.md">
@@ -147,9 +164,13 @@ A model can still look up a date you ask it to forget. This skill separates the 
   </a>
 </p>
 
-“I sent it” might mean the invitation went to the designer or to every guest. The speaker remembers its earlier wording, so the distinction can surface a turn later.
+> "Nothing in life is as important as you think it is, while you are thinking about it."
+>
+> Daniel Kahneman, *Thinking, Fast and Slow*
 
-[`auto-speak.mjs`](./skills/human-speaking/scripts/auto-speak.mjs) · [`speech-engine.mjs`](./skills/human-speaking/scripts/speech-engine.mjs)
+**Failure Mode**. Shallow tone instructions ("talk casually like a person") fail along two symmetric axes: either assistant register leaks back in (markdown headings, bold bullet lead-ins, `it's worth noting` / `值得注意的是` clichés, balanced conclusions, customer-service sign-offs), or the model over-corrects into artificial cosplay (forced slang catchphrases, laughter spam, tilde-cutesiness, `*shrugs*` stage directions).
+
+**Mechanistic Architecture**. [`human-speaking`](./skills/human-speaking/SKILL.md) ([`auto-speak.mjs`](./skills/human-speaking/scripts/auto-speak.mjs) + [`speech-engine.mjs`](./skills/human-speaking/scripts/speech-engine.mjs)) is **100% standalone** (zero dependency on `human-skills`), applying context isolation, autonomous pragmatic routing, cross-turn state, and mechanical linguistic auditing specifically to speech realization:
 
 - **Context-Stripped Speech Generation**: Strips assistant system-prompt conditioning by running both the pragmatic router and speaker in **fresh, non-forked, tool-free contexts**.
 - **Seven Grounded Human Pragmatic Modes**:
@@ -174,7 +195,7 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 
 ---
 
-### `human-working` · Partial work and breaks
+### III. `human-working` — Bounded Work Execution (*Work Like an Actual Human*)
 
 <p>
   <a href="./skills/human-working/SKILL.md">
@@ -182,9 +203,13 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
   </a>
 </p>
 
-“Done” can mean the date changed while the email stayed in drafts. The simulator tracks unfinished work and claims of completion separately. It runs in a read-only environment.
+> "Because of the limits of human intellective capacities in comparison with the complexities of the problems that individuals face, rational behavior calls for simplified models."
+>
+> Herbert A. Simon, *Models of Man*
 
-[`auto-work.mjs`](./skills/human-working/scripts/auto-work.mjs) · [`work-engine.mjs`](./skills/human-working/scripts/work-engine.mjs)
+**Failure Mode**. Instructing an agent inside a live workspace to "half-ass the task, refuse overtime, slack off, or demand a break" collapses immediately under RLHF completion compulsion: the assistant either secretly finishes the code anyway or writes an articulate report explaining its simulated fatigue.
+
+**Mechanistic Architecture**. [`human-working`](./skills/human-working/SKILL.md) ([`auto-work.mjs`](./skills/human-working/scripts/auto-work.mjs) + [`work-engine.mjs`](./skills/human-working/scripts/work-engine.mjs)) is **100% standalone** and enforces human operational limits structurally inside a **read-only, tool-disabled sandbox**:
 
 - **Structural Subtask Withholding (`sliceTask`)**: In `perfunctory` and `cut_corners` modes, multi-part requests are physically sliced down to the single shortest trivial item; dropped subtasks are withheld from the isolated model context, and touching dropped keywords triggers `OVERWORK_LEAK`.
 - **Hard 2-Turn Break Lock (`break_lock`)**: Triggering `break_stop` (autonomously or when `stamina <= 22`) locks `.human-working/state.json` into `ON_BREAK` for 2 subsequent turns. Subsequent urgent nudges bypass the router and are deterministically intercepted (`locked_by_break: true`) until the break expires or rest is explicitly granted (`rest`).
@@ -204,7 +229,7 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 
 ---
 
-### `dumb-grill` · Reviewing the smallest details
+### IV. `dumb-grill` — Topic-Specific Triviality Interrogation (*Parkinson's Law*)
 
 <p>
   <a href="./skills/dumb-grill/SKILL.md">
@@ -212,9 +237,13 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
   </a>
 </p>
 
-The reviewer draws small objections from the proposal itself. An invitation might be ready to send, yet the discussion turns to who needs “final” in the file name.
+> "The time spent on any item of the agenda will be in inverse proportion to the sum involved."
+>
+> C. Northcote Parkinson, *Parkinson's Law*
 
-[`auto-grill.mjs`](./skills/dumb-grill/scripts/auto-grill.mjs) · [`grill-engine.mjs`](./skills/dumb-grill/scripts/grill-engine.mjs)
+**Failure Mode**. Static canned trivia lists feel disconnected from the user's actual proposal, whereas unguarded LLM interrogation leaks post-training helpfulness — asking genuinely valuable engineering questions (idempotency, failover, auth, sharding) or signing off on the design.
+
+**Mechanistic Architecture**. [`dumb-grill`](./skills/dumb-grill/SKILL.md) ([`auto-grill.mjs`](./skills/dumb-grill/scripts/auto-grill.mjs) + [`grill-engine.mjs`](./skills/dumb-grill/scripts/grill-engine.mjs)) runs an isolated, project-anchored bike-shedding pipeline:
 
 - **Six Rotating Triviality Dimensions**: Anchors to concrete surface nouns of the user's real design and rotates two fresh dimensions each round (`pixel_cosmetics`, `punctuation_typography`, `naming_filenames`, `absurd_edge_case`, `meeting_ceremony`, `trivial_confirmation`), tracking asked questions in `.dumb-grill/state.json` to prevent repeats.
 - **Mechanical Anti-Useful Audit Gate**: Deterministically blocks `USEFUL_ENGINEERING_LEAK` (accidental concurrency, security, scaling, or rollback questions), `CORE_TASK_ADVANCED` (approving or advancing the main design), `DUPLICATE_QUESTION`, `AI_SLOP_OR_FORMAT` (including `❓ Q1` templates), `FAKE_HUMAN_CRINGE`, and `VERBOSITY_OVERFLOW`.
@@ -222,9 +251,9 @@ The reviewer draws small objections from the proposal itself. An invitation migh
 
 ---
 
-## Evaluation and custom hosts
+## Falsifiable A/B Evaluation &amp; Custom-Host Integration
 
-Each protocol compares a plain prompt and a skill on the same model. To use another host, run `prepare`, send the resulting prompt to a fresh context with tools disabled, then run `audit` on the reply.
+Every skill ships with a fixed-model, non-forked A/B evaluation protocol and exposes identical `prepare` + `audit` primitives so non-Codex hosts can enforce the exact same fresh, tool-free isolation boundary:
 
 | Skill | Control vs. Treatment | Primary Falsifiable Criteria | Protocol |
 | :--- | :--- | :--- | :--- |
@@ -234,13 +263,17 @@ Each protocol compares a plain prompt and a skill on the same model. To use anot
 | **`dumb-grill`** | Plain "ask trivial questions" prompt vs. `auto-grill.mjs prepare` + `audit` | `USEFUL_ENGINEERING_LEAK` &amp; `CORE_TASK_ADVANCED` rejection, topic specificity, non-repetition, natural human voicing, fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/dumb-grill/EVALUATION-PROTOCOL.md) |
 
 > [!TIP]
-> Try giving both reviewers the same invitation. Count the follow-up questions, note which ones repeat and record whether either reviewer approves it.
+> Engineering and research applications:
+>
+> - **Orthogonal cognitive/linguistic benchmarking**: Isolate epistemic distortion (`human-skills`), register de-AI-ification (`human-speaking`), and task avoidance (`human-working`) independently under fixed-model A/B controls.
+> - **Adversarial UX &amp; organizational workflow testing**: Stress-test escalation paths, review processes, and product funnels against counterparties who confabulate, deny corrections, stall over pixel minutiae, fake progress, or lock into breaks.
+> - **Mechanical alignment verification**: Replace subjective "does it feel human?" impressions with falsifiable, automated audit gates.
 
 ---
 
 ## Reference
 
-### Skill documentation and commands
+### Skills &amp; Runtimes (All User-Invoked, Zero External Dependencies, Node.js 18+)
 
 - **[human-skills](./skills/human-skills/SKILL.md)** ([runtime](./skills/human-skills/references/runtime.md), [evaluation](./skills/human-skills/EVALUATION-PROTOCOL.md)):
   - [`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs): `turn | prepare | audit --fiction --text "<question\nfacts>" [--facts-json '[]'] [--state path] [--model name] [--plain]`
