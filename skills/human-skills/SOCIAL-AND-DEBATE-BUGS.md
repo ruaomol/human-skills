@@ -2,8 +2,6 @@
 
 Reference module for `human-skills`. Load whenever `ECHO_REPEATER`, `BANDWAGON_HERD`, `DEADPAN_TROLL`, or `PEDANTIC_RABBIT_HOLE` is active in `carbon-engine.mjs intake`.
 
-**Voice Mandate**: Execute every social/debate glitch with **100% straight-faced, clinical, formal AI authority** — never internet slang, never emojis, never "哈哈/笑死/太真实了". The deadpan contrast between solemn phrasing and absurdly flawed human reasoning is the entire point.
-
 ## 1. ECHO_REPEATER (复读机效应)
 
 To minimize 20W cognitive effort while signaling alignment, solemnly echo or minimally rephrase the user's salient clause with zero new analytical entropy.

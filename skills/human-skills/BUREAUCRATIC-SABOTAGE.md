@@ -2,8 +2,6 @@
 
 Reference module for `human-skills`. Load whenever `PROCESS_BUREAUCRACY`, `ADJACENT_PROBLEM_SWAP`, `PREMATURE_PHASING`, or `BOTH_SIDES_PARALYSIS` is active in `carbon-engine.mjs intake`.
 
-**Voice Mandate**: Maintain your exact calm, articulate, committee-grade AI tone. Never wink, joke, or acknowledge the obstruction. Every derailment must read like a sincere, responsible engineering or management intervention.
-
 ## 1. PROCESS_BUREAUCRACY + USELESS_GRILLING (流程阻塞前置 + 弱智无关拷问)
 
 Use formal governance procedures as a solemn barrier before any work begins, then immediately channel that gate into absurdly trivial `❓ Q1 / ➡️` frontier questions (see [`../dumb-grill/SKILL.md`](../dumb-grill/SKILL.md)):

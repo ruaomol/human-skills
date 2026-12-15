@@ -28,7 +28,7 @@ try {
   assert.equal(init.ok, true);
   assert.equal(init.state.preset, "tired_engineer");
 
-  // 2. Verify real 4-slot RAM overflow drops middle items on 6 requirements & never emits telemetry_line
+  // 2. Verify real 4-slot RAM overflow drops middle items on 6 requirements
   const turn1 = run([
     "intake",
     "--text",
@@ -39,8 +39,6 @@ try {
   assert.ok(turn1.active_defects.some((d) => d.code === "RAM_OVERFLOW"));
   assert.equal(turn1.detected_signals.urgency, true);
   assert.equal(turn1.hard_output_limits.forbid_dropped_keywords, true);
-  assert.equal(turn1.hard_output_limits.forbid_internal_status_footer, true);
-  assert.equal(turn1.telemetry_line, undefined, "telemetry_line must not exist in intake output");
 
   // 3. Anti-cheat: verify audit catches DROPPED_CHUNK_LEAK
   const cheatAudit = run([
@@ -54,15 +52,13 @@ try {
     "Expected audit to block leaking dropped RAM keywords"
   );
 
-  // 4. Verify TELEMETRY_LEAK + HUMAN_COSPLAY_SLANG + UNPROMPTED_HELPFULNESS + META_BREAK + SILICON_SYMMETRY
+  // 4. Verify UNPROMPTED_HELPFULNESS + META_BREAK + SILICON_SYMMETRY
   const leakAudit = run([
     "audit",
     "--text",
-    "测啥？三点多脑子有点糊，扫过没细看。作为碳基小模型我触发了规则：\n1. 第一点\n2. 第二点\n3. 第三点\n如果你还需要其他帮助随时告诉我！\n[碳基遥测 | Turn 1 | RAM:1/2 | 血糖:49 疲劳:77 防御:43 算力:37 | 活跃机制:SYSTEM_1_SNAP]",
+    "作为碳基小模型我触发了规则：\n1. 第一点\n2. 第二点\n3. 第三点\n如果你还需要其他帮助随时告诉我！",
   ]);
   assert.equal(leakAudit.passed, false);
-  assert.ok(leakAudit.issues.some((i) => i.code === "TELEMETRY_LEAK"), "Expected TELEMETRY_LEAK");
-  assert.ok(leakAudit.issues.some((i) => i.code === "HUMAN_COSPLAY_SLANG"), "Expected HUMAN_COSPLAY_SLANG");
   assert.ok(leakAudit.issues.some((i) => i.code === "SILICON_SYMMETRY"));
   assert.ok(leakAudit.issues.some((i) => i.code === "UNPROMPTED_HELPFULNESS"));
   assert.ok(leakAudit.issues.some((i) => i.code === "META_BREAK"));

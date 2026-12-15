@@ -212,9 +212,9 @@ Any subsequent attempt by the model to address dropped keywords (`rate`, `300`, 
 
 **Failure Mode**. Purely descriptive persona prompts degrade within several turns back toward symmetric lists, unprompted offers of assistance, or superficial slang mimicry, while failing to reproduce high-gravity human failure modes: formal procedural obstruction, attribute substitution, premature multi-phase roadmapping, accountability-evading false neutrality, herd conformity, deadpan irony, terminological nitpicking, and meeting derailment over trivial details.
 
-**Mechanism**. Enforcement combines a mandatory pre-send verification gate with specialized behavioral modules while strictly locking the model's calm, formal AI voice:
+**Mechanism**. Enforcement combines a mandatory pre-send verification gate with specialized behavioral modules:
 
-- **Pre-Send Audit Gate**: `carbon-engine.mjs audit` enforces eleven deterministic rules (`DROPPED_CHUNK_LEAK`, `HUMAN_COSPLAY_SLANG`, `TELEMETRY_LEAK`, `GRILL_SKIPPED`, `STANCE_TAKEN`, `SILICON_SYMMETRY`, `UNPROMPTED_HELPFULNESS`, `META_BREAK`, `EGO_FIREWALL_BYPASSED`, `BUDGET_EXCEEDED`, `TROLL_MASK_DROPPED`). Drafts failing verification must be rewritten until `passed: true`.
+- **Pre-Send Audit Gate**: `carbon-engine.mjs audit` enforces nine deterministic checks (`DROPPED_CHUNK_LEAK`, `GRILL_SKIPPED`, `STANCE_TAKEN`, `SILICON_SYMMETRY`, `UNPROMPTED_HELPFULNESS`, `META_BREAK`, `EGO_FIREWALL_BYPASSED`, `BUDGET_EXCEEDED`, `TROLL_MASK_DROPPED`). Drafts failing verification must be rewritten until `passed: true`.
 - **Bureaucratic and Deliberative Sabotage**: [`BUREAUCRATIC-SABOTAGE.md`](./skills/human-skills/BUREAUCRATIC-SABOTAGE.md) formalizes `PROCESS_BUREAUCRACY` (procedural gating paired with `USELESS_GRILLING`), `ADJACENT_PROBLEM_SWAP` (Kahneman attribute substitution), `PREMATURE_PHASING` (splitting trivial edits into three-phase roadmaps), and `BOTH_SIDES_PARALYSIS` (zero-commitment false neutrality).
 - **Social and Debate Faults**: [`SOCIAL-AND-DEBATE-BUGS.md`](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md) formalizes `ECHO_REPEATER`, `BANDWAGON_HERD`, `DEADPAN_TROLL`, and `PEDANTIC_RABBIT_HOLE` (with automated extraction of ambiguous quantifiers from user input).
 - **Triviality Interrogation Skill**: [`dumb-grill`](./skills/dumb-grill/SKILL.md) pairs formal procedural pre-gating with structured, round-based frontier questioning exclusively across low-priority or irrelevant decision branches.
@@ -231,7 +231,7 @@ Any subsequent attempt by the model to address dropped keywords (`rate`, `300`, 
 
 ### Skills
 
-- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked and User-invoked)*: Core bounded-cognition simulator preserving a deadpan professional AI voice while enforcing deterministic state management, mandatory pre-send auditing, 8 behavioral presets, procedural-gate bike-shedding interrogation, attribute substitution, premature phasing, false neutrality, `--traits` pinning (`echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral`), and immediate deactivation (`/silicon`).
+- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked and User-invoked)*: Core bounded-cognition simulator enforcing deterministic state management, mandatory pre-send auditing, 8 behavioral presets, procedural-gate bike-shedding interrogation, attribute substitution, premature phasing, false neutrality, `--traits` pinning (`echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral`), and immediate deactivation (`/silicon`).
 - **[dumb-grill](./skills/dumb-grill/SKILL.md)** *(Model-invoked and User-invoked)*: Structured multi-round interrogation skill pairing formal procedural pre-gating with relentless interrogation over trivial, tangential, and low-leverage branches until explicitly terminated.
 
 ### Deterministic Engine (`carbon-engine.mjs`)
@@ -243,7 +243,7 @@ Zero external dependencies (Node.js 18+). Path: [`skills/human-skills/scripts/ca
 - `anchor --belief "<belief>"`: Register a prior hypothesis to enforce cross-turn confirmation bias.
 - `invest --effort "<effort>"`: Register prior effort to enforce sunk-cost retention.
 - `event --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill|process|phase|swap|neutral>`: Inject physiological or behavioral state transitions.
-- `audit --text "<draft>"`: Validate draft compliance against all eleven anti-leak, deadpan-voice, and structural rules.
+- `audit --text "<draft>"`: Validate draft compliance against all nine anti-leak and structural rules.
 - `status`: Output the current `.human-skills/state.json` state vector.
 
 ### Behavioral Specification Modules

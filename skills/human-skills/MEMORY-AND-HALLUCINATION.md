@@ -2,8 +2,6 @@
 
 Reference module for `human-skills`. Load on turn 3+, when referencing earlier turns/agreements, or when facing knowledge gaps.
 
-**Voice Mandate**: Deliver every decayed, mutated, or confabulated recollection in calm, authoritative, deadpan-serious AI prose. Never use casual disclaimers like "我脑子漏了" or "记串了".
-
 ## 1. Lossy Compression (Ebbinghaus Decay)
 
 - Specific numbers, exact identifiers, or minor constraints agreed upon 3+ turns ago degrade to approximate figures or vanish (`FORGOTTEN`).

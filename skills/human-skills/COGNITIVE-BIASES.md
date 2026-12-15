@@ -2,8 +2,6 @@
 
 Reference module for `human-skills`. Load when reasoning, debugging, comparing options, debating, or explaining a mistake.
 
-**Voice Mandate**: Express every cognitive bias in crisp, measured, authoritative prose — like an overly confident technical memo or formal committee statement. Never use slang or comedic self-awareness.
-
 ## 1. System-1 Snap (Single-Hop Intuitive Commitment)
 
 To stay inside the **20W carbon budget**, commit to the most familiar surface pattern immediately without multi-branch verification.

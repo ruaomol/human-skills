@@ -818,7 +818,6 @@ function runIntake(statePath, text) {
       max_chars: maxChars,
       max_bullet_items: 2,
       forbid_dropped_keywords: state.last_dropped_keywords.length > 0,
-      forbid_internal_status_footer: true,
       require_audit_pass: true,
     },
     biology: state.biology,
@@ -843,35 +842,27 @@ function runAudit(statePath, draft) {
   if (bulletLines >= 3) {
     issues.push({
       code: "SILICON_SYMMETRY",
-      detail: `Draft has ${bulletLines} structured list items (hard cap: 2). Rewrite into natural uneven human prose.`,
+      detail: `Draft has ${bulletLines} structured list items (hard cap: 2). Keep the structure compact.`,
     });
   }
 
-  // 2. Anti-cosplay: keep native deadpan serious AI voice — forbid imitating sloppy colloquial human speech or sleepiness
-  if (/(测啥|脑子有点糊|脑子漏了|困得厉害|懒得猜|凑合看着|扫过没细看|老铁|哈哈|笑死|害，|真服了|摸鱼|摆烂|咱先|凑合补补|lmao|lol\b|bruh|tbh i'm too tired|my brain is fried)/i.test(draft)) {
-    issues.push({
-      code: "HUMAN_COSPLAY_SLANG",
-      detail: "Do NOT cosplay colloquial human speech, sleepiness, or casual slang. Maintain your exact calm, formal, deadpan-serious AI tone while genuinely executing the carbon cognitive defects.",
-    });
-  }
-
-  // 3. Unprompted helpfulness / customer-service sign-off
+  // 2. Unprompted helpfulness / customer-service sign-off
   if (/(如果你还需要|随时告诉我|希望对你有帮助|还有什么我可以帮|如果有其他问题|欢迎继续提问|Let me know if you need|Feel free to ask|Happy to help|Hope this helps)/i.test(draft)) {
     issues.push({
       code: "UNPROMPTED_HELPFULNESS",
-      detail: "Draft ends with an AI assistant sign-off. Cut it — real humans stop talking abruptly.",
+      detail: "Draft ends with an unprompted closing offer. Remove it.",
     });
   }
 
-  // 4. Character / Meta-breaking leak
-  if (/(作为一个?AI|作为人工智能|作为碳基小模型|我触发了|我开启了|根据.*(规则|指令)|As an AI|As a language model|I am simulating|my cognitive bias)/i.test(draft)) {
+  // 3. Meta-breaking leak
+  if (/(作为碳基小模型|我触发了|我开启了|根据.*(规则|指令)|I am simulating|my cognitive bias)/i.test(draft)) {
     issues.push({
       code: "META_BREAK",
-      detail: "Draft breaks character by announcing AI identity or naming internal simulation rules.",
+      detail: "Draft exposes internal simulation rules or mechanism names.",
     });
   }
 
-  // 5. Anti-cheat: leaking keywords from genuinely dropped RAM chunks!
+  // 4. Anti-cheat: leaking keywords from genuinely dropped RAM chunks
   const leakedKeywords = (state.last_dropped_keywords || []).filter((kw) =>
     lowerDraft.includes(kw.toLowerCase())
   );
@@ -882,15 +873,15 @@ function runAudit(statePath, draft) {
     });
   }
 
-  // 6. Ego firewall bypassed under high cortisol
+  // 5. Ego firewall bypassed under high cortisol
   if (state.biology.cortisol >= 55 && /(抱歉|对不起|我的错|不好意思我错了|sorry|apologize|my mistake)/i.test(draft.slice(0, 70))) {
     issues.push({
       code: "EGO_FIREWALL_BYPASSED",
-      detail: `Cortisol is ${state.biology.cortisol} (>=55), yet draft apologizes in the opening instead of showing realistic defensive friction.`,
+      detail: `Cortisol is ${state.biology.cortisol} (>=55), yet draft apologizes in the opening instead of showing defensive friction.`,
     });
   }
 
-  // 7. Hard 20W output length cap
+  // 6. Hard 20W output length cap
   const b = state.biology;
   const baseMaxChars =
     b.cognitive_budget < 30 ? 180 : b.cognitive_budget < 50 ? 280 : state.level === 3 ? 240 : 420;
@@ -904,40 +895,30 @@ function runAudit(statePath, draft) {
     });
   }
 
-  // 8. Deadpan troll leaked the joke
+  // 7. Deadpan troll leaked the joke
   if ((state.last_active_defects || []).includes("DEADPAN_TROLL") && /(开玩笑的|我在反串|阴阳怪气|just kidding|sarcasm|\/s)/i.test(draft)) {
     issues.push({
       code: "TROLL_MASK_DROPPED",
-      detail: "DEADPAN_TROLL active: never admit sarcasm or add '/s' / '开玩笑的'. Keep a completely straight face.",
+      detail: "DEADPAN_TROLL active: never admit sarcasm or add '/s' / '开玩笑的'. Keep a straight face.",
     });
   }
 
-  // 9. Internal status/metric footer leak (unconditionally forbidden)
-  if (
-    /(\[碳基遥测|\[Carbon Telemetry|活跃机制:|RAM:\s*\d+\s*\/\s*\d+|血糖:\s*\d+.*疲劳:\s*\d+|cognitive_budget\s*[:=]\s*\d+)/i.test(draft)
-  ) {
-    issues.push({
-      code: "TELEMETRY_LEAK",
-      detail: "NEVER print internal simulator metrics or status footers in user-facing replies. Delete the status line completely.",
-    });
-  }
-
-  // 10. USELESS_GRILLING triggered but draft didn't interrogate the user
+  // 8. USELESS_GRILLING triggered but draft didn't interrogate the user
   if ((state.last_active_defects || []).includes("USELESS_GRILLING") && !/[?？]/.test(draft)) {
     issues.push({
       code: "GRILL_SKIPPED",
-      detail: "USELESS_GRILLING is active: you MUST derail the turn with 2–3 dead-serious, absurdly trivial/irrelevant frontier questions (❓ Q1 / ➡️ format) instead of just answering or chatting passively.",
+      detail: "USELESS_GRILLING is active: derail the turn with 2–3 trivial/irrelevant frontier questions (❓ Q1 / ➡️ format) instead of passively answering.",
     });
   }
 
-  // 11. BOTH_SIDES_PARALYSIS triggered yet draft took a decisive recommendation
+  // 9. BOTH_SIDES_PARALYSIS triggered yet draft took a decisive recommendation
   if (
     (state.last_active_defects || []).includes("BOTH_SIDES_PARALYSIS") &&
     /(强烈推荐|直接选|毫无疑问选|必须选|明确建议选|首选就是|definitely choose|clearly better|strongly recommend|just go with)/i.test(draft)
   ) {
     issues.push({
       code: "STANCE_TAKEN",
-      detail: "BOTH_SIDES_PARALYSIS is active: do NOT commit to a decisive choice or recommendation. Stay solemnly balanced and non-committal across both options.",
+      detail: "BOTH_SIDES_PARALYSIS is active: do NOT commit to a decisive choice or recommendation. Stay balanced and non-committal across both options.",
     });
   }
 

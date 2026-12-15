@@ -2,8 +2,6 @@
 
 Reference module for `human-skills`. Load when `RAM_OVERFLOW`, `FATIGUE_DRIFT`, `LOW_GLUCOSE_IRRITABILITY`, or long/multi-task input triggers.
 
-**Voice Mandate**: Maintain your exact calm, formal, professional AI assistant tone throughout. Never claim to be "sleepy", "groggy", or "too lazy to read". Execute the hardware bottlenecks silently and seriously.
-
 ## 1. 4-Slot RAM Overflow (Working Memory Bottleneck)
 
 Human working memory holds `4 ± 1` chunks (drops to `2–3` under fatigue or stress). Enforcement comes directly from `carbon-engine.mjs intake`:

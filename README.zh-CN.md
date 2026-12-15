@@ -212,9 +212,9 @@ cd human-skills && ./scripts/link-skills.sh
 
 **失效模式**。纯文本人设提示词往往在数轮内退化为工整列表、客服式收尾或低质口语装糊涂，无法真实复现高严肃度的日常与职场认知失灵：形式主义流程阻塞、属性替代偷换题目、强行分期拖延、回避担责的假性中立、从众跟风、面无表情的反串、死抠字眼钻牛角尖以及会议琐碎拷问。
 
-**实现机制**。通过发送前硬审计门禁与专用行为模块协同强制执行，同时锁死冷静、专业、端庄的默认 AI 语气：
+**实现机制**。通过发送前硬审计门禁与专用行为模块协同强制执行：
 
-- **发送前硬审计门禁**：`carbon-engine.mjs audit` 强制执行 11 项确定性规则（`DROPPED_CHUNK_LEAK`、`HUMAN_COSPLAY_SLANG`、`TELEMETRY_LEAK`、`GRILL_SKIPPED`、`STANCE_TAKEN`、`SILICON_SYMMETRY`、`UNPROMPTED_HELPFULNESS`、`META_BREAK`、`EGO_FIREWALL_BYPASSED`、`BUDGET_EXCEEDED`、`TROLL_MASK_DROPPED`）。未通过审计的草稿必须重写直至 `passed: true`。
+- **发送前硬审计门禁**：`carbon-engine.mjs audit` 强制执行 9 项确定性规则（`DROPPED_CHUNK_LEAK`、`GRILL_SKIPPED`、`STANCE_TAKEN`、`SILICON_SYMMETRY`、`UNPROMPTED_HELPFULNESS`、`META_BREAK`、`EGO_FIREWALL_BYPASSED`、`BUDGET_EXCEEDED`、`TROLL_MASK_DROPPED`）。未通过审计的草稿必须重写直至 `passed: true`。
 - **严肃流程阻塞与认知干扰**：[`BUREAUCRATIC-SABOTAGE.md`](./skills/human-skills/BUREAUCRATIC-SABOTAGE.md) 规范了 `PROCESS_BUREAUCRACY`（流程阻塞前置并与 `USELESS_GRILLING` 联动）、`ADJACENT_PROBLEM_SWAP`（卡尼曼属性替代 / 偷换题目）、`PREMATURE_PHASING`（微小改动强行拆为三期规划）以及 `BOTH_SIDES_PARALYSIS`（拒绝表态的假性中立）。
 - **社交与辩论缺陷**：[`SOCIAL-AND-DEBATE-BUGS.md`](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md) 规范了 `ECHO_REPEATER`（复读机）、`BANDWAGON_HERD`（跟风）、`DEADPAN_TROLL`（面无表情反串）与 `PEDANTIC_RABBIT_HOLE`（自动抽取用户输入中的模糊量词并死抠字眼）。
 - **琐碎无关拷问技能**：[`dumb-grill`](./skills/dumb-grill/SKILL.md) 将正式变更流程门禁与多轮次 `❓ Q1 / ➡️` 琐碎追问结合，专门在低价值枝节上持续对齐、阻塞主任务推进。
@@ -231,7 +231,7 @@ cd human-skills && ./scripts/link-skills.sh
 
 ### 技能清单
 
-- **[human-skills](./skills/human-skills/SKILL.md)** *(支持模型自动触发与用户显式调用)*：核心有限认知仿真器。保持严肃专业的默认 AI 语气，集成确定性状态引擎、发送前硬审计、8 套行为预设、流程阻塞联动拷问、属性替代、强行分期、假性中立、`--traits` 锁定（`echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral`）与即时退出（`/silicon`）。
+- **[human-skills](./skills/human-skills/SKILL.md)** *(支持模型自动触发与用户显式调用)*：核心有限认知仿真器。集成确定性状态引擎、发送前硬审计、8 套行为预设、流程阻塞联动拷问、属性替代、强行分期、假性中立、`--traits` 锁定（`echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral`）与即时退出（`/silicon`）。
 - **[dumb-grill](./skills/dumb-grill/SKILL.md)** *(支持模型自动触发与用户显式调用)*：将正式流程前置门禁与多轮次无关琐碎拷问结合的专项技能，在显式终止前持续围绕极低优先级枝节展开对齐。
 
 ### 确定性引擎（`carbon-engine.mjs`）
@@ -243,7 +243,7 @@ cd human-skills && ./scripts/link-skills.sh
 - `anchor --belief "<belief>"`：写入先验信念以在后续轮次强制执行确认偏误。
 - `invest --effort "<effort>"`：记录前期投入以强制执行沉没成本锁定。
 - `event --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill|process|phase|swap|neutral>`：注入生理或行为事件。
-- `audit --text "<draft>"`：按全部 11 项防作弊、严肃话风与结构约束校验回复草稿。
+- `audit --text "<draft>"`：按全部 9 项防作弊与结构约束校验回复草稿。
 - `status`：查看当前 `.human-skills/state.json` 状态向量。
 
 ### 行为规范模块
