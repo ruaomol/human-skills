@@ -30,7 +30,7 @@
 将以下指令原样发送给任意兼容的 AI Agent（Claude Code、Codex、Antigravity、Cursor、GitHub Copilot、Gemini CLI、Windsurf、OpenCode 或 OpenClaw）：
 
 ```text
-请安装技能仓库 ruaomol/human-skills：优先执行 `npx skills@latest add ruaomol/human-skills -y`；若当前环境无 npx，请克隆 `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`。安装完成后运行 `node scripts/check-frontmatter.mjs` 验证完整性并确认安装完成（暂不进入人类模式，待我明确调用 `/human-skills` 或 `/dumb-grill` 时再启用）。
+请安装技能仓库 ruaomol/human-skills：优先执行 `npx skills@latest add ruaomol/human-skills -y`；若当前环境无 npx，请克隆 `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`。安装完成后立即在当前会话启用 `human-skills`（预设 `baseline`，Level 2，保持原本冷静严谨的 AI 语气，不输出任何内部状态栏）并确认就绪。
 ```
 
 ### 一句话彻底卸载

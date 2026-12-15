@@ -30,7 +30,7 @@ This repository packages a zero-dependency deterministic cognitive runtime (`car
 Send the following instruction verbatim to any supported AI agent (Claude Code, Codex, Antigravity, Cursor, GitHub Copilot, Gemini CLI, Windsurf, OpenCode, or OpenClaw):
 
 ```text
-Install the skill repository `ruaomol/human-skills`: run `npx skills@latest add ruaomol/human-skills -y`, or if `npx` is unavailable, clone `https://github.com/ruaomol/human-skills.git` and execute `./scripts/link-skills.sh`. Verify installation with `node scripts/check-frontmatter.mjs` and confirm readiness in standard mode (do not activate human simulation until explicitly invoked via `/human-skills` or `/dumb-grill`).
+Install the skill repository `ruaomol/human-skills`: run `npx skills@latest add ruaomol/human-skills -y`, or if `npx` is unavailable, clone `https://github.com/ruaomol/human-skills.git` and execute `./scripts/link-skills.sh`. Once installed, immediately activate `human-skills` in this session (preset `baseline`, Level 2, preserving your calm formal AI tone with zero internal status footers) and confirm readiness.
 ```
 
 ### Single-Prompt Removal
