@@ -30,13 +30,13 @@ Send either instruction verbatim to any supported AI agent (Claude Code, Codex, 
 **Chinese:**
 
 ```text
-请安装技能仓库 ruaomol/human-skills：优先执行 `npx skills@latest add ruaomol/human-skills -y`；若当前环境无 npx，请克隆 `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`。安装完成后运行 `node scripts/check-frontmatter.mjs` 验证完整性，随后启用 `human-skills`（预设 `tired_engineer`，Level 2，开启遥测输出）进行一次初始化响应。
+请安装技能仓库 ruaomol/human-skills：优先执行 `npx skills@latest add ruaomol/human-skills -y`；若当前环境无 npx，请克隆 `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`。安装完成后运行 `node scripts/check-frontmatter.mjs` 验证完整性并确认安装完成（暂不进入人类模式，待我明确调用 `/human-skills` 或 `/dumb-grill` 时再启用）。
 ```
 
 **English:**
 
 ```text
-Install the skill repository `ruaomol/human-skills`: run `npx skills@latest add ruaomol/human-skills -y`, or if `npx` is unavailable, clone `https://github.com/ruaomol/human-skills.git` and execute `./scripts/link-skills.sh`. Verify installation with `node scripts/check-frontmatter.mjs`, then initialize `human-skills` (preset `tired_engineer`, Level 2, telemetry enabled) and confirm readiness.
+Install the skill repository `ruaomol/human-skills`: run `npx skills@latest add ruaomol/human-skills -y`, or if `npx` is unavailable, clone `https://github.com/ruaomol/human-skills.git` and execute `./scripts/link-skills.sh`. Verify installation with `node scripts/check-frontmatter.mjs` and confirm readiness in standard mode (do not activate human simulation until explicitly invoked via `/human-skills` or `/dumb-grill`).
 ```
 
 ### Single-Prompt Removal
@@ -244,7 +244,7 @@ Any subsequent attempt by the model to address dropped keywords (`限流`, `300`
 
 ### Skills
 
-- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked and User-invoked)*: Core bounded-cognition simulator integrating deterministic state management, mandatory pre-send auditing, 8 behavioral presets, `--traits` pinning (`echo,bandwagon,troll,pedantic,grill`), optional telemetry output, and immediate deactivation (`/silicon`).
+- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked and User-invoked)*: Core bounded-cognition simulator preserving a deadpan professional AI voice while enforcing deterministic state management, mandatory pre-send auditing, 8 behavioral presets, automatic bike-shedding interrogation, `--traits` pinning (`echo,bandwagon,troll,pedantic,grill`), and immediate deactivation (`/silicon`).
 - **[dumb-grill](./skills/dumb-grill/SKILL.md)** *(Model-invoked and User-invoked)*: Structured multi-round interrogation skill targeting trivial, tangential, and low-leverage branches of a proposed plan until explicitly terminated.
 
 ### Deterministic Engine (`carbon-engine.mjs`)

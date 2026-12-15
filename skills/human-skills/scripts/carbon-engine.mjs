@@ -215,7 +215,7 @@ function parsePinnedTraits(raw) {
     .filter(Boolean);
 }
 
-function createState(presetName = "baseline", level = 2, useRealClock = true, pinnedTraits = [], hudEnabled = false) {
+function createState(presetName = "baseline", level = 2, useRealClock = true, pinnedTraits = []) {
   const p = PRESETS[presetName] || PRESETS.baseline;
   const hour = new Date().getHours();
   const clockAdenosine = useRealClock ? computeCircadianAdenosine(hour) : p.adenosine;
@@ -230,7 +230,6 @@ function createState(presetName = "baseline", level = 2, useRealClock = true, pi
     level: Math.max(1, Math.min(3, Number(level) || 2)),
     turn: 0,
     hour,
-    hud_enabled: Boolean(hudEnabled),
     pinned_traits: pinnedTraits,
     traits: {
       base_ram: p.base_ram,
@@ -583,9 +582,8 @@ function buildDefectCatalog(state, signals, overflowCount, totalChars) {
   return defects.slice(0, maxActive);
 }
 
-function runIntake(statePath, text, showHud = false) {
+function runIntake(statePath, text) {
   const state = loadState(statePath);
-  if (showHud) state.hud_enabled = true;
   state.turn += 1;
 
   const { score: emoScore, signals } = scoreSignals(text);
@@ -704,7 +702,7 @@ function runIntake(statePath, text, showHud = false) {
 
   saveState(statePath, state);
 
-  const response = {
+  return {
     turn: state.turn,
     preset: state.preset,
     level: state.level,
@@ -714,7 +712,7 @@ function runIntake(statePath, text, showHud = false) {
       max_chars: maxChars,
       max_bullet_items: 2,
       forbid_dropped_keywords: state.last_dropped_keywords.length > 0,
-      forbid_telemetry_hud: !state.hud_enabled,
+      forbid_internal_status_footer: true,
       require_audit_pass: true,
     },
     biology: state.biology,
@@ -727,12 +725,6 @@ function runIntake(statePath, text, showHud = false) {
     episodic_memory_recall: memoryReport,
     active_defects: activeDefects,
   };
-
-  if (state.hud_enabled) {
-    response.telemetry_line = `[碳基遥测 | Turn ${state.turn} | RAM:${retained.length}/${ramSlots}${dropped.length ? `(丢${dropped.length}项)` : ""} | 血糖:${b.glucose} 疲劳:${b.adenosine} 防御:${b.cortisol} 算力:${b.cognitive_budget} | 活跃机制:${activeDefects.map((d) => d.code).join("+") || "BASELINE"}]`;
-  }
-
-  return response;
 }
 
 function runAudit(statePath, draft) {
@@ -814,14 +806,13 @@ function runAudit(statePath, draft) {
     });
   }
 
-  // 9. Internal telemetry / HUD leak (strictly forbidden unless user explicitly enabled --hud)
+  // 9. Internal status/metric footer leak (unconditionally forbidden)
   if (
-    !state.hud_enabled &&
     /(\[碳基遥测|\[Carbon Telemetry|活跃机制:|RAM:\s*\d+\s*\/\s*\d+|血糖:\s*\d+.*疲劳:\s*\d+|cognitive_budget\s*[:=]\s*\d+)/i.test(draft)
   ) {
     issues.push({
       code: "TELEMETRY_LEAK",
-      detail: "NEVER print internal telemetry/HUD footers (e.g. [碳基遥测 | ...]) in user-facing replies unless --hud was explicitly requested. Delete the telemetry line completely.",
+      detail: "NEVER print internal simulator metrics or status footers in user-facing replies. Delete the status line completely.",
     });
   }
 
@@ -848,8 +839,8 @@ function main() {
     console.log(`carbon-engine.mjs v1.2.0 — Deterministic Carbon-Based Small Model Simulator
 
 Commands:
-  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic,grill] [--hud] [--no-clock] [--state path]
-  intake  --text "<user message>" [--hud] [--state path]
+  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic,grill] [--no-clock] [--state path]
+  intake  --text "<user message>" [--state path]
   anchor  --belief "<anchored belief>" [--state path]
   invest  --effort "<sunk cost commitment>" [--state path]
   event   --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill> [--state path]
@@ -860,7 +851,7 @@ Commands:
 
   if (cmd === "init") {
     const pinned = parsePinnedTraits(flags.traits);
-    const state = createState(flags.preset || "baseline", flags.level || 2, !flags["no-clock"], pinned, Boolean(flags.hud));
+    const state = createState(flags.preset || "baseline", flags.level || 2, !flags["no-clock"], pinned);
     saveState(statePath, state);
     console.log(JSON.stringify({ ok: true, state_path: statePath, state }, null, 2));
     return;
@@ -871,7 +862,7 @@ Commands:
       console.error("Error: --text is required for intake");
       process.exit(1);
     }
-    const result = runIntake(statePath, String(flags.text), Boolean(flags.hud));
+    const result = runIntake(statePath, String(flags.text));
     console.log(JSON.stringify(result, null, 2));
     return;
   }

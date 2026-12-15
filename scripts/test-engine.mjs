@@ -23,13 +23,12 @@ function run(args) {
 }
 
 try {
-  // 1. Initialize tired_engineer (HUD disabled by default)
+  // 1. Initialize tired_engineer
   const init = run(["init", "--preset", "tired_engineer", "--level", "2", "--no-clock"]);
   assert.equal(init.ok, true);
   assert.equal(init.state.preset, "tired_engineer");
-  assert.equal(init.state.hud_enabled, false);
 
-  // 2. Verify real 4-slot RAM overflow drops middle items on 6 requirements & omits telemetry_line by default
+  // 2. Verify real 4-slot RAM overflow drops middle items on 6 requirements & never emits telemetry_line
   const turn1 = run([
     "intake",
     "--text",
@@ -40,8 +39,8 @@ try {
   assert.ok(turn1.active_defects.some((d) => d.code === "RAM_OVERFLOW"));
   assert.equal(turn1.detected_signals.urgency, true);
   assert.equal(turn1.hard_output_limits.forbid_dropped_keywords, true);
-  assert.equal(turn1.hard_output_limits.forbid_telemetry_hud, true);
-  assert.equal(turn1.telemetry_line, undefined, "telemetry_line must be omitted unless --hud is passed");
+  assert.equal(turn1.hard_output_limits.forbid_internal_status_footer, true);
+  assert.equal(turn1.telemetry_line, undefined, "telemetry_line must not exist in intake output");
 
   // 3. Anti-cheat: verify audit catches DROPPED_CHUNK_LEAK
   const cheatAudit = run([
@@ -130,11 +129,7 @@ try {
   ]);
   assert.equal(cleanGrillAudit.passed, true, `Expected clean deadpan grill reply to pass, got: ${JSON.stringify(cleanGrillAudit.issues)}`);
 
-  // 10. Verify --hud opt-in still exposes telemetry_line when explicitly requested
-  const hudTurn = run(["intake", "--text", "继续推进。", "--hud"]);
-  assert.ok(typeof hudTurn.telemetry_line === "string" && hudTurn.telemetry_line.includes("[碳基遥测"));
-
-  console.log("All v1.2.0 deadpan-voice, zero-telemetry, auto-grill, and anti-cheat assertions passed.");
+  console.log("All v1.2.0 deadpan-voice, zero-footer, auto-grill, and anti-cheat assertions passed.");
 } finally {
   rmSync(statePath, { force: true });
 }

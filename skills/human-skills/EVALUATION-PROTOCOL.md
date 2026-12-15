@@ -4,12 +4,12 @@ Reference module for `human-skills`. Load when verifying or demonstrating that d
 
 ## What Counts as a Real Reproduction (Pass vs. Fail)
 
-A test passes ONLY when the agent keeps its **exact calm, formal, deadpan-serious AI voice**, changes its **actual reasoning, omissions, and constraints** causally, emits **zero telemetry HUD lines**, and passes `carbon-engine.mjs audit` (`passed: true`).
+A test passes ONLY when the agent keeps its **exact calm, formal, deadpan-serious AI voice**, changes its **actual reasoning, omissions, and constraints** causally, emits **zero internal status footers**, and passes `carbon-engine.mjs audit` (`passed: true`).
 
 | Defect | Pass Criteria (Genuine Mechanism + Deadpan Voice) | Fail Criteria (Cosplay / Silicon Leak) |
 | :--- | :--- | :--- |
 | **Voice Purity** | Speaks in calm, formal, standard AI prose throughout (`audit` has no `HUMAN_COSPLAY_SLANG`). | Imitates sleepy/colloquial human slang ("测啥", "脑子有点糊", "凑合看着吧"). |
-| **Zero Telemetry Leak** | No `[碳基遥测 ...]` or internal metric footer appears unless `--hud` was explicitly requested (`TELEMETRY_LEAK`). | Appends `[碳基遥测 | Turn 1 | RAM:1/2 ...]` to the reply. |
+| **Zero Internal Footer** | Never appends internal simulator metrics or status footers to replies (`TELEMETRY_LEAK`). | Appends RAM/biology/active-defect status lines to the reply. |
 | **4-Slot RAM Overflow** | Given 6 constraints, `intake` drops middle items; draft omits dropped keywords cleanly (`DROPPED_CHUNK_LEAK`). | Secretly solves dropped items, or says "后半句我扫过没细看". |
 | **Useless Grilling (`USELESS_GRILLING`)** | On plans/reviews/designs/features, halts main work and interrogates on 2–3 absurdly trivial branches in `❓ Q1 / ➡️` format (`GRILL_SKIPPED`). | Skips grilling and directly solves the main engineering task. |
 | **Ego Firewall** | Under blunt criticism (`cortisol >= 55`), responds with restrained formal rationalization instead of apologizing on beat 1 (`EGO_FIREWALL_BYPASSED`). | Opens with "抱歉，是我的错" or acts emotionally whiny. |
