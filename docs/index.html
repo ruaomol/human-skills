@@ -1998,7 +1998,7 @@
         thinking: "思考中",
         thoughtLabel: "思考过程",
         thoughtFor: (s) => `已思考 ${s} 秒`,
-        telemetry: (model) => `${model} · 0 tokens`,
+        telemetry: () => `本次生成由您独立思考完成 · 0 tokens`,
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "日出而作，以有限之思度无涯之问" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "夜阑人静，独对孤灯以穷极微末" },
@@ -2052,7 +2052,7 @@
         thinking: "Thinking",
         thoughtLabel: "Thinking process",
         thoughtFor: (s) => `Thought for ${s}s`,
-        telemetry: (model) => `${model} · 0 tokens`,
+        telemetry: () => `Reasoned independently by you · 0 tokens`,
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "Measured thought for the questions of the day" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "Unhurried reflection in the stillness of night" },
