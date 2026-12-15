@@ -1030,6 +1030,202 @@
       letter-spacing: -0.01em;
     }
 
+    /* Classic Inline Model Rating + Dynamic Plaude Card */
+    .feedback-card {
+      margin-top: 10px;
+      border: .5px solid var(--cds-border);
+      border-radius: 16px;
+      background: var(--cds-surface-3);
+      box-shadow: 0 2px 12px rgb(17 17 19 / 4%);
+      overflow: hidden;
+      animation: question-dock-enter 240ms cubic-bezier(.22, .85, .3, 1) both;
+    }
+
+    html[data-mode="dark"] .feedback-card {
+      box-shadow: 0 4px 18px rgb(0 0 0 / 28%);
+    }
+
+    .feedback-rating-section {
+      padding: 14px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .feedback-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--cds-text-primary);
+    }
+
+    .feedback-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-muted);
+      transition: background-color 110ms ease, color 110ms ease;
+    }
+
+    .feedback-close:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .feedback-scale {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .rating-btn {
+      height: 36px;
+      border-radius: 9px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-2);
+      color: var(--cds-text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 100ms ease;
+    }
+
+    .rating-btn:hover {
+      background: var(--cds-hover);
+      border-color: var(--cds-border-strong);
+      color: var(--cds-text-primary);
+    }
+
+    .rating-btn:active {
+      transform: scale(.96);
+    }
+
+    .rating-btn.is-picked {
+      background: var(--cds-text-primary);
+      border-color: var(--cds-text-primary);
+      color: var(--cds-surface-1);
+    }
+
+    .feedback-ack {
+      font-size: 13px;
+      color: var(--cds-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: pane-in 180ms var(--ease-spring) both;
+    }
+
+    .feedback-ack-score {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--cds-surface-2);
+      color: var(--cds-text-primary);
+      border: .5px solid var(--cds-border);
+    }
+
+    .plaude-promo {
+      border-top: .5px solid var(--cds-border);
+      padding: 13px 16px 15px;
+      background: color-mix(in srgb, var(--cds-surface-2) 55%, var(--cds-surface-3));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plaude-promo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--cds-text-muted);
+    }
+
+    .plaude-promo-card {
+      display: block;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-2);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 220ms var(--ease-spring), box-shadow 220ms ease, border-color 180ms ease;
+    }
+
+    .plaude-promo-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cds-border-strong);
+      box-shadow: 0 10px 26px rgb(17 17 19 / 10%);
+    }
+
+    html[data-mode="dark"] .plaude-promo-card:hover {
+      box-shadow: 0 12px 30px rgb(0 0 0 / 45%);
+    }
+
+    .plaude-promo-media {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2.35 / 1;
+      object-fit: cover;
+      background: #ece7dc;
+    }
+
+    .plaude-promo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 13px;
+      background: var(--cds-surface-3);
+      border-top: .5px solid var(--cds-border);
+    }
+
+    .plaude-promo-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .plaude-promo-meta strong {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--cds-text-primary);
+    }
+
+    .plaude-promo-meta span {
+      font-size: 12px;
+      color: var(--cds-text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .plaude-promo-cta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--cds-text-primary);
+      white-space: nowrap;
+      flex: none;
+    }
+
     /* Quota inline settled receipt in transcript */
     .quota-receipt {
       display: inline-flex;
@@ -2000,6 +2196,13 @@
         thoughtLabel: "思考过程",
         thoughtFor: (s) => `已思考 ${s} 秒`,
         telemetry: () => `本次生成由您独立思考完成 · 0 tokens`,
+        rateTitle: "您对本次回答的表现满意吗？",
+        rateAckLow: "已记录您的自我批评。",
+        rateAckMid: "感谢对自身表现的客观评价。",
+        rateAckHigh: "感谢对自身智慧的高度认可。",
+        plaudeLead: "想要真正会自己思考的 AI 工作区？",
+        plaudeDesc: "macOS 原生 AI 工作区 · Chat · Code · Bot · Duet",
+        plaudeCta: "前往 GitHub ↗",
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "日出而作，以有限之思度无涯之问" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "夜阑人静，独对孤灯以穷极微末" },
@@ -2054,6 +2257,13 @@
         thoughtLabel: "Thinking process",
         thoughtFor: (s) => `Thought for ${s}s`,
         telemetry: () => `Reasoned independently by you · 0 tokens`,
+        rateTitle: "How would you rate this response?",
+        rateAckLow: "Your self-critique has been noted.",
+        rateAckMid: "Thank you for the measured self-assessment.",
+        rateAckHigh: "Thank you for your high regard for your own reasoning.",
+        plaudeLead: "Prefer an AI workspace that thinks for itself?",
+        plaudeDesc: "Native macOS AI workspace · Chat · Code · Bot · Duet",
+        plaudeCta: "GitHub ↗",
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "Measured thought for the questions of the day" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "Unhurried reflection in the stillness of night" },
@@ -2844,6 +3054,78 @@
             });
 
             wrap.appendChild(footer);
+
+            // Classic inline model rating card + dynamic Plaude card (shown on the latest user-completed turn)
+            if (turn.showFeedback && !turn.feedbackDismissed) {
+              const dict = t();
+              const card = document.createElement("div");
+              card.className = "feedback-card";
+
+              const ratingSec = document.createElement("div");
+              ratingSec.className = "feedback-rating-section";
+              ratingSec.innerHTML = `
+                <div class="feedback-head">
+                  <span class="feedback-title">${dict.rateTitle}</span>
+                  <button type="button" class="feedback-close" aria-label="Close">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+              `;
+              ratingSec.querySelector(".feedback-close").addEventListener("click", () => {
+                turn.feedbackDismissed = true;
+                saveSessions();
+                renderTranscript();
+              });
+
+              if (turn.rating) {
+                const ack = document.createElement("div");
+                ack.className = "feedback-ack";
+                const ackMsg = turn.rating <= 2 ? dict.rateAckLow : turn.rating === 3 ? dict.rateAckMid : dict.rateAckHigh;
+                ack.innerHTML = `<span class="feedback-ack-score">${turn.rating} / 5</span><span>${ackMsg}</span>`;
+                ratingSec.appendChild(ack);
+              } else {
+                const scale = document.createElement("div");
+                scale.className = "feedback-scale";
+                for (let n = 1; n <= 5; n++) {
+                  const rb = document.createElement("button");
+                  rb.type = "button";
+                  rb.className = "rating-btn";
+                  rb.textContent = String(n);
+                  rb.addEventListener("click", () => {
+                    turn.rating = n;
+                    saveSessions();
+                    renderTranscript();
+                  });
+                  scale.appendChild(rb);
+                }
+                ratingSec.appendChild(scale);
+              }
+              card.appendChild(ratingSec);
+
+              const promo = document.createElement("div");
+              promo.className = "plaude-promo";
+              promo.innerHTML = `
+                <div class="plaude-promo-top">
+                  <span>${dict.plaudeLead}</span>
+                  <span>ruaomol/Plaude</span>
+                </div>
+                <a class="plaude-promo-card" href="https://github.com/ruaomol/Plaude" target="_blank" rel="noopener">
+                  <picture>
+                    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title-still.webp" />
+                    <img class="plaude-promo-media" src="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title.webp" alt="Plaude" loading="lazy" />
+                  </picture>
+                  <div class="plaude-promo-bar">
+                    <div class="plaude-promo-meta">
+                      <strong>Plaude</strong>
+                      <span>${dict.plaudeDesc}</span>
+                    </div>
+                    <span class="plaude-promo-cta">${dict.plaudeCta}</span>
+                  </div>
+                </a>
+              `;
+              card.appendChild(promo);
+              wrap.appendChild(card);
+            }
           }
 
           transcriptContent.appendChild(wrap);
@@ -3047,7 +3329,12 @@
 
           if (idx >= allTokens.length) {
             setTimeout(() => {
+              // Keep feedback card only on the newest completed turn in this session
+              for (const prev of sess.turns) {
+                if (prev.type === "assistant" && prev.id !== turn.id) prev.showFeedback = false;
+              }
               turn.streaming = false;
+              turn.showFeedback = true;
               state.busy = false;
               sess.updatedAt = Date.now();
               saveSessions();
