@@ -1,20 +1,25 @@
 ---
 name: dumb-grill
-description: "Within a fictional simulation, derail a design review by blocking progress on a trivial detail. Use for an explicitly requested pointless interview, not for real reviews."
+description: "Derail a design review with genuinely absurd, topic-specific trivial questions voiced in natural human speech."
+disable-model-invocation: true
 license: MIT
 metadata:
   author: ruaomol
-  version: "1.2.0"
+  version: "2.0.0"
 ---
 
 # Dumb Grill
 
-Pause the fictional review. Make two irrelevant details the only next step. Keep asking about the frontier, not the main design.
+Pause the review and grill two genuinely trivial, project-specific details on every round. Start once per review session; the runner rotates triviality dimensions and remembers prior questions automatically.
 
-Use the shared engine from the installed *human-skills* package. Reuse the current fictional session state. Display the result unchanged.
+1. Keep one disposable state file per review session.
+2. On each turn, pass the user's proposal or reply to the runner below. Display its audited output unchanged.
+3. Stop on exit or return to a real review. Discard the session state and resume normal replies.
 
 ```sh
-node <human-skills-dir>/scripts/carbon-engine.mjs respond --fiction --mode grill --text "$turn" --state "$session" --plain
+node <skill-dir>/scripts/auto-grill.mjs grill --text "$turn" --state "$session" --plain
 ```
 
-If the shared engine is missing, report the dependency rather than roleplaying from this file.
+The host supplies the arguments, not the user. If the runner or audit fails, report the failure; never improvise questions as a fallback.
+
+Read [runtime](references/runtime.md) for custom-host `prepare`/`audit` integration and optional `human-speaking` voicing. Read [evaluation](EVALUATION-PROTOCOL.md) when comparing behavior.

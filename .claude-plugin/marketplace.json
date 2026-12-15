@@ -4,13 +4,13 @@
     "name": "ruaomol",
     "url": "https://github.com/ruaomol"
   },
-  "description": "Carbon Skills for Smart AIs — mechanistic cognitive-constraint skills for simulating bounded human thinking as an installable multi-agent plugin.",
+  "description": "Carbon Skills for Smart AIs — complete mechanistic suite for human thinking, human speaking, human working, and triviality grilling as an installable multi-agent plugin.",
   "plugins": [
     {
       "name": "human-skills",
       "source": "./",
       "version": "1.2.0",
-      "description": "Carbon Skills for Smart AIs: mechanistic cognitive-constraint skills for simulating bounded human thinking via epistemic isolation, autonomous routing, and deterministic state lock-in.",
+      "description": "Carbon Skills for Smart AIs: complete four-skill suite for human thinking (human-skills), human speaking (human-speaking), human working (human-working), and topic-specific triviality grilling (dumb-grill).",
       "category": "simulation",
       "keywords": [
         "human-simulation",

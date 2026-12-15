@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Completely removes human-skills & dumb-grill from all major agent skill directories
-# and deletes any local .human-skills state files. Zero trace left behind.
+# Completely removes human-skills, human-speaking, human-working & dumb-grill from all major agent skill directories
+# and deletes any local .human-skills / .human-speaking / .human-working / .dumb-grill state files. Zero trace left behind.
 # Usage:
 #   ./scripts/uninstall-skills.sh           # remove installed skills & state
 #   ./scripts/uninstall-skills.sh --dry-run # preview what would be removed
@@ -12,7 +12,7 @@ if [ "${1:-}" = "--dry-run" ]; then
   DRY_RUN=true
 fi
 
-SKILL_NAMES=("human-skills" "dumb-grill")
+SKILL_NAMES=("human-skills" "human-speaking" "human-working" "dumb-grill")
 SKILL_DIRS=(
   "$HOME/.agents/skills"
   "$HOME/.claude/skills"
@@ -40,16 +40,18 @@ for dir in "${SKILL_DIRS[@]}"; do
   done
 done
 
-# Clean up any local biological state cache
-if [ -d "$PWD/.human-skills" ]; then
-  if $DRY_RUN; then
-    echo "[dry-run] would remove $PWD/.human-skills"
-  else
-    rm -rf "$PWD/.human-skills"
-    echo "removed $PWD/.human-skills"
+# Clean up any local session state caches
+for state_dir in "$PWD/.human-skills" "$PWD/.human-speaking" "$PWD/.human-working" "$PWD/.dumb-grill"; do
+  if [ -d "$state_dir" ]; then
+    if $DRY_RUN; then
+      echo "[dry-run] would remove $state_dir"
+    else
+      rm -rf "$state_dir"
+      echo "removed $state_dir"
+    fi
+    removed=$((removed + 1))
   fi
-  removed=$((removed + 1))
-fi
+done
 
 if $DRY_RUN; then
   echo "Dry-run complete ($removed item(s) matched)."

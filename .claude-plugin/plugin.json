@@ -1,7 +1,7 @@
 {
   "name": "human-skills",
   "version": "1.2.0",
-  "description": "Carbon Skills for Smart AIs — mechanistic cognitive-constraint skills for simulating bounded human thinking (not persona roleplay) via structural epistemic isolation, autonomous failure routing, stateful cognitive lock-in, and working-memory decay.",
+  "description": "Carbon Skills for Smart AIs — complete four-skill mechanistic suite for human thinking (human-skills), human speaking (human-speaking), human working (human-working), and topic-specific triviality grilling (dumb-grill).",
   "author": {
     "name": "ruaomol",
     "url": "https://github.com/ruaomol"
@@ -20,6 +20,8 @@
   ],
   "skills": [
     "./skills/human-skills",
+    "./skills/human-speaking",
+    "./skills/human-working",
     "./skills/dumb-grill"
   ]
 }

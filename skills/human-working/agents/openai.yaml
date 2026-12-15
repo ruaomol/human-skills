@@ -1,0 +1,5 @@
+interface:
+  display_name: "Human Working"
+  short_description: "Work like a human: half-ass, refuse, slack off, fake progress, or demand a break"
+policy:
+  allow_implicit_invocation: false

@@ -1,3 +1,5 @@
 interface:
   display_name: "Dumb Grill"
-  short_description: "Block a fictional design review on trivial details"
+  short_description: "Derail a review with genuinely trivial, human-voiced questions"
+policy:
+  allow_implicit_invocation: false
