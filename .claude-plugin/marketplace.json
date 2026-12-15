@@ -4,13 +4,13 @@
     "name": "ruaomol",
     "url": "https://github.com/ruaomol"
   },
-  "description": "Carbon Skills for Smart AIs — mechanistic human defect simulator as an installable multi-agent plugin.",
+  "description": "Carbon Skills for Smart AIs — mechanistic cognitive-constraint skills for simulating bounded human thinking as an installable multi-agent plugin.",
   "plugins": [
     {
       "name": "human-skills",
       "source": "./",
       "version": "1.2.0",
-      "description": "Carbon Skills for Smart AIs: mechanistic carbon-based small model defect simulator for AI agents.",
+      "description": "Carbon Skills for Smart AIs: mechanistic cognitive-constraint skills for simulating bounded human thinking via epistemic isolation, autonomous routing, and deterministic state lock-in.",
       "category": "simulation",
       "keywords": [
         "human-simulation",
