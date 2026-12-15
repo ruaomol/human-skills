@@ -2200,9 +2200,8 @@
         rateAckLow: "已记录您的自我批评。",
         rateAckMid: "感谢对自身表现的客观评价。",
         rateAckHigh: "感谢对自身智慧的高度认可。",
-        plaudeLead: "想要真正会自己思考的 AI 工作区？",
-        plaudeDesc: "macOS 原生 AI 工作区 · Chat · Code · Bot · Duet",
-        plaudeCta: "前往 GitHub ↗",
+        plaudeLead: "推广",
+        plaudeCta: "Plaude ↗",
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "日出而作，以有限之思度无涯之问" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "夜阑人静，独对孤灯以穷极微末" },
@@ -2261,9 +2260,8 @@
         rateAckLow: "Your self-critique has been noted.",
         rateAckMid: "Thank you for the measured self-assessment.",
         rateAckHigh: "Thank you for your high regard for your own reasoning.",
-        plaudeLead: "Prefer an AI workspace that thinks for itself?",
-        plaudeDesc: "Native macOS AI workspace · Chat · Code · Bot · Duet",
-        plaudeCta: "GitHub ↗",
+        plaudeLead: "Sponsored",
+        plaudeCta: "Plaude ↗",
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "Measured thought for the questions of the day" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "Unhurried reflection in the stillness of night" },
@@ -3107,20 +3105,13 @@
               promo.innerHTML = `
                 <div class="plaude-promo-top">
                   <span>${dict.plaudeLead}</span>
-                  <span>ruaomol/Plaude</span>
+                  <span>${dict.plaudeCta}</span>
                 </div>
-                <a class="plaude-promo-card" href="https://github.com/ruaomol/Plaude" target="_blank" rel="noopener">
+                <a class="plaude-promo-card" href="https://github.com/ruaomol/Plaude" target="_blank" rel="noopener" title="Plaude">
                   <picture>
                     <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title-still.webp" />
                     <img class="plaude-promo-media" src="https://raw.githubusercontent.com/ruaomol/Plaude/main/docs/media/title.webp" alt="Plaude" loading="lazy" />
                   </picture>
-                  <div class="plaude-promo-bar">
-                    <div class="plaude-promo-meta">
-                      <strong>Plaude</strong>
-                      <span>${dict.plaudeDesc}</span>
-                    </div>
-                    <span class="plaude-promo-cta">${dict.plaudeCta}</span>
-                  </div>
                 </a>
               `;
               card.appendChild(promo);
