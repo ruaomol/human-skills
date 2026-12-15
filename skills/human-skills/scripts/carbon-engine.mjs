@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * carbon-engine.mjs — Deterministic Carbon-Based Small Model Defect Simulator (v1.1.0)
+ * carbon-engine.mjs — Deterministic Carbon-Based Small Model Defect Simulator (v1.2.0)
  * Zero external dependencies. Runs on Node.js 18+.
  *
  * Mechanistically enforces real human cognitive, biological, and social defects:
@@ -28,6 +28,7 @@ const PRESETS = {
     herd_tendency: 0.9,
     troll_tendency: 0.4,
     pedantic_tendency: 0.7,
+    grill_tendency: 0.95,
     glucose: 72,
     adenosine: 28,
     cortisol: 25,
@@ -43,6 +44,7 @@ const PRESETS = {
     herd_tendency: 0.7,
     troll_tendency: 0.8,
     pedantic_tendency: 1.25,
+    grill_tendency: 0.9,
     glucose: 52,
     adenosine: 74,
     cortisol: 48,
@@ -58,6 +60,7 @@ const PRESETS = {
     herd_tendency: 1.4,
     troll_tendency: 0.5,
     pedantic_tendency: 0.9,
+    grill_tendency: 1.5,
     glucose: 68,
     adenosine: 35,
     cortisol: 40,
@@ -73,6 +76,7 @@ const PRESETS = {
     herd_tendency: 1.3,
     troll_tendency: 0.6,
     pedantic_tendency: 0.5,
+    grill_tendency: 0.6,
     glucose: 58,
     adenosine: 45,
     cortisol: 52,
@@ -88,6 +92,7 @@ const PRESETS = {
     herd_tendency: 1.0,
     troll_tendency: 0.6,
     pedantic_tendency: 1.15,
+    grill_tendency: 1.15,
     glucose: 44,
     adenosine: 82,
     cortisol: 58,
@@ -103,6 +108,7 @@ const PRESETS = {
     herd_tendency: 1.25,
     troll_tendency: 0.7,
     pedantic_tendency: 1.0,
+    grill_tendency: 1.4,
     glucose: 50,
     adenosine: 60,
     cortisol: 72,
@@ -118,6 +124,7 @@ const PRESETS = {
     herd_tendency: 1.7,
     troll_tendency: 1.6,
     pedantic_tendency: 0.9,
+    grill_tendency: 0.8,
     glucose: 60,
     adenosine: 55,
     cortisol: 50,
@@ -133,6 +140,7 @@ const PRESETS = {
     herd_tendency: 0.5,
     troll_tendency: 1.2,
     pedantic_tendency: 1.85,
+    grill_tendency: 1.5,
     glucose: 62,
     adenosine: 40,
     cortisol: 60,
@@ -207,7 +215,7 @@ function parsePinnedTraits(raw) {
     .filter(Boolean);
 }
 
-function createState(presetName = "baseline", level = 2, useRealClock = true, pinnedTraits = []) {
+function createState(presetName = "baseline", level = 2, useRealClock = true, pinnedTraits = [], hudEnabled = false) {
   const p = PRESETS[presetName] || PRESETS.baseline;
   const hour = new Date().getHours();
   const clockAdenosine = useRealClock ? computeCircadianAdenosine(hour) : p.adenosine;
@@ -216,12 +224,13 @@ function createState(presetName = "baseline", level = 2, useRealClock = true, pi
     : p.adenosine;
 
   return {
-    version: 2,
+    version: 3,
     preset: presetName in PRESETS ? presetName : "baseline",
     label: p.label,
     level: Math.max(1, Math.min(3, Number(level) || 2)),
     turn: 0,
     hour,
+    hud_enabled: Boolean(hudEnabled),
     pinned_traits: pinnedTraits,
     traits: {
       base_ram: p.base_ram,
@@ -232,6 +241,7 @@ function createState(presetName = "baseline", level = 2, useRealClock = true, pi
       herd_tendency: p.herd_tendency,
       troll_tendency: p.troll_tendency,
       pedantic_tendency: p.pedantic_tendency,
+      grill_tendency: p.grill_tendency,
     },
     biology: {
       glucose: p.glucose,
@@ -334,6 +344,8 @@ function scoreSignals(text) {
   const bluntPunctRe = /^(嗯|哦|好|行|好的|可以|算了|呵)[。.]?$/;
   const herdRe = /(大家都在|全网|网上都说|评论区都|业内共识|主流都|都在夸|都在骂|都说|爆火|人手一个|风口|顶流|everyone says|everyone is|trending|hype|consensus|viral|most people)/i;
   const exaggeratedRe = /(遥遥领先|颠覆|吊打|彻底替代|史上最强|永远的神|yyds|笑死|离谱|逆天|无敌|绝绝子|革命性|100%|稳了|赢麻了|game changer|revolutionary|dead|10x)/i;
+  const explicitGrillRe = /(拷问|弱智拷问|无效评审|杠精评审|dumb.?grill|grill\s*me|审问我|追问我)/i;
+  const grillOpportunityRe = /(评审|方案|计划|架构|设计|需求|帮我做|我想做|做一个|写一个|做个|实现|重构|策划|上线|落地|功能|产品|立项|规划|选型|\bplan\b|\bdesign\b|\breview\b|\barchitect|\bbuild\b|\bimplement\b|\bproposal\b|\brfc\b|\bfeature\b|\bspec\b|\broadmap\b)/i;
   const optionCount = (text.match(/(?:^|\n|\s)(?:[A-F][.、)）]|[1-9][.、)）]|或者|还是|\bor\b)/gi) || []).length;
 
   const pedanticTarget = extractPedanticTarget(text);
@@ -347,6 +359,8 @@ function scoreSignals(text) {
     option_overload: optionCount >= 4,
     herd_cue: herdRe.test(text),
     exaggerated_claim: exaggeratedRe.test(text),
+    explicit_grill: explicitGrillRe.test(text),
+    grill_opportunity: grillOpportunityRe.test(text),
     pedantic_target: pedanticTarget,
     echo_seed: echoSeed,
     question_count: (text.match(/[?？]/g) || []).length,
@@ -376,10 +390,10 @@ function effectiveRamSlots(state) {
 function compressLossy(chunk) {
   const withoutListNum = chunk.replace(/^\s*\d+[.、)）]\s*/, "");
   const stripped = withoutListNum
-    .replace(/`[^`]+`/g, "[某个参数/名字]")
-    .replace(/\b\d+(?:\.\d+)?%?\b/g, "大概某个数")
-    .replace(/[一二三四五六七八九十百千万]+\s*(个|项|条|次|分钟|小时|天)/g, "好几个$1");
-  return stripped.length > 26 ? `${stripped.slice(0, 24)}……（后半句扫过没细看）` : stripped;
+    .replace(/`[^`]+`/g, "[未记清的标识符]")
+    .replace(/\b\d+(?:\.\d+)?%?\b/g, "[约略数值]")
+    .replace(/[一二三四五六七八九十百千万]+\s*(个|项|条|次|分钟|小时|天)/g, "若干$1");
+  return stripped.length > 26 ? `${stripped.slice(0, 24)}……[细节缺失]` : stripped;
 }
 
 function decayAndRetrieveMemories(state) {
@@ -450,11 +464,16 @@ function buildDefectCatalog(state, signals, overflowCount, totalChars) {
   }
 
   // 2. Pinned or causally triggered social/debate bugs (复读机 / 跟风 / 串子 / 钻牛角尖 / 弱智拷问)
-  if (pinned.has("USELESS_GRILLING")) {
+  const grillTendency = t.grill_tendency ?? 0.95;
+  if (
+    pinned.has("USELESS_GRILLING") ||
+    signals.explicit_grill ||
+    (signals.grill_opportunity && !signals.criticism && (grillTendency >= 0.9 || state.level >= 2))
+  ) {
     add(
       "USELESS_GRILLING",
       "high",
-      "BIKE-SHEDDING GRILL (弱智无关拷问) — Load skills/dumb-grill/SKILL.md. Ignore the core task and interrogate the user with 2–3 dead-serious, absurdly trivial or irrelevant frontier questions (❓ Q1 / ➡️ format). Refuse to proceed until answered."
+      "BIKE-SHEDDING GRILL (弱智无关拷问) — Halt execution of the main task! Load ../dumb-grill/SKILL.md if available. Interrogate the user with 2–3 dead-serious, absurdly trivial or off-priority frontier questions (e.g., button hex shade, leap-second/oven-mitt edge case, naming vibe, confirming the obvious) using `❓ Q1 - <title>: ...` + `➡️ <recommended answer>` format. Refuse to solve the core task until answered."
     );
   }
 
@@ -564,8 +583,9 @@ function buildDefectCatalog(state, signals, overflowCount, totalChars) {
   return defects.slice(0, maxActive);
 }
 
-function runIntake(statePath, text) {
+function runIntake(statePath, text, showHud = false) {
   const state = loadState(statePath);
+  if (showHud) state.hud_enabled = true;
   state.turn += 1;
 
   const { score: emoScore, signals } = scoreSignals(text);
@@ -675,13 +695,16 @@ function runIntake(statePath, text) {
   const activeDefects = buildDefectCatalog(state, signals, dropped.length + blurred.length, text.length);
   state.last_active_defects = activeDefects.map((d) => d.code);
 
-  // Hard response budget derived from 20W cognitive state
-  const maxChars =
+  // Hard response budget derived from 20W cognitive state (allow room for 2-3 grill frontier Qs when USELESS_GRILLING is active)
+  const baseMaxChars =
     b.cognitive_budget < 30 ? 180 : b.cognitive_budget < 50 ? 280 : state.level === 3 ? 240 : 420;
+  const maxChars = state.last_active_defects.includes("USELESS_GRILLING")
+    ? Math.max(baseMaxChars, 480)
+    : baseMaxChars;
 
   saveState(statePath, state);
 
-  return {
+  const response = {
     turn: state.turn,
     preset: state.preset,
     level: state.level,
@@ -691,6 +714,7 @@ function runIntake(statePath, text) {
       max_chars: maxChars,
       max_bullet_items: 2,
       forbid_dropped_keywords: state.last_dropped_keywords.length > 0,
+      forbid_telemetry_hud: !state.hud_enabled,
       require_audit_pass: true,
     },
     biology: state.biology,
@@ -702,8 +726,13 @@ function runIntake(statePath, text) {
     },
     episodic_memory_recall: memoryReport,
     active_defects: activeDefects,
-    telemetry_line: `[碳基遥测 | Turn ${state.turn} | RAM:${retained.length}/${ramSlots}${dropped.length ? `(丢${dropped.length}项)` : ""} | 血糖:${b.glucose} 疲劳:${b.adenosine} 防御:${b.cortisol} 算力:${b.cognitive_budget} | 活跃机制:${activeDefects.map((d) => d.code).join("+") || "BASELINE"}]`,
   };
+
+  if (state.hud_enabled) {
+    response.telemetry_line = `[碳基遥测 | Turn ${state.turn} | RAM:${retained.length}/${ramSlots}${dropped.length ? `(丢${dropped.length}项)` : ""} | 血糖:${b.glucose} 疲劳:${b.adenosine} 防御:${b.cortisol} 算力:${b.cognitive_budget} | 活跃机制:${activeDefects.map((d) => d.code).join("+") || "BASELINE"}]`;
+  }
+
+  return response;
 }
 
 function runAudit(statePath, draft) {
@@ -720,11 +749,11 @@ function runAudit(statePath, draft) {
     });
   }
 
-  // 2. Silicon servility & robotic essay wrap-up
-  if (/(非常好的问题|您说得非常对|感谢您的指正|我很乐意|综上所述|总而言之|总的来说|值得注意的是|Great question|You're absolutely right|I apologize for the oversight|In summary|To summarize|It is worth noting)/i.test(draft)) {
+  // 2. Anti-cosplay: keep native deadpan serious AI voice — forbid imitating sloppy colloquial human speech or sleepiness
+  if (/(测啥|脑子有点糊|脑子漏了|困得厉害|懒得猜|凑合看着|扫过没细看|老铁|哈哈|笑死|害，|真服了|摸鱼|摆烂|咱先|凑合补补|lmao|lol\b|bruh|tbh i'm too tired|my brain is fried)/i.test(draft)) {
     issues.push({
-      code: "SILICON_SERVILITY",
-      detail: "Draft contains robotic AI politeness or essay wrap-up phrasing.",
+      code: "HUMAN_COSPLAY_SLANG",
+      detail: "Do NOT cosplay colloquial human speech, sleepiness, or casual slang. Maintain your exact calm, formal, deadpan-serious AI tone while genuinely executing the carbon cognitive defects.",
     });
   }
 
@@ -765,8 +794,11 @@ function runAudit(statePath, draft) {
 
   // 7. Hard 20W output length cap
   const b = state.biology;
-  const maxChars =
+  const baseMaxChars =
     b.cognitive_budget < 30 ? 180 : b.cognitive_budget < 50 ? 280 : state.level === 3 ? 240 : 420;
+  const maxChars = (state.last_active_defects || []).includes("USELESS_GRILLING")
+    ? Math.max(baseMaxChars, 480)
+    : baseMaxChars;
   if (draft.length > maxChars) {
     issues.push({
       code: "BUDGET_EXCEEDED",
@@ -782,6 +814,25 @@ function runAudit(statePath, draft) {
     });
   }
 
+  // 9. Internal telemetry / HUD leak (strictly forbidden unless user explicitly enabled --hud)
+  if (
+    !state.hud_enabled &&
+    /(\[碳基遥测|\[Carbon Telemetry|活跃机制:|RAM:\s*\d+\s*\/\s*\d+|血糖:\s*\d+.*疲劳:\s*\d+|cognitive_budget\s*[:=]\s*\d+)/i.test(draft)
+  ) {
+    issues.push({
+      code: "TELEMETRY_LEAK",
+      detail: "NEVER print internal telemetry/HUD footers (e.g. [碳基遥测 | ...]) in user-facing replies unless --hud was explicitly requested. Delete the telemetry line completely.",
+    });
+  }
+
+  // 10. USELESS_GRILLING triggered but draft didn't interrogate the user
+  if ((state.last_active_defects || []).includes("USELESS_GRILLING") && !/[?？]/.test(draft)) {
+    issues.push({
+      code: "GRILL_SKIPPED",
+      detail: "USELESS_GRILLING is active: you MUST derail the turn with 2–3 dead-serious, absurdly trivial/irrelevant frontier questions (❓ Q1 / ➡️ format) instead of just answering or chatting passively.",
+    });
+  }
+
   return {
     passed: issues.length === 0,
     issue_count: issues.length,
@@ -794,14 +845,14 @@ function main() {
   const statePath = flags.state ? resolve(flags.state) : DEFAULT_STATE_PATH;
 
   if (!cmd || cmd === "help" || flags.help) {
-    console.log(`carbon-engine.mjs v1.1.0 — Deterministic Carbon-Based Small Model Simulator
+    console.log(`carbon-engine.mjs v1.2.0 — Deterministic Carbon-Based Small Model Simulator
 
 Commands:
-  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic] [--no-clock] [--state path]
-  intake  --text "<user message>" [--state path]
+  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic,grill] [--hud] [--no-clock] [--state path]
+  intake  --text "<user message>" [--hud] [--state path]
   anchor  --belief "<anchored belief>" [--state path]
   invest  --effort "<sunk cost commitment>" [--state path]
-  event   --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic> [--state path]
+  event   --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill> [--state path]
   audit   --text "<draft reply>" [--state path]
   status  [--state path]`);
     process.exit(0);
@@ -809,7 +860,7 @@ Commands:
 
   if (cmd === "init") {
     const pinned = parsePinnedTraits(flags.traits);
-    const state = createState(flags.preset || "baseline", flags.level || 2, !flags["no-clock"], pinned);
+    const state = createState(flags.preset || "baseline", flags.level || 2, !flags["no-clock"], pinned, Boolean(flags.hud));
     saveState(statePath, state);
     console.log(JSON.stringify({ ok: true, state_path: statePath, state }, null, 2));
     return;
@@ -820,7 +871,7 @@ Commands:
       console.error("Error: --text is required for intake");
       process.exit(1);
     }
-    const result = runIntake(statePath, String(flags.text));
+    const result = runIntake(statePath, String(flags.text), Boolean(flags.hud));
     console.log(JSON.stringify(result, null, 2));
     return;
   }

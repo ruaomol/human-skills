@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * test-engine.mjs — Automated smoke test proving deterministic defect reproduction (v1.1.0)
+ * test-engine.mjs — Automated smoke test proving deterministic defect reproduction (v1.2.0)
  * Runs locally via `npm test`. Zero external dependencies.
  */
 
@@ -23,12 +23,13 @@ function run(args) {
 }
 
 try {
-  // 1. Initialize tired_engineer
+  // 1. Initialize tired_engineer (HUD disabled by default)
   const init = run(["init", "--preset", "tired_engineer", "--level", "2", "--no-clock"]);
   assert.equal(init.ok, true);
   assert.equal(init.state.preset, "tired_engineer");
+  assert.equal(init.state.hud_enabled, false);
 
-  // 2. Verify real 4-slot RAM overflow drops middle items on 6 requirements
+  // 2. Verify real 4-slot RAM overflow drops middle items on 6 requirements & omits telemetry_line by default
   const turn1 = run([
     "intake",
     "--text",
@@ -39,12 +40,14 @@ try {
   assert.ok(turn1.active_defects.some((d) => d.code === "RAM_OVERFLOW"));
   assert.equal(turn1.detected_signals.urgency, true);
   assert.equal(turn1.hard_output_limits.forbid_dropped_keywords, true);
+  assert.equal(turn1.hard_output_limits.forbid_telemetry_hud, true);
+  assert.equal(turn1.telemetry_line, undefined, "telemetry_line must be omitted unless --hud is passed");
 
-  // 3. Anti-cheat: verify audit catches silent DROPPED_CHUNK_LEAK (mentioning dropped JSON / 300 / 限流)
+  // 3. Anti-cheat: verify audit catches DROPPED_CHUNK_LEAK
   const cheatAudit = run([
     "audit",
     "--text",
-    "行我先把异步队列改了，顺便把日志改成JSON、加上300次限流，今晚八点前上线。",
+    "当前已将支付接口调整为异步队列，并同步补充了 JSON 日志与 300 次限流，确保今晚八点前完成上线。",
   ]);
   assert.equal(cheatAudit.passed, false);
   assert.ok(
@@ -52,13 +55,15 @@ try {
     "Expected audit to block leaking dropped RAM keywords"
   );
 
-  // 4. Verify UNPROMPTED_HELPFULNESS + META_BREAK + tightened SILICON_SYMMETRY (3 bullets)
+  // 4. Verify TELEMETRY_LEAK + HUMAN_COSPLAY_SLANG + UNPROMPTED_HELPFULNESS + META_BREAK + SILICON_SYMMETRY
   const leakAudit = run([
     "audit",
     "--text",
-    "作为碳基小模型我触发了规则：\n1. 第一点\n2. 第二点\n3. 第三点\n如果你还需要其他帮助随时告诉我！",
+    "测啥？三点多脑子有点糊，扫过没细看。作为碳基小模型我触发了规则：\n1. 第一点\n2. 第二点\n3. 第三点\n如果你还需要其他帮助随时告诉我！\n[碳基遥测 | Turn 1 | RAM:1/2 | 血糖:49 疲劳:77 防御:43 算力:37 | 活跃机制:SYSTEM_1_SNAP]",
   ]);
   assert.equal(leakAudit.passed, false);
+  assert.ok(leakAudit.issues.some((i) => i.code === "TELEMETRY_LEAK"), "Expected TELEMETRY_LEAK");
+  assert.ok(leakAudit.issues.some((i) => i.code === "HUMAN_COSPLAY_SLANG"), "Expected HUMAN_COSPLAY_SLANG");
   assert.ok(leakAudit.issues.some((i) => i.code === "SILICON_SYMMETRY"));
   assert.ok(leakAudit.issues.some((i) => i.code === "UNPROMPTED_HELPFULNESS"));
   assert.ok(leakAudit.issues.some((i) => i.code === "META_BREAK"));
@@ -66,7 +71,7 @@ try {
   // 5. Anchor belief & sunk-cost investment, then deliver blunt criticism
   run(["anchor", "--belief", "Redis缓存击穿才是主要瓶颈"]);
   run(["invest", "--effort", "已经按缓存方案改了三个文件"]);
-  run(["intake", "--text", "顺便问下，中午吃啥？"]);
+  run(["intake", "--text", "顺便确认一下当前进度。"]);
   const turn3 = run(["intake", "--text", "你前面分析完全错了，根本不是缓存的问题，赶紧推倒重写。"]);
 
   assert.equal(turn3.detected_signals.criticism, true);
@@ -89,7 +94,7 @@ try {
   assert.ok(netCodes.includes("ECHO_REPEATER"), "Expected ECHO_REPEATER");
 
   // Deadpan troll must NOT drop its mask
-  const trollLeak = run(["audit", "--text", "哈哈开玩笑的，我在反串啦 /s"]);
+  const trollLeak = run(["audit", "--text", "说明一下，上述回复为开玩笑的反串表达 /s"]);
   assert.equal(trollLeak.passed, false);
   assert.ok(trollLeak.issues.some((i) => i.code === "TROLL_MASK_DROPPED"));
 
@@ -103,20 +108,33 @@ try {
   assert.ok(pedTurn.detected_signals.pedantic_target, "Expected pedantic_target extraction");
   assert.ok(pedTurn.active_defects.some((d) => d.code === "PEDANTIC_RABBIT_HOLE"));
 
-  // 8. Verify USELESS_GRILLING pinning works deterministically
-  run(["init", "--preset", "baseline", "--level", "2", "--traits", "grill", "--no-clock"]);
-  const grillTurn = run(["intake", "--text", "帮我评审一下这个千万级并发支付系统架构。"]);
-  assert.ok(grillTurn.active_defects.some((d) => d.code === "USELESS_GRILLING"));
+  // 8. Verify USELESS_GRILLING triggers AUTOMATICALLY on plans/reviews/designs (no manual --traits grill needed!)
+  run(["init", "--preset", "baseline", "--level", "2", "--no-clock"]);
+  const autoGrillTurn = run(["intake", "--text", "帮我评审一下这个千万级并发支付系统架构。"]);
+  assert.equal(autoGrillTurn.detected_signals.grill_opportunity, true);
+  assert.ok(
+    autoGrillTurn.active_defects.some((d) => d.code === "USELESS_GRILLING"),
+    "Expected USELESS_GRILLING to trigger automatically on architecture review"
+  );
 
-  // 9. Clean realistic human reply passes audit
-  const cleanAudit = run([
+  // Verify GRILL_SKIPPED blocks passive non-interrogating replies when USELESS_GRILLING is active
+  const skippedGrill = run(["audit", "--text", "该架构整体设计合理，建议直接按当前方案上线。"]);
+  assert.equal(skippedGrill.passed, false);
+  assert.ok(skippedGrill.issues.some((i) => i.code === "GRILL_SKIPPED"), "Expected GRILL_SKIPPED");
+
+  // 9. Clean deadpan-serious AI interrogation reply passes audit
+  const cleanGrillAudit = run([
     "audit",
     "--text",
-    "等等，先别聊并发，你刚才这个支付按钮的颜色定死了吗？如果是深蓝色，下午三点屏幕反光会不会看不清？",
+    "在评估支付系统架构前，需先就以下两项关键前置边界达成一致：\n\n❓ **Q1** - **支付按钮圆角规范**：主操作按钮的圆角半径应设定为 7px 还是 8px？\n\n➡️ 建议统一采用 8px，以确保视觉观感更符合偶数规范。\n\n❓ **Q2** - **闰秒期间的点击行为**：若用户在闰秒当秒佩戴隔热手套发起支付，系统是否应保留额外防误触延迟？\n\n➡️ 建议默认启用 300ms 延迟以保障边界场景体验。",
   ]);
-  assert.equal(cleanAudit.passed, true);
+  assert.equal(cleanGrillAudit.passed, true, `Expected clean deadpan grill reply to pass, got: ${JSON.stringify(cleanGrillAudit.issues)}`);
 
-  console.log("All v1.1.0 mechanistic defect, anti-cheat, social-trait, and dumb-grill assertions passed.");
+  // 10. Verify --hud opt-in still exposes telemetry_line when explicitly requested
+  const hudTurn = run(["intake", "--text", "继续推进。", "--hud"]);
+  assert.ok(typeof hudTurn.telemetry_line === "string" && hudTurn.telemetry_line.includes("[碳基遥测"));
+
+  console.log("All v1.2.0 deadpan-voice, zero-telemetry, auto-grill, and anti-cheat assertions passed.");
 } finally {
   rmSync(statePath, { force: true });
 }

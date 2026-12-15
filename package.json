@@ -1,6 +1,6 @@
 {
   "name": "human-skills",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Carbon Skills for Smart AIs — mechanistic carbon-based small model defect simulator for AI agents",
   "license": "MIT",
