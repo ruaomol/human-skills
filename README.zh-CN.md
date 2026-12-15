@@ -53,7 +53,7 @@
 <a href="https://ruaomol.github.io/human-skills/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="./assets/human-skills-still.webp">
-    <img src="./assets/human-skills-portraits.webp" alt="访问 Human Skills 官网" width="100%">
+    <img src="./assets/human-skills-portraits-motion.webp" alt="访问 Human Skills 官网" width="100%">
   </picture>
 </a>
 
