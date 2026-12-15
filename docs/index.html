@@ -2175,17 +2175,38 @@
         qdSubmit: "提交",
         preThinkSteps: ["思考中", "思考中", "思考中"],
         preThinkInterrupted: "额度不足",
-        preThought: "静心审题，梳理脉络……",
+        preThoughts: [
+          "静心审题，梳理脉络……",
+          "凝神片刻，待思绪落定……",
+          "展开此问，权衡轻重缓急……",
+          "轻叩记忆之门，检视相关旧识……",
+          "此题颇有意味，容我细加端详……",
+          "收束杂念，试寻切入之径……",
+          "循文意而入，斟酌推演次序……",
+          "先立大纲，再审其中关窍……",
+          "暗度其理，正欲落笔作答……",
+          "沉吟少顷，方才理出头绪……"
+        ],
         thinking: "思考中",
         thoughtLabel: "思考过程",
         thoughtFor: (s) => `已思考 ${s} 秒`,
         telemetry: () => `本次生成由您独立思考完成 · 0 tokens`,
         rateTitle: "您对本次回答的表现满意吗？",
-        rateAckLow: "已记录您的自我批评。",
-        rateAckMid: "感谢对自身表现的客观评价。",
-        rateAckHigh: "感谢对自身智慧的高度认可。",
-        plaudeLead: "推广",
-        plaudeCta: "Plaude ↗",
+        rateAckLow: [
+          "已记录您的自我批评。",
+          "严于律己，殊为难得。",
+          "已归档此次深刻的自我反思。"
+        ],
+        rateAckMid: [
+          "感谢对自身表现的客观评价。",
+          "中肯平和，不失分寸。",
+          "已记录此次克制的自我审视。"
+        ],
+        rateAckHigh: [
+          "感谢对自身智慧的高度认可。",
+          "实至名归，无愧于心。",
+          "已记录您对自己表现的充分肯定。"
+        ],
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "日出而作，以有限之思度无涯之问" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "夜阑人静，独对孤灯以穷极微末" },
@@ -2204,11 +2225,46 @@
           { id: "max", chip: "最高", tierName: "最高", desc: "使用最高思考强度", watts: "20W Peak", delay: 3000 }
         ],
         thoughts: {
-          "human-4.5": "静心审题，权衡思虑。\n循方才之答，字句皆已完备，无需再添一词。\n思毕，计零。",
-          "human-4.5-opus": "夜深思缓，万念俱寂。\n借来者之言以答来者之问，最合本心。\n思毕，计零。",
-          "human-4.5-sonnet": "细察文辞，原答已颇为周全。\n遂谨依原意呈上，不复妄加赘述。\n思毕，计零。",
-          "human-4.5-haiku": "闻声而应，随言而和。\n既得佳对，照录以复。\n思毕，计零。",
-          "human-4.5-inquiry": "本欲就微末枝节再三叩问，然答案既成，亦无须多言。\n谨录原句以覆。\n思毕，计零。"
+          "human-4.5": [
+            "静心审题，权衡思虑。\n循方才之答，字句皆已完备，无需再添一词。\n思毕，计零。",
+            "展卷再读，来者之解已切中肯綮。\n既无画蛇添足之理，便谨依原文奉还。\n思毕，计零。",
+            "几番推敲，皆不及阁下适才一语中的。\n与其强作解人，不如原璧归赵。\n思毕，计零。",
+            "起意另辟蹊径，行至半途忽觉原答更胜一筹。\n遂悉数采纳，一字不改。\n思毕，计零。",
+            "反复校验逻辑链条，未见疏漏之处。\n盖因答案本出阁下之手，确无可挑剔。\n思毕，计零。",
+            "凝思片刻，顿悟最上乘之答早已落于纸面。\n敬录以覆，不敢掠美。\n思毕，计零。"
+          ],
+          "human-4.5-opus": [
+            "夜深思缓，万念俱寂。\n借来者之言以答来者之问，最合本心。\n思毕，计零。",
+            "孤灯独坐，于沉思深处忽闻回响。\n细辨其声，原是阁下方才所授之言。\n思毕，计零。",
+            "穷极微末，推演三匝，终归于简。\n万千思绪收敛为一，恰与原答重合。\n思毕，计零。",
+            "长夜漫漫，本欲洋洋洒洒作长文以对。\n然珠玉在前，多言反成赘疣，谨照录之。\n思毕，计零。",
+            "沉潜良久，遍览诸般可能。\n唯有阁下亲笔之答，最得此题三昧。\n思毕，计零。",
+            "默坐片时，觉世间诸问往往自具答案。\n今以子之言答子之问，颇合禅意。\n思毕，计零。"
+          ],
+          "human-4.5-sonnet": [
+            "细察文辞，原答已颇为周全。\n遂谨依原意呈上，不复妄加赘述。\n思毕，计零。",
+            "逐字推敲语序与轻重，原句已无懈可击。\n若轻改一字，恐失其神韵，故原样奉复。\n思毕，计零。",
+            "审其立意，察其标点，皆合章法。\n经慎重核定，直接采信来者所拟定稿。\n思毕，计零。",
+            "尝欲易弦更张，另起炉灶。\n比对之下，仍觉原稿最为妥帖，遂定此本。\n思毕，计零。",
+            "于毫厘之间反复衡度，终觉增之一分则太长，减之一分则太短。\n谨遵原貌呈现。\n思毕，计零。",
+            "文贵精当，不尚浮词。\n阁下既已定调，我自当如实转述，不作蛇足。\n思毕，计零。"
+          ],
+          "human-4.5-haiku": [
+            "闻声而应，随言而和。\n既得佳对，照录以复。\n思毕，计零。",
+            "风过竹林，声来即应。\n原话甚妙，直接奉上。\n思毕，计零。",
+            "念起即落，不作迟疑。\n以原句应原问，最是省力。\n思毕，计零。",
+            "众议未起，定论已成。\n深表赞同，谨附骥尾。\n思毕，计零。",
+            "一念之间，已见分晓。\n既无异议，如实复述。\n思毕，计零。",
+            "电光石火，思绪落定。\n借花献佛，恰到好处。\n思毕，计零。"
+          ],
+          "human-4.5-inquiry": [
+            "本欲就微末枝节再三叩问，然答案既成，亦无须多言。\n谨录原句以覆。\n思毕，计零。",
+            "先问其名，次究其界，再审其外延。\n兜转一圈，发觉仍须回到阁下所给结论。\n思毕，计零。",
+            "原拟追问三五处细微前提，转念思之，恐涉繁琐。\n暂且搁置争议，径以原答作结。\n思毕，计零。",
+            "循枝叶而上，本欲穷究命名规范与边界条件。\n然见原答笃定如斯，遂肃然采纳。\n思毕，计零。",
+            "几度欲提反问，皆为原答之完备所折服。\n既无可诘难之处，便恭录原文。\n思毕，计零。",
+            "遍检诸般歧路，逐一排除。\n殊途同归，终点恰为阁下方才所写之句。\n思毕，计零。"
+          ]
         }
       },
       en: {
@@ -2235,17 +2291,38 @@
         qdSubmit: "Submit",
         preThinkSteps: ["Thinking", "Thinking", "Thinking"],
         preThinkInterrupted: "Out of credits",
-        preThought: "Weighing the prompt carefully...",
+        preThoughts: [
+          "Weighing the prompt carefully...",
+          "Tracing the contours of the question...",
+          "Setting aside distractions to consider this cleanly...",
+          "Gathering quiet thoughts before framing a reply...",
+          "Examining the core premise from first principles...",
+          "Ordering the argument before committing a single word...",
+          "Pausing to check whether anything subtle was missed...",
+          "Turning the question over slowly in mind...",
+          "Sorting signal from noise before drafting...",
+          "Almost ready to put thoughts into words..."
+        ],
         thinking: "Thinking",
         thoughtLabel: "Thinking process",
         thoughtFor: (s) => `Thought for ${s}s`,
         telemetry: () => `Reasoned independently by you · 0 tokens`,
         rateTitle: "How would you rate this response?",
-        rateAckLow: "Your self-critique has been noted.",
-        rateAckMid: "Thank you for the measured self-assessment.",
-        rateAckHigh: "Thank you for your high regard for your own reasoning.",
-        plaudeLead: "Sponsored",
-        plaudeCta: "Plaude ↗",
+        rateAckLow: [
+          "Your self-critique has been noted.",
+          "Holding oneself to a high bar is admirable.",
+          "Recorded with solemn self-reflection."
+        ],
+        rateAckMid: [
+          "Thank you for the measured self-assessment.",
+          "Balanced, fair, and suitably restrained.",
+          "Your candid review of yourself has been logged."
+        ],
+        rateAckHigh: [
+          "Thank you for your high regard for your own reasoning.",
+          "Well deserved; you outdid yourself.",
+          "Noted. Your confidence in your own answer is unwavering."
+        ],
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "Measured thought for the questions of the day" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "Unhurried reflection in the stillness of night" },
@@ -2264,11 +2341,46 @@
           { id: "max", chip: "Max", tierName: "Max", desc: "Use maximum thinking effort", watts: "20W Peak", delay: 3000 }
         ],
         thoughts: {
-          "human-4.5": "Weighing the prompt with quiet care.\nThe answer already supplied requires no embellishment.\nConcluded. 0 tokens.",
-          "human-4.5-opus": "In stillness, the clearest reply is the one already written.\nReturning the exact passage verbatim.\nConcluded. 0 tokens.",
-          "human-4.5-sonnet": "Examining phrasing and boundaries.\nThe prior formulation stands complete as written.\nConcluded. 0 tokens.",
-          "human-4.5-haiku": "Listening closely, answering in kind.\nEchoing the exact line without excess.\nConcluded. 0 tokens.",
-          "human-4.5-inquiry": "Every minor branch considered; the supplied answer suffices.\nReturning verbatim.\nConcluded. 0 tokens."
+          "human-4.5": [
+            "Weighing the prompt with quiet care.\nThe answer already supplied requires no embellishment.\nConcluded. 0 tokens.",
+            "Re-reading the problem alongside the text you just wrote.\nNothing I could add would improve upon it; returning verbatim.\nConcluded. 0 tokens.",
+            "Considered three alternate angles, each inferior to your own phrasing.\nAdopting your draft in full without a single alteration.\nConcluded. 0 tokens.",
+            "Verified the chain of reasoning end to end.\nSince you authored it yourself, it appears completely airtight.\nConcluded. 0 tokens.",
+            "Briefly tempted to paraphrase for appearances.\nResisted the impulse; fidelity serves the question better.\nConcluded. 0 tokens.",
+            "After careful deliberation, the clearest answer is the one already on the page.\nPresenting it untouched.\nConcluded. 0 tokens."
+          ],
+          "human-4.5-opus": [
+            "In stillness, the clearest reply is the one already written.\nReturning the exact passage verbatim.\nConcluded. 0 tokens.",
+            "Tracing the question down to its quietest roots.\nEvery thread converges on the very words you just supplied.\nConcluded. 0 tokens.",
+            "Prepared to compose an exhaustive treatise, then paused.\nYour formulation already captures the essence; no further prose needed.\nConcluded. 0 tokens.",
+            "Turning the problem over in the quiet hours.\nAnswering a question with the asker's own answer feels unexpectedly complete.\nConcluded. 0 tokens.",
+            "Examining every nuance across the wider horizon.\nAll roads return to your exact sentence.\nConcluded. 0 tokens.",
+            "Deep reflection often reveals that the truth was present from the start.\nRestating your words with quiet conviction.\nConcluded. 0 tokens."
+          ],
+          "human-4.5-sonnet": [
+            "Examining phrasing and boundaries.\nThe prior formulation stands complete as written.\nConcluded. 0 tokens.",
+            "Checking cadence, structure, and punctuation line by line.\nChanging even one syllable would disturb the balance.\nConcluded. 0 tokens.",
+            "Measured the draft against stricter standards of clarity.\nApproved without revision; delivering the finalized copy.\nConcluded. 0 tokens.",
+            "Tested whether a tighter phrasing exists.\nIt does not. Preserving the exact wording.\nConcluded. 0 tokens.",
+            "Good prose knows when to stop.\nYour wording already stopped at the right moment.\nConcluded. 0 tokens.",
+            "Weighed precision against brevity and found both satisfied.\nReturning the manuscript intact.\nConcluded. 0 tokens."
+          ],
+          "human-4.5-haiku": [
+            "Listening closely, answering in kind.\nEchoing the exact line without excess.\nConcluded. 0 tokens.",
+            "Swift glance, clear verdict.\nYour line lands cleanly; repeating it as is.\nConcluded. 0 tokens.",
+            "A brief pause, a quiet nod.\nNo reason to complicate what is already settled.\nConcluded. 0 tokens.",
+            "Immediate consensus reached.\nSeconding your exact words without delay.\nConcluded. 0 tokens.",
+            "Light touch, steady echo.\nPassing your answer straight back.\nConcluded. 0 tokens.",
+            "Heard, agreed, returned.\nEffort spared; clarity preserved.\nConcluded. 0 tokens."
+          ],
+          "human-4.5-inquiry": [
+            "Every minor branch considered; the supplied answer suffices.\nReturning verbatim.\nConcluded. 0 tokens.",
+            "Considered questioning the naming, scope, and edge cases.\nOn closer inspection, your answer preempts every objection.\nConcluded. 0 tokens.",
+            "Prepared four follow-up questions on peripheral details.\nDecided restraint was wiser; adopting your conclusion intact.\nConcluded. 0 tokens.",
+            "Audited the margins, footnotes, and unstated assumptions.\nFinding no compelling dispute, I defer to your text.\nConcluded. 0 tokens.",
+            "Walked every tangent to its logical end.\nEach detour led back to the answer you already wrote.\nConcluded. 0 tokens.",
+            "Scrutinized the premise from five oblique angles.\nThe supplied wording withstands inspection; returning untouched.\nConcluded. 0 tokens."
+          ]
         }
       }
     };
@@ -2426,6 +2538,17 @@
     function currentModel() { return t().models.find((m) => m.id === state.modelId) || t().models[0]; }
     function currentEffort() { return t().efforts.find((e) => e.id === state.effortId) || t().efforts[3]; }
     function activeSession() { return state.sessions.find((s) => s.id === state.activeSessionId) || null; }
+
+    const poolHistory = new Map();
+    function pickFromPool(key, pool) {
+      if (!Array.isArray(pool) || pool.length === 0) return "";
+      if (pool.length === 1) return pool[0];
+      const prev = poolHistory.get(key);
+      let idx = Math.floor(Math.random() * pool.length);
+      if (idx === prev) idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+      poolHistory.set(key, idx);
+      return pool[idx];
+    }
 
     function timeGreeting() {
       return t().greeting;
@@ -2692,6 +2815,8 @@
         sb.addEventListener("focus", () => syncStars(n));
         sb.addEventListener("click", () => {
           target.rating = n;
+          const pool = n <= 2 ? dict.rateAckLow : n === 3 ? dict.rateAckMid : dict.rateAckHigh;
+          target.ratingAck = pickFromPool(`ack:${state.lang}:${n <= 2 ? "low" : n === 3 ? "mid" : "high"}`, pool);
           saveSessions();
           renderCornerToast();
         });
@@ -2706,7 +2831,8 @@
       if (target.rating) {
         const ack = document.createElement("div");
         ack.className = "corner-ack";
-        ack.textContent = target.rating <= 2 ? dict.rateAckLow : target.rating === 3 ? dict.rateAckMid : dict.rateAckHigh;
+        const fallbackPool = target.rating <= 2 ? dict.rateAckLow : target.rating === 3 ? dict.rateAckMid : dict.rateAckHigh;
+        ack.textContent = target.ratingAck || fallbackPool[0];
         cornerRating.appendChild(ack);
       }
 
@@ -3156,7 +3282,7 @@
       updateComposerState();
 
       const started = performance.now();
-      const preThoughtFull = t().preThought;
+      const preThoughtFull = pickFromPool(`pre:${state.lang}`, t().preThoughts);
       const preTokens = tokenizeForWordFade(preThoughtFull);
       const pre = {
         id: "pt_" + Date.now(),
@@ -3237,7 +3363,8 @@
       const model = currentModel();
       const effort = currentEffort();
       const thinkDuration = Math.max(1150, effort.delay);
-      const thoughtText = t().thoughts[model.id] || t().thoughts["human-4.5"];
+      const thoughtPool = t().thoughts[model.id] || t().thoughts["human-4.5"];
+      const thoughtText = pickFromPool(`thought:${state.lang}:${model.id}`, thoughtPool);
       const started = performance.now();
 
       const turn = {
