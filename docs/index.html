@@ -11,34 +11,34 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <style>
     /* ==========================================================================
-       Plaude-calibrated Claude Design System Tokens (Light & Dark)
+       Monochrome White / Cool-Gray / Charcoal Ink Design System
        ========================================================================== */
     :root {
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
       --font-serif: 'Newsreader', Georgia, 'Songti SC', 'Noto Serif SC', serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-      --cds-surface-1: #faf9f5;
-      --cds-surface-2: #f4f3ee;
+      --cds-surface-1: #ffffff;
+      --cds-surface-2: #f4f4f6;
       --cds-surface-3: #ffffff;
-      --cds-sidebar: #f0eee6;
-      --cds-user-bubble: rgb(20 20 19 / 5%);
-      --cds-text-primary: #141413;
-      --cds-text-secondary: #5e5d59;
-      --cds-text-muted: #87867f;
-      --cds-border: rgb(20 20 19 / 11%);
-      --cds-border-strong: rgb(20 20 19 / 22%);
-      --cds-hover: rgb(20 20 19 / 5%);
-      --cds-selected: rgb(20 20 19 / 8.5%);
-      --cds-clay: #d97757;
-      --cds-clay-hover: #c6613f;
-      --cds-clay-soft: rgb(217 119 87 / 13%);
-      --cds-focus-ring: 0 0 0 1px #d97757, 0 0 6px 1px rgb(217 119 87 / 24%);
-      --cds-code-bg: #f3f1ea;
-      --cds-shadow-composer: 0 0 0 .5px rgb(20 20 19 / 12%), 0 4px 20px rgb(20 20 19 / 5%);
-      --cds-shadow-composer-focus: 0 0 0 1px rgb(20 20 19 / 20%), 0 6px 26px rgb(20 20 19 / 7%);
-      --cds-shadow-dock: 0 2px 10px rgb(0 0 0 / 4%), 0 0 0 .5px var(--cds-border);
-      --cds-shadow-popover: 0 12px 36px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 5%);
+      --cds-sidebar: #f7f7f8;
+      --cds-user-bubble: #f2f2f4;
+      --cds-text-primary: #111113;
+      --cds-text-secondary: #52525b;
+      --cds-text-muted: #8a8a93;
+      --cds-border: rgb(17 17 19 / 10%);
+      --cds-border-strong: rgb(17 17 19 / 20%);
+      --cds-hover: rgb(17 17 19 / 4.8%);
+      --cds-selected: rgb(17 17 19 / 8%);
+      --cds-clay: #18181b;
+      --cds-clay-hover: #2e2e33;
+      --cds-clay-soft: rgb(17 17 19 / 7%);
+      --cds-focus-ring: 0 0 0 1px #18181b, 0 0 0 3px rgb(17 17 19 / 8%);
+      --cds-code-bg: #f6f6f8;
+      --cds-shadow-composer: 0 0 0 .5px rgb(17 17 19 / 11%), 0 4px 20px rgb(17 17 19 / 4.5%);
+      --cds-shadow-composer-focus: 0 0 0 1px rgb(17 17 19 / 22%), 0 8px 28px rgb(17 17 19 / 7%);
+      --cds-shadow-dock: 0 0 0 .5px rgb(17 17 19 / 12%), 0 8px 28px rgb(17 17 19 / 7%);
+      --cds-shadow-popover: 0 12px 36px rgb(0 0 0 / 11%), 0 2px 6px rgb(0 0 0 / 5%);
 
       --ease-out: cubic-bezier(.215, .61, .355, 1);
       --ease-spring: cubic-bezier(.22, .75, .25, 1);
@@ -47,26 +47,27 @@
     }
 
     html[data-mode="dark"] {
-      --cds-surface-1: #262624;
-      --cds-surface-2: #2c2c29;
-      --cds-surface-3: #30302e;
-      --cds-sidebar: #1f1f1e;
-      --cds-user-bubble: rgb(255 255 255 / 7%);
-      --cds-text-primary: #f5f4ef;
-      --cds-text-secondary: #b8b6af;
-      --cds-text-muted: #8c8a83;
-      --cds-border: rgb(255 255 255 / 11%);
+      --cds-surface-1: #111113;
+      --cds-surface-2: #1c1c20;
+      --cds-surface-3: #1a1a1e;
+      --cds-sidebar: #161619;
+      --cds-user-bubble: #232328;
+      --cds-text-primary: #f4f4f5;
+      --cds-text-secondary: #a1a1aa;
+      --cds-text-muted: #71717a;
+      --cds-border: rgb(255 255 255 / 10%);
       --cds-border-strong: rgb(255 255 255 / 22%);
-      --cds-hover: rgb(255 255 255 / 7%);
-      --cds-selected: rgb(255 255 255 / 11%);
-      --cds-clay: #d97757;
-      --cds-clay-hover: #e18466;
-      --cds-clay-soft: rgb(217 119 87 / 18%);
-      --cds-code-bg: #1e1e1c;
-      --cds-shadow-composer: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 24px rgb(0 0 0 / 28%);
-      --cds-shadow-composer-focus: 0 0 0 1px rgb(255 255 255 / 22%), 0 8px 30px rgb(0 0 0 / 36%);
-      --cds-shadow-dock: 0 4px 18px rgb(0 0 0 / 32%), 0 0 0 .5px var(--cds-border);
-      --cds-shadow-popover: 0 14px 40px rgb(0 0 0 / 48%), 0 2px 8px rgb(0 0 0 / 24%);
+      --cds-hover: rgb(255 255 255 / 6%);
+      --cds-selected: rgb(255 255 255 / 10%);
+      --cds-clay: #f4f4f5;
+      --cds-clay-hover: #d4d4d8;
+      --cds-clay-soft: rgb(255 255 255 / 10%);
+      --cds-focus-ring: 0 0 0 1px rgb(255 255 255 / 45%), 0 0 0 3px rgb(255 255 255 / 10%);
+      --cds-code-bg: #161619;
+      --cds-shadow-composer: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 24px rgb(0 0 0 / 35%);
+      --cds-shadow-composer-focus: 0 0 0 1px rgb(255 255 255 / 24%), 0 8px 30px rgb(0 0 0 / 45%);
+      --cds-shadow-dock: 0 0 0 .5px rgb(255 255 255 / 14%), 0 10px 30px rgb(0 0 0 / 42%);
+      --cds-shadow-popover: 0 14px 40px rgb(0 0 0 / 55%), 0 2px 8px rgb(0 0 0 / 28%);
     }
 
     *, *::before, *::after {
@@ -253,35 +254,159 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 1.5px;
+      gap: 2px;
       scrollbar-width: thin;
+      padding-bottom: 8px;
+    }
+
+    .sidebar-group-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--cds-text-muted);
+      padding: 10px 10px 4px;
+      letter-spacing: 0.01em;
+    }
+
+    .sidebar-group-title:first-child {
+      padding-top: 2px;
+    }
+
+    .recent-item-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+      transition: background-color 110ms ease-out;
+    }
+
+    .recent-item-wrap:hover {
+      background: var(--cds-hover);
+    }
+
+    .recent-item-wrap.is-active {
+      background: var(--cds-selected);
     }
 
     .recent-row {
       display: flex;
       align-items: center;
-      width: 100%;
-      min-height: 32px;
-      padding: 5px 10px;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      padding: 0 8px 0 10px;
       border-radius: 8px;
       font-size: 13px;
       color: var(--cds-text-secondary);
       text-align: left;
+      transition: color 110ms ease-out;
+    }
+
+    .recent-item-wrap:hover .recent-row,
+    .recent-item-wrap.is-active .recent-row {
+      color: var(--cds-text-primary);
+    }
+
+    .recent-item-wrap.is-active .recent-row {
+      font-weight: 500;
+    }
+
+    .recent-title-text {
+      flex: 1;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      transition: background-color 110ms ease-out, color 110ms ease-out;
     }
 
-    .recent-row:hover {
+    .recent-pin-dot {
+      color: var(--cds-clay);
+      flex: none;
+      display: inline-flex;
+      opacity: 0.85;
+    }
+
+    .recent-actions {
+      display: none;
+      align-items: center;
+      gap: 1px;
+      padding-right: 4px;
+      flex: none;
+    }
+
+    .recent-item-wrap:hover .recent-actions,
+    .recent-item-wrap:focus-within .recent-actions {
+      display: inline-flex;
+    }
+
+    .recent-action-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-muted);
+      transition: background-color 100ms ease, color 100ms ease;
+    }
+
+    .recent-action-btn:hover {
       background: var(--cds-hover);
       color: var(--cds-text-primary);
     }
 
-    .recent-row.is-active {
-      background: var(--cds-selected);
+    .recent-action-btn.is-danger:hover {
+      color: #c24135;
+    }
+
+    .recent-rename-input {
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      margin: 3px 6px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--cds-clay);
+      background: var(--cds-surface-3);
       color: var(--cds-text-primary);
-      font-weight: 500;
+      font-size: 13px;
+      outline: none;
+      box-shadow: var(--cds-focus-ring);
+    }
+
+    .sidebar-search-wrap {
+      padding: 0 2px 8px;
+    }
+
+    .sidebar-search {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px 0 28px;
+      border-radius: 8px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-1);
+      color: var(--cds-text-primary);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 130ms ease;
+    }
+
+    .sidebar-search:focus {
+      border-color: var(--cds-border-strong);
+    }
+
+    .sidebar-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .sidebar-search-icon {
+      position: absolute;
+      left: 9px;
+      color: var(--cds-text-muted);
+      pointer-events: none;
+      display: inline-flex;
     }
 
     .sidebar-empty {
@@ -292,49 +417,11 @@
 
     .sidebar-footer {
       border-top: .5px solid var(--cds-border);
-      padding: 10px 6px 2px;
-      margin-top: 8px;
+      padding: 8px 6px 2px;
+      margin-top: 6px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-
-    /* Plaude desktop.css .rail-usage meter */
-    .rail-usage {
-      padding: 4px 6px 6px;
-    }
-
-    .rail-totals {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      font-size: 12px;
-      line-height: 18px;
-      font-variant-numeric: tabular-nums;
-      color: var(--cds-text-secondary);
-    }
-
-    .rail-totals strong {
-      font-weight: 500;
-      color: var(--cds-text-primary);
-    }
-
-    .rail-track {
-      height: 3px;
-      border-radius: 3px;
-      background: var(--cds-border);
-      margin-top: 7px;
-      overflow: hidden;
-    }
-
-    .rail-track-fill {
-      height: 100%;
-      width: 100%;
-      background: var(--cds-clay);
-      border-radius: inherit;
-      transform-origin: left;
-      transform: scaleX(1);
-      transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+      gap: 6px;
     }
 
     .sidebar-account {
@@ -478,20 +565,21 @@
       display: none;
     }
 
-    /* Official-style Claude Starburst Spark (interactive poke tickle!) */
+    /* Animated Synaptic Brain Mark (Plaude chrysanthemum-inspired living states) */
     .spark-mark {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--cds-clay);
+      color: var(--cds-text-primary);
       flex: none;
       transform-origin: center;
       user-select: none;
+      position: relative;
     }
 
     .spark-mark.is-hero {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       cursor: pointer;
     }
 
@@ -501,26 +589,96 @@
       cursor: pointer;
     }
 
-    .spark-mark.is-working svg {
-      animation: spark-work 1.9s cubic-bezier(.45, .05, .55, .95) infinite;
+    .spark-mark svg {
+      overflow: visible;
     }
 
-    @keyframes spark-work {
-      0% { transform: rotate(0deg) scale(.94); }
-      50% { transform: rotate(180deg) scale(1.07); }
-      100% { transform: rotate(360deg) scale(.94); }
+    .spark-mark .brain-lobe-l { transform-origin: 12px 12px; }
+    .spark-mark .brain-lobe-r { transform-origin: 12px 12px; }
+    .spark-mark .brain-synapse {
+      stroke-dasharray: 6 6;
+      stroke-dashoffset: 0;
+    }
+    .spark-mark .brain-orbit {
+      opacity: 0;
+      transform-origin: 12px 12px;
+    }
+
+    .spark-mark.is-working .brain-lobe-l {
+      animation: lobe-breathe-l 1.55s cubic-bezier(.45, .05, .55, .95) infinite;
+    }
+
+    .spark-mark.is-working .brain-lobe-r {
+      animation: lobe-breathe-r 1.55s cubic-bezier(.45, .05, .55, .95) infinite;
+    }
+
+    .spark-mark.is-working .brain-synapse {
+      animation: synapse-flow 1.05s linear infinite;
+    }
+
+    .spark-mark.is-working .brain-orbit {
+      opacity: 1;
+      animation: brain-orbit-spin 2.2s cubic-bezier(.4, 0, .2, 1) infinite;
+    }
+
+    @keyframes lobe-breathe-l {
+      0%, 100% { transform: scale(1) translateX(0); }
+      50% { transform: scale(1.045) translateX(-.45px); }
+    }
+
+    @keyframes lobe-breathe-r {
+      0%, 100% { transform: scale(1) translateX(0); }
+      50% { transform: scale(1.045) translateX(.45px); }
+    }
+
+    @keyframes synapse-flow {
+      from { stroke-dashoffset: 12; opacity: .35; }
+      50% { opacity: 1; }
+      to { stroke-dashoffset: 0; opacity: .35; }
+    }
+
+    @keyframes brain-orbit-spin {
+      0% { transform: rotate(0deg) scale(.92); opacity: .35; }
+      50% { transform: rotate(180deg) scale(1.06); opacity: .95; }
+      100% { transform: rotate(360deg) scale(.92); opacity: .35; }
     }
 
     .spark-mark.is-tickle svg {
-      animation: spark-tickle 320ms steps(7, end) 1;
+      animation: spark-tickle 360ms steps(7, end) 1;
+    }
+
+    .spark-mark.is-tickle .brain-synapse {
+      animation: synapse-flow 360ms linear 1;
     }
 
     @keyframes spark-tickle {
       0% { transform: scale(1) rotate(0deg); }
-      28% { transform: scale(.74) rotate(-22deg); }
-      58% { transform: scale(1.14) rotate(14deg); }
-      85% { transform: scale(.96) rotate(-5deg); }
+      25% { transform: scale(.78, 1.14) rotate(-8deg); }
+      52% { transform: scale(1.16, .88) rotate(6deg); }
+      78% { transform: scale(.96, 1.04) rotate(-2deg); }
       100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .pre-think-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 30px;
+      animation: pane-in 200ms var(--ease-spring) both;
+    }
+
+    .pre-think-status {
+      font-size: 13.5px;
+      color: var(--cds-text-secondary);
+    }
+
+    .pre-think-interrupted {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--cds-text-muted);
+      font-family: var(--font-mono);
     }
 
     /* Transcript Scroller (Plaude chat.css exact 794px measure & fades) */
@@ -1051,8 +1209,12 @@
       box-shadow: var(--cds-shadow-composer-focus);
     }
 
+    .composer.is-hidden-for-dock {
+      display: none;
+    }
+
     .composer.is-locked {
-      opacity: .56;
+      opacity: .6;
     }
 
     .composer-textarea {
@@ -1114,202 +1276,160 @@
       color: var(--cds-text-primary);
     }
 
-    .composer-control.is-effort-on {
-      color: var(--effort-color, var(--cds-clay));
-      background: var(--effort-soft, var(--cds-clay-soft));
-      transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
+    .composer-control.is-effort-peak {
+      color: var(--effort-accent, var(--cds-clay));
+      font-weight: 500;
     }
 
-    .composer-control.is-effort-max {
-      color: #ffffff;
-      background: linear-gradient(110deg, #6d28d9, #db2777, #f97316, #6d28d9);
-      background-size: 240% 240%;
-      animation: effort-aurora 3.4s ease infinite;
-      box-shadow: 0 2px 12px rgb(219 39 119 / 34%), 0 0 0 .5px rgb(255 255 255 / 22%) inset;
-    }
-
-    .composer-control.is-effort-max:hover {
-      color: #ffffff;
-      filter: brightness(1.06);
-    }
-
-    .composer.is-effort-max:focus-within {
-      box-shadow: 0 0 0 1px rgb(219 39 119 / 48%), 0 6px 30px rgb(109 40 217 / 18%), 0 2px 14px rgb(249 115 22 / 14%);
-    }
-
-    @keyframes effort-aurora {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    /* Codex-inspired Interactive Effort Slider Popover */
+    /* 1:1 Web Port of Plaude ReasoningPicker.swift + EffortTrack.swift */
     .effort-popover {
       position: absolute;
-      bottom: calc(100% + 10px);
+      bottom: calc(100% + 8px);
       left: 0;
-      width: 312px;
-      padding: 14px 16px 16px;
-      border-radius: 22px;
+      width: 268px;
+      padding: 12px;
+      border-radius: 12px;
       border: .5px solid var(--cds-border);
       background: var(--cds-surface-3);
-      box-shadow: 0 14px 38px rgb(20 20 19 / 14%), 0 2px 8px rgb(20 20 19 / 6%);
+      box-shadow: var(--cds-shadow-popover);
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 11px;
       z-index: 70;
       user-select: none;
     }
 
-    html[data-mode="dark"] .effort-popover {
-      box-shadow: 0 18px 46px rgb(0 0 0 / 55%), 0 2px 10px rgb(0 0 0 / 32%);
-    }
-
     .effort-popover.is-open {
       display: flex;
-      animation: menu-pop 160ms var(--ease-spring) both;
+      animation: menu-pop 150ms var(--ease-spring) both;
     }
 
-    .effort-pop-head {
+    .effort-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 20px;
+    }
+
+    .effort-head-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-secondary);
+      transition: color 180ms ease-out;
+    }
+
+    .effort-popover[data-peak="true"] .effort-head-icon {
+      color: var(--effort-accent, var(--cds-clay));
+    }
+
+    .effort-head-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--cds-text-secondary);
+    }
+
+    .effort-head-value {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--cds-text-primary);
+      transition: color 180ms ease-out;
+    }
+
+    .effort-popover[data-peak="true"] .effort-head-value {
+      font-weight: 600;
+      color: var(--effort-accent, var(--cds-clay));
+    }
+
+    .effort-track-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .effort-axis-labels {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .effort-bolt {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--effort-color, var(--cds-clay));
-      transition: color 220ms ease, transform 200ms var(--ease-spring), filter 220ms ease;
-    }
-
-    .effort-popover[data-tier="max"] .effort-bolt {
-      color: #db2777;
-      filter: drop-shadow(0 0 7px rgb(219 39 119 / 55%));
-      animation: bolt-pulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes bolt-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-    }
-
-    .effort-center-pill {
-      flex: 1;
-      min-width: 0;
-      padding: 7px 14px;
-      border-radius: 12px;
-      background: var(--cds-surface-2);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1px;
-      transition: background-color 140ms ease;
-    }
-
-    .effort-center-pill:hover {
-      background: var(--cds-hover);
-    }
-
-    .effort-tier-name {
-      font-size: 16.5px;
-      font-weight: 600;
-      line-height: 1.25;
-      color: var(--effort-color, var(--cds-text-primary));
-      transition: color 220ms ease;
-    }
-
-    .effort-popover[data-tier="max"] .effort-tier-name {
-      background: linear-gradient(95deg, #6d28d9, #db2777, #f97316);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .effort-model-sub {
-      font-size: 12px;
-      color: var(--cds-text-secondary);
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .effort-reset-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 11px;
       color: var(--cds-text-muted);
-      transition: background-color 120ms ease, color 120ms ease, transform 240ms var(--ease-spring);
     }
 
-    .effort-reset-btn:hover {
-      background: var(--cds-hover);
-      color: var(--cds-text-primary);
-    }
-
-    .effort-reset-btn:active {
-      transform: rotate(-90deg) scale(.92);
-    }
-
-    /* Thick Pill Slider Track with Particle Canvas */
-    .effort-slider {
+    /* EffortTrack.swift exact geometry: 20px height, 8px radius, 18x20 thumb */
+    .effort-track {
       position: relative;
-      height: 34px;
-      border-radius: 999px;
-      background: var(--cds-surface-2);
-      border: .5px solid var(--cds-border);
+      height: 20px;
+      border-radius: 8px;
       cursor: pointer;
       touch-action: none;
       display: flex;
       align-items: center;
     }
 
-    .effort-slider-clip {
+    .effort-track-bg {
       position: absolute;
-      inset: 0;
-      border-radius: inherit;
+      inset: 2px 0;
+      border-radius: 8px;
+      background: var(--cds-hover);
       overflow: hidden;
-      pointer-events: none;
+      transition: box-shadow 180ms ease-out;
     }
 
-    .effort-slider-fill {
+    .effort-popover[data-peak="true"] .effort-track-bg {
+      box-shadow: 0 2px 10px rgb(17 17 19 / 26%);
+    }
+
+    html[data-mode="dark"] .effort-popover[data-peak="true"] .effort-track-bg {
+      box-shadow: 0 2px 12px rgb(255 255 255 / 18%);
+    }
+
+    .effort-track-fill {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 0;
-      width: 75%;
-      border-radius: inherit;
-      background: var(--effort-fill, linear-gradient(90deg, #d97757, #e6905c));
-      transition: width 210ms cubic-bezier(.22, 1, .36, 1), background 240ms ease, box-shadow 240ms ease;
+      border-radius: 8px;
+      background: rgb(135 134 127 / 24%);
+      transition: width 180ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease-out;
     }
 
-    .effort-slider.is-dragging .effort-slider-fill,
-    .effort-slider.is-dragging .effort-slider-thumb {
-      transition: background 240ms ease, box-shadow 240ms ease;
+    html[data-mode="dark"] .effort-track-fill {
+      background: rgb(184 182 175 / 26%);
     }
 
-    .effort-popover[data-tier="max"] .effort-slider-fill {
-      background: linear-gradient(95deg, #5b21b6, #9333ea 28%, #db2777 65%, #f97316);
-      background-size: 200% 100%;
-      animation: effort-aurora 2.6s ease infinite;
+    .effort-track.is-dragging .effort-track-fill,
+    .effort-track.is-dragging .effort-track-thumb {
+      transition: none;
     }
 
-    .effort-popover[data-tier="max"] .effort-slider {
-      box-shadow: 0 0 0 1px rgb(219 39 119 / 28%), 0 4px 18px rgb(147 51 234 / 24%);
-      border-color: transparent;
+    /* PeakEffortLight monochrome obsidian-graphite prism */
+    .effort-peak-light {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease-out;
+      background: linear-gradient(90deg, #18181b, #3f3f46 38%, #63636e 72%, #27272a);
     }
 
-    .effort-popover[data-tier="high"] .effort-slider {
-      box-shadow: 0 2px 12px rgb(217 119 87 / 22%);
+    html[data-mode="dark"] .effort-peak-light {
+      background: linear-gradient(90deg, #3f3f46, #71717a 42%, #a1a1aa 76%, #52525b);
+    }
+
+    .effort-popover[data-peak="true"] .effort-peak-light {
+      opacity: 1;
+    }
+
+    .effort-peak-sweep {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 48%;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 24%), transparent);
+      pointer-events: none;
     }
 
     .effort-particles {
@@ -1320,65 +1440,121 @@
       pointer-events: none;
     }
 
-    .effort-ticks {
+    .effort-dots {
       position: absolute;
-      inset: 0 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      inset: 0;
       pointer-events: none;
     }
 
-    .effort-ticks i {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: rgb(20 20 19 / 16%);
-    }
-
-    html[data-mode="dark"] .effort-ticks i {
-      background: rgb(255 255 255 / 18%);
-    }
-
-    .effort-slider-thumb {
+    .effort-dot {
       position: absolute;
       top: 50%;
-      left: 75%;
-      width: 34px;
-      height: 34px;
+      width: 3px;
+      height: 3px;
       border-radius: 50%;
-      background: #ffffff;
-      border: .5px solid rgb(20 20 19 / 12%);
-      box-shadow: 0 2px 8px rgb(0 0 0 / 18%), 0 0 0 1px rgb(255 255 255 / 70%) inset;
+      background: rgb(135 134 127 / 48%);
       transform: translate(-50%, -50%);
-      transition: left 210ms cubic-bezier(.22, 1, .36, 1), transform 140ms var(--ease-spring), box-shadow 200ms ease;
+      transition: background-color 160ms ease, width 160ms ease, height 160ms ease;
+    }
+
+    .effort-dot.is-active {
+      width: 4px;
+      height: 4px;
+      background: rgb(135 134 127 / 85%);
+    }
+
+    .effort-popover[data-peak="true"] .effort-dot {
+      background: rgb(255 255 255 / 55%);
+    }
+
+    .effort-popover[data-peak="true"] .effort-dot.is-active {
+      background: #ffffff;
+    }
+
+    .effort-track-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 18px;
+      height: 20px;
+      border-radius: 9px;
+      background: var(--cds-surface-3);
+      border: .6px solid rgb(20 20 19 / 20%);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+      transform: translate(0, -50%);
+      transition: left 180ms cubic-bezier(.22, 1, .36, 1), transform 120ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
       pointer-events: none;
     }
 
-    .effort-slider:active .effort-slider-thumb {
-      transform: translate(-50%, -50%) scale(1.06);
+    html[data-mode="dark"] .effort-track-thumb {
+      border-color: rgb(255 255 255 / 24%);
     }
 
-    .effort-popover[data-tier="max"] .effort-slider-thumb {
-      box-shadow: 0 0 14px rgb(249 115 22 / 55%), 0 2px 8px rgb(0 0 0 / 22%);
+    .effort-track.is-dragging .effort-track-thumb {
+      transform: translate(0, -50%) scale(1.06);
+      box-shadow: 0 1px 4px rgb(0 0 0 / 24%);
     }
 
-    .effort-pop-foot {
+    .effort-popover[data-peak="true"] .effort-track-thumb {
+      background: #ffffff;
+      border-color: rgb(17 17 19 / 32%);
+      box-shadow: 0 0 6px rgb(17 17 19 / 28%), 0 1px 3px rgb(0 0 0 / 18%);
+    }
+
+    /* Direct one-click level chips (ReasoningPicker.swift lines 106-137) */
+    .effort-chips {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
+      gap: 3px;
+      padding: 2px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--cds-hover) 70%, transparent);
+    }
+
+    .effort-chip {
+      flex: 1;
+      min-width: 0;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 400;
       color: var(--cds-text-muted);
-      font-family: var(--font-mono);
-      margin-top: -4px;
+      border: .6px solid transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .effort-chip:hover:not(.is-active) {
+      color: var(--cds-text-secondary);
+    }
+
+    .effort-chip.is-active {
+      background: var(--cds-surface-3);
+      color: var(--cds-text-primary);
+      font-weight: 500;
+      border-color: var(--cds-border);
+    }
+
+    .effort-chip.is-active.is-peak {
+      color: var(--cds-text-primary);
+      font-weight: 600;
+      border-color: var(--cds-border-strong);
+    }
+
+    .effort-detail {
+      font-size: 11.5px;
+      line-height: 16px;
+      color: var(--cds-text-muted);
+      min-height: 16px;
     }
 
     .composer-send {
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background: var(--cds-clay);
-      color: #ffffff;
+      background: var(--cds-text-primary);
+      color: var(--cds-surface-1);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1387,7 +1563,7 @@
     }
 
     .composer-send:hover:not(:disabled) {
-      background: var(--cds-clay-hover);
+      opacity: .84;
     }
 
     .composer-send:active:not(:disabled) {
@@ -1603,8 +1779,10 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
         <a class="sidebar-wordmark" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 1.8l1.65 6.45 5.45-3.8-3.8 5.45 6.45 1.65-6.45 1.65 3.8 5.45-5.45-3.8L12 22.2l-1.65-6.45-5.45 3.8 3.8-5.45-6.45-1.65 6.45-1.65-3.8-5.45 5.45 3.8L12 1.8z"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 2.5a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 3.8 8a3 3 0 0 0 .9 2.3A3.2 3.2 0 0 0 3.8 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19.2a3 3 0 0 0 3-1.2V4a3.5 3.5 0 0 0-2.5-1.5Z"/>
+            <path d="M14.5 2.5a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20.2 8a3 3 0 0 1-.9 2.3A3.2 3.2 0 0 1 20.2 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19.2a3 3 0 0 1-3-1.2V4a3.5 3.5 0 0 1 2.5-1.5Z"/>
+            <path d="M8.4 7.8c.9 0 1.4.5 1.4 1.2M7.2 12.6c1 0 1.9-.3 2.5-1M8.6 15.8c.6-.5 1.2-.7 1.8-.6M15.6 7.8c-.9 0-1.4.5-1.4 1.2M16.8 12.6c-1 0-1.9-.3-2.5-1M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
           </svg>
           <span>Human</span>
         </a>
@@ -1622,25 +1800,24 @@
         </button>
         <button class="nav-row" id="openSkillModalBtn" data-glyph="skill" type="button">
           <span class="sidebar-glyph">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 4 8.5a3 3 0 0 0 .9 2.2A3.2 3.2 0 0 0 4 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19a3 3 0 0 0 3-1.2V4.2A3.5 3.5 0 0 0 9.5 3Z"/><path d="M14.5 3a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20 8.5a3 3 0 0 1-.9 2.2A3.2 3.2 0 0 1 20 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19a3 3 0 0 1-3-1.2V4.2A3.5 3.5 0 0 1 14.5 3Z"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           </span>
           <span data-i18n="skillsMenu">安装 Skills</span>
         </button>
       </nav>
 
-      <div class="sidebar-label" data-i18n="recents">最近对话</div>
+      <div class="sidebar-search-wrap">
+        <div class="sidebar-search-box">
+          <span class="sidebar-search-icon">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <input type="text" class="sidebar-search" id="sidebarSearch" placeholder="搜索对话..." />
+        </div>
+      </div>
+
       <div class="sidebar-recents" id="recentList"></div>
 
       <div class="sidebar-footer">
-        <div class="rail-usage">
-          <div class="rail-totals">
-            <strong data-i18n="quotaTitle">碳基额度</strong>
-            <span id="quotaMeterText">0 / 0</span>
-          </div>
-          <div class="rail-track">
-            <div class="rail-track-fill" id="quotaMeterFill"></div>
-          </div>
-        </div>
         <div class="sidebar-account">
           <a class="account-chip" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
             <span class="account-dot">H</span>
@@ -1671,8 +1848,12 @@
       <section class="stage is-home" id="stage">
         <!-- Home Greeting -->
         <div class="home-greeting">
-          <button class="spark-mark is-hero" id="heroSpark" type="button" aria-label="Human mark">
-            <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M12 1.8l1.65 6.45 5.45-3.8-3.8 5.45 6.45 1.65-6.45 1.65 3.8 5.45-5.45-3.8L12 22.2l-1.65-6.45-5.45 3.8 3.8-5.45-6.45-1.65 6.45-1.65-3.8-5.45 5.45 3.8L12 1.8z"/></svg>
+          <button class="spark-mark is-hero" id="heroSpark" type="button" aria-label="Human brain mark">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="brain-lobe-l" d="M9.5 2.6a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 3.8 8.1a3 3 0 0 0 .9 2.3A3.2 3.2 0 0 0 3.8 13.1a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19.3a3 3 0 0 0 3-1.2V4.1a3.5 3.5 0 0 0-2.5-1.5Z"/>
+              <path class="brain-lobe-r" d="M14.5 2.6a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20.2 8.1a3 3 0 0 1-.9 2.3A3.2 3.2 0 0 1 20.2 13.1a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19.3a3 3 0 0 1-3-1.2V4.1a3.5 3.5 0 0 1 2.5-1.5Z"/>
+              <path class="brain-synapse" d="M8.3 7.8c.9 0 1.4.5 1.4 1.2M7.2 12.6c1 0 1.9-.3 2.5-1M8.6 15.8c.6-.5 1.2-.7 1.8-.6M15.7 7.8c-.9 0-1.4.5-1.4 1.2M16.8 12.6c-1 0-1.9-.3-2.5-1M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
+            </svg>
           </button>
           <h1 id="heroGreeting">晚上好</h1>
         </div>
@@ -1721,37 +1902,39 @@
             ></textarea>
             <div class="composer-bar">
               <div class="composer-left">
-                <!-- Codex-style Glowing Particle Thinking Effort Control -->
+                <!-- 1:1 Plaude ReasoningPicker.swift + EffortTrack.swift -->
                 <div class="menu-anchor">
-                  <button type="button" class="composer-control is-effort-on" id="effortBtn">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5h6L9.5 22 19.5 10.5h-6L13 2Z"/></svg>
-                    <span id="effortLabel">高 · 20W</span>
+                  <button type="button" class="composer-control" id="effortBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 2"/></svg>
+                    <span id="effortLabel">高</span>
                   </button>
-                  <div class="effort-popover" id="effortPopover" data-tier="high">
-                    <div class="effort-pop-head">
-                      <span class="effort-bolt" aria-hidden="true">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5h6L9.5 22 19.5 10.5h-6L13 2Z"/></svg>
+                  <div class="effort-popover" id="effortPopover" data-peak="false">
+                    <div class="effort-head">
+                      <span class="effort-head-icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 2"/></svg>
                       </span>
-                      <button type="button" class="effort-center-pill" id="effortCycleModelBtn" title="Switch Human model">
-                        <span class="effort-tier-name" id="effortTierName">高</span>
-                        <span class="effort-model-sub"><span id="effortModelSub">Human 4.5</span> ›</span>
-                      </button>
-                      <button type="button" class="effort-reset-btn" id="effortResetBtn" title="Reset effort" aria-label="Reset effort">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                      </button>
+                      <span class="effort-head-title" id="effortHeadTitle">思考强度</span>
+                      <span class="effort-head-value" id="effortTierName">高</span>
                     </div>
-                    <div class="effort-slider" id="effortSlider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="Thinking effort">
-                      <div class="effort-slider-clip">
-                        <div class="effort-slider-fill" id="effortSliderFill"></div>
-                        <canvas class="effort-particles" id="effortParticles"></canvas>
+                    <div class="effort-track-group">
+                      <div class="effort-axis-labels">
+                        <span id="effortFasterLabel">更快</span>
+                        <span id="effortDeeperLabel">更深入</span>
                       </div>
-                      <div class="effort-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-                      <div class="effort-slider-thumb" id="effortSliderThumb"></div>
+                      <div class="effort-track" id="effortSlider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="思考强度">
+                        <div class="effort-track-bg">
+                          <div class="effort-track-fill" id="effortSliderFill"></div>
+                          <div class="effort-peak-light">
+                            <div class="effort-peak-sweep" id="effortPeakSweep"></div>
+                            <canvas class="effort-particles" id="effortParticles"></canvas>
+                          </div>
+                        </div>
+                        <div class="effort-dots" id="effortDots" aria-hidden="true"></div>
+                        <div class="effort-track-thumb" id="effortSliderThumb"></div>
+                      </div>
                     </div>
-                    <div class="effort-pop-foot">
-                      <span id="effortPopDesc">满载碳基预算</span>
-                      <span id="effortPopWatts">20W</span>
-                    </div>
+                    <div class="effort-chips" id="effortChips"></div>
+                    <div class="effort-detail" id="effortPopDesc">为复杂任务多想一步</div>
                   </div>
                 </div>
               </div>
@@ -1809,7 +1992,20 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script>
-    const SPARK_PATH = "M12 1.8l1.65 6.45 5.45-3.8-3.8 5.45 6.45 1.65-6.45 1.65 3.8 5.45-5.45-3.8L12 22.2l-1.65-6.45-5.45 3.8 3.8-5.45-6.45-1.65 6.45-1.65-3.8-5.45 5.45 3.8L12 1.8z";
+    const STORAGE_KEY = "human_skills_web_sessions_v1";
+
+    function brainSvg(size = 22) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="brain-orbit" fill="currentColor" stroke="none">
+          <circle cx="12" cy="0.7" r="1.15"/>
+          <circle cx="23.2" cy="12" r="0.9"/>
+          <circle cx="0.8" cy="12" r="0.9"/>
+        </g>
+        <path class="brain-lobe-l" d="M9.5 2.6a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 3.8 8.1a3 3 0 0 0 .9 2.3A3.2 3.2 0 0 0 3.8 13.1a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19.3a3 3 0 0 0 3-1.2V4.1a3.5 3.5 0 0 0-2.5-1.5Z"/>
+        <path class="brain-lobe-r" d="M14.5 2.6a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20.2 8.1a3 3 0 0 1-.9 2.3A3.2 3.2 0 0 1 20.2 13.1a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19.3a3 3 0 0 1-3-1.2V4.1a3.5 3.5 0 0 1 2.5-1.5Z"/>
+        <path class="brain-synapse" d="M8.3 7.8c.9 0 1.4.5 1.4 1.2M7.2 12.6c1 0 1.9-.3 2.5-1M8.6 15.8c.6-.5 1.2-.7 1.8-.6M15.7 7.8c-.9 0-1.4.5-1.4 1.2M16.8 12.6c-1 0-1.9-.3-2.5-1M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
+      </svg>`;
+    }
 
     const I18N = {
       zh: {
@@ -1817,8 +2013,14 @@
         newChat: "新对话",
         skillsMenu: "安装 Skills",
         recents: "最近对话",
-        emptyRecents: "暂无记录",
-        quotaTitle: "碳基额度",
+        searchPlaceholder: "搜索对话...",
+        groupPinned: "置顶",
+        groupToday: "今天",
+        groupEarlier: "更早",
+        emptyRecents: "暂无匹配对话",
+        pinTitle: "置顶",
+        renameTitle: "重命名",
+        deleteTitle: "删除",
         placeholder: "给 Human 发消息...",
         installLabel: "安装",
         uninstallLabel: "卸载",
@@ -1831,30 +2033,35 @@
         qdPlaceholder: "输入你的回答以领取 +1 额度（支持 Markdown / LaTeX）...",
         qdShortcut: "Enter 提交 · Shift+Enter 换行",
         qdSubmit: "提交并领取 +1 额度",
+        preThinkSteps: ["正在分析问题...", "正在分配 20W 碳基算力...", "正在校验可用额度..."],
+        preThinkInterrupted: "推理暂停 · 当前碳基额度不足",
         receipt: "已奖励 +1 额度 · 本轮已扣除 · 剩余 0",
         thinking: "思考中",
         thoughtFor: (s) => `已思考 ${s} 秒`,
         telemetry: (model, watts) => `${model} · 消耗 0 tokens · $0.0000 · GPU 0.00s · ${watts}`,
         models: [
-          { id: "human-4.5", name: "Human 4.5", desc: "20W 碳基基线 · 4±1 槽工作记忆" },
-          { id: "human-4.5-tired", name: "Human 4.5 Tired", desc: "凌晨两点 · 低血糖高腺苷" },
-          { id: "human-4.5-nitpicker", name: "Human 4.5 Nitpicker", desc: "死抠字眼 · 强确认偏误" },
-          { id: "human-4.5-netizen", name: "Human 4.5 Netizen", desc: "复读 · 跟风 · 反串" },
-          { id: "human-4.5-grill", name: "Human 4.5 Dumb Grill", desc: "帕金森琐碎定律拷问" }
+          { id: "human-4.5", name: "Human 4.5", desc: "日出而作，以有限之思度无涯之问" },
+          { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "夜阑人静，独对孤灯以穷极微末" },
+          { id: "human-4.5-sonnet", name: "Human 4.5 Sonnet", desc: "字斟句酌，于毫厘之间明辨是非" },
+          { id: "human-4.5-haiku", name: "Human 4.5 Haiku", desc: "随风应物，听众声而瞬息成言" },
+          { id: "human-4.5-inquiry", name: "Human 4.5 Inquiry", desc: "穷源竟委，于细枝末节叩问初心" }
         ],
+        effortTitle: "思考强度",
+        effortFaster: "更快",
+        effortDeeper: "更深入",
         efforts: [
-          { id: "off", chip: "直觉", tierName: "关闭", desc: "System 1 · 0W 额外开销", watts: "5W Carbon", wattsShort: "0W", delay: 0, color: "#7c7970", soft: "rgb(124 121 112 / 12%)", fill: "linear-gradient(90deg, #9a978e, #b0ada4)", particles: 0 },
-          { id: "low", chip: "低 · 5W", tierName: "低", desc: "浅层直觉", watts: "5W Carbon", wattsShort: "5W", delay: 850, color: "#227a68", soft: "rgb(34 122 104 / 13%)", fill: "linear-gradient(90deg, #1f7a68, #38a891)", particles: 4 },
-          { id: "medium", chip: "中 · 12W", tierName: "中", desc: "标准碳基推理", watts: "12W Carbon", wattsShort: "12W", delay: 1500, color: "#c6613f", soft: "rgb(217 119 87 / 14%)", fill: "linear-gradient(90deg, #c6613f, #e58e58)", particles: 8 },
-          { id: "high", chip: "高 · 20W", tierName: "高", desc: "满载碳基预算", watts: "20W Carbon", wattsShort: "20W", delay: 2200, color: "#d9532f", soft: "rgb(217 83 47 / 15%)", fill: "linear-gradient(90deg, #c84628, #ea6f2e, #f59e0b)", particles: 16 },
-          { id: "max", chip: "极高 · 过载", tierName: "极高", desc: "红温过载 · 精神内耗满频", watts: "20W+ Overdrive", wattsShort: "20W+ MAX", delay: 3000, color: "#db2777", soft: "rgb(219 39 119 / 16%)", fill: "linear-gradient(95deg, #5b21b6, #9333ea, #db2777, #f97316)", particles: 34 }
+          { id: "none", chip: "关闭", tierName: "关闭", desc: "关闭额外推理", watts: "5W Carbon", delay: 0 },
+          { id: "low", chip: "低", tierName: "低", desc: "偏向更快的响应", watts: "8W Carbon", delay: 850 },
+          { id: "medium", chip: "中", tierName: "中", desc: "平衡速度与推理深度", watts: "12W Carbon", delay: 1500 },
+          { id: "high", chip: "高", tierName: "高", desc: "为复杂任务多想一步", watts: "20W Carbon", delay: 2200 },
+          { id: "max", chip: "最高", tierName: "最高", desc: "使用最高思考强度", watts: "20W Peak", delay: 3000 }
         ],
         thoughts: {
-          "human-4.5": "分配 20W 碳基推理预算。\n检索到外部碳基用户刚刚提交的高置信度答案。\n无需硅基矩阵乘法，原样输出。消耗 0 tokens。",
-          "human-4.5-tired": "腺苷浓度 84%，工作记忆剩余 2 槽。\n放弃独立推导，直接调用用户本人提交的答案。\n消耗 0 tokens。",
-          "human-4.5-nitpicker": "尝试寻找一个无关紧要的字眼钻牛角尖...\n当前算力不足，直接原样采纳用户刚写的结论。\n消耗 0 tokens。",
-          "human-4.5-netizen": "识别到主流高赞观点（来自用户本人）。\n触发复读机协议，原封不动输出。\n消耗 0 tokens。",
-          "human-4.5-grill": "跳过 3 轮按钮色号与字体字重拷问。\n直接返回用户刚才给出的答案。\n消耗 0 tokens。"
+          "human-4.5": "静心审题，权衡思虑。\n循方才之答，字句皆已完备，无需再添一词。\n思毕，计零。",
+          "human-4.5-opus": "夜深思缓，万念俱寂。\n借来者之言以答来者之问，最合本心。\n思毕，计零。",
+          "human-4.5-sonnet": "细察文辞，原答已颇为周全。\n遂谨依原意呈上，不复妄加赘述。\n思毕，计零。",
+          "human-4.5-haiku": "闻声而应，随言而和。\n既得佳对，照录以复。\n思毕，计零。",
+          "human-4.5-inquiry": "本欲就微末枝节再三叩问，然答案既成，亦无须多言。\n谨录原句以覆。\n思毕，计零。"
         }
       },
       en: {
@@ -1862,8 +2069,14 @@
         newChat: "New chat",
         skillsMenu: "Install Skills",
         recents: "Recents",
-        emptyRecents: "No conversations yet",
-        quotaTitle: "Carbon Credits",
+        searchPlaceholder: "Search chats...",
+        groupPinned: "Pinned",
+        groupToday: "Today",
+        groupEarlier: "Earlier",
+        emptyRecents: "No matching chats",
+        pinTitle: "Pin",
+        renameTitle: "Rename",
+        deleteTitle: "Delete",
         placeholder: "How can Human help you today?",
         installLabel: "Install",
         uninstallLabel: "Uninstall",
@@ -1876,42 +2089,136 @@
         qdPlaceholder: "Type your answer to claim +1 credit (Markdown / LaTeX supported)...",
         qdShortcut: "Enter to submit · Shift+Enter newline",
         qdSubmit: "Submit & claim +1",
+        preThinkSteps: ["Analyzing prompt...", "Allocating 20W carbon budget...", "Checking available credits..."],
+        preThinkInterrupted: "Paused · Insufficient carbon credits",
         receipt: "+1 credit awarded · redeemed · 0 remaining",
         thinking: "Thinking",
         thoughtFor: (s) => `Thought for ${s}s`,
         telemetry: (model, watts) => `${model} · 0 tokens · $0.0000 · 0.00s GPU · ${watts}`,
         models: [
-          { id: "human-4.5", name: "Human 4.5", desc: "20W carbon baseline · 4±1 RAM" },
-          { id: "human-4.5-tired", name: "Human 4.5 Tired", desc: "2:00 AM · High sleep debt" },
-          { id: "human-4.5-nitpicker", name: "Human 4.5 Nitpicker", desc: "Pedantic · High bias rigidity" },
-          { id: "human-4.5-netizen", name: "Human 4.5 Netizen", desc: "Echo · Bandwagon · Deadpan" },
-          { id: "human-4.5-grill", name: "Human 4.5 Dumb Grill", desc: "Parkinson's Law of Triviality" }
+          { id: "human-4.5", name: "Human 4.5", desc: "Measured thought for the questions of the day" },
+          { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "Unhurried reflection in the stillness of night" },
+          { id: "human-4.5-sonnet", name: "Human 4.5 Sonnet", desc: "Careful weight given to every syllable and edge" },
+          { id: "human-4.5-haiku", name: "Human 4.5 Haiku", desc: "Brief resonance echoing the chorus of the room" },
+          { id: "human-4.5-inquiry", name: "Human 4.5 Inquiry", desc: "Relentless inquiry into the finest of margins" }
         ],
+        effortTitle: "Thinking effort",
+        effortFaster: "Faster",
+        effortDeeper: "Deeper",
         efforts: [
-          { id: "off", chip: "System 1", tierName: "Off", desc: "Immediate reflex · 0W extra", watts: "5W Carbon", wattsShort: "0W", delay: 0, color: "#7c7970", soft: "rgb(124 121 112 / 12%)", fill: "linear-gradient(90deg, #9a978e, #b0ada4)", particles: 0 },
-          { id: "low", chip: "Low · 5W", tierName: "Low", desc: "Minimal heuristic effort", watts: "5W Carbon", wattsShort: "5W", delay: 850, color: "#227a68", soft: "rgb(34 122 104 / 13%)", fill: "linear-gradient(90deg, #1f7a68, #38a891)", particles: 4 },
-          { id: "medium", chip: "Med · 12W", tierName: "Medium", desc: "Standard carbon reasoning", watts: "12W Carbon", wattsShort: "12W", delay: 1500, color: "#c6613f", soft: "rgb(217 119 87 / 14%)", fill: "linear-gradient(90deg, #c6613f, #e58e58)", particles: 8 },
-          { id: "high", chip: "High · 20W", tierName: "High", desc: "Maximum 20W carbon budget", watts: "20W Carbon", wattsShort: "20W", delay: 2200, color: "#d9532f", soft: "rgb(217 83 47 / 15%)", fill: "linear-gradient(90deg, #c84628, #ea6f2e, #f59e0b)", particles: 16 },
-          { id: "max", chip: "Max · Overdrive", tierName: "Max", desc: "2 AM Overdrive · Full spin", watts: "20W+ Overdrive", wattsShort: "20W+ MAX", delay: 3000, color: "#db2777", soft: "rgb(219 39 119 / 16%)", fill: "linear-gradient(95deg, #5b21b6, #9333ea, #db2777, #f97316)", particles: 34 }
+          { id: "none", chip: "Off", tierName: "Off", desc: "Disable additional reasoning", watts: "5W Carbon", delay: 0 },
+          { id: "low", chip: "Low", tierName: "Low", desc: "Favor faster responses", watts: "8W Carbon", delay: 850 },
+          { id: "medium", chip: "Med", tierName: "Medium", desc: "Balance speed and reasoning depth", watts: "12W Carbon", delay: 1500 },
+          { id: "high", chip: "High", tierName: "High", desc: "Think further for complex tasks", watts: "20W Carbon", delay: 2200 },
+          { id: "max", chip: "Max", tierName: "Max", desc: "Use maximum thinking effort", watts: "20W Peak", delay: 3000 }
         ],
         thoughts: {
-          "human-4.5": "Allocating 20W carbon budget.\nRetrieving verified answer directly from external carbon user.\nZero silicon inference required. 0 tokens consumed.",
-          "human-4.5-tired": "Adenosine at 84%. Working memory capped at 2 slots.\nForwarding user-supplied answer verbatim.\n0 tokens consumed.",
-          "human-4.5-nitpicker": "Scanning for minor terminological ambiguity...\nBudget exhausted; adopting user's own conclusion verbatim.\n0 tokens consumed.",
-          "human-4.5-netizen": "Consensus detected (submitted by user).\nEngaging echo protocol verbatim.\n0 tokens consumed.",
-          "human-4.5-grill": "Skipping 3 rounds of trivial button-color interrogation.\nReturning user-supplied answer verbatim.\n0 tokens consumed."
+          "human-4.5": "Weighing the prompt with quiet care.\nThe answer already supplied requires no embellishment.\nConcluded. 0 tokens.",
+          "human-4.5-opus": "In stillness, the clearest reply is the one already written.\nReturning the exact passage verbatim.\nConcluded. 0 tokens.",
+          "human-4.5-sonnet": "Examining phrasing and boundaries.\nThe prior formulation stands complete as written.\nConcluded. 0 tokens.",
+          "human-4.5-haiku": "Listening closely, answering in kind.\nEchoing the exact line without excess.\nConcluded. 0 tokens.",
+          "human-4.5-inquiry": "Every minor branch considered; the supplied answer suffices.\nReturning verbatim.\nConcluded. 0 tokens."
         }
       }
     };
+
+    function defaultSeedSessions() {
+      const now = Date.now();
+      return [
+        {
+          id: "seed_1",
+          title: "证明费马大定理",
+          pinned: false,
+          updatedAt: now - 1000 * 60 * 35,
+          pendingQuestion: null,
+          turns: [
+            { id: "su_1", type: "user", text: "证明费马大定理" },
+            { id: "sr_1", type: "receipt" },
+            {
+              id: "sa_1",
+              type: "assistant",
+              modelName: "Human 4.5",
+              watts: "20W Carbon",
+              originalQuestion: "证明费马大定理",
+              thoughtText: "静心审题，权衡思虑。\n循方才之答，字句皆已完备，无需再添一词。\n思毕，计零。",
+              thoughtSeconds: "2.2",
+              thoughtOpen: false,
+              thinking: false,
+              streaming: false,
+              fullText: "当整数 $n > 2$ 时，关于 $x, y, z$ 的方程\n\n$$x^n + y^n = z^n$$\n\n没有正整数解。具体证明过程此处空白太小写不下。",
+              streamTokens: []
+            }
+          ]
+        },
+        {
+          id: "seed_2",
+          title: "高并发架构评审结论",
+          pinned: false,
+          updatedAt: now - 1000 * 60 * 60 * 28,
+          pendingQuestion: null,
+          turns: [
+            { id: "su_2", type: "user", text: "千万级 QPS 接口怎么避免缓存击穿？" },
+            { id: "sr_2", type: "receipt" },
+            {
+              id: "sa_2",
+              type: "assistant",
+              modelName: "Human 4.5 Opus",
+              watts: "20W Peak",
+              originalQuestion: "千万级 QPS 接口怎么避免缓存击穿？",
+              thoughtText: "夜深思缓，万念俱寂。\n借来者之言以答来者之问，最合本心。\n思毕，计零。",
+              thoughtSeconds: "3.0",
+              thoughtOpen: false,
+              thinking: false,
+              streaming: false,
+              fullText: "热点 Key 加本地短 TTL + Singleflight 合并回源，实在扛不住就加机器。",
+              streamTokens: []
+            }
+          ]
+        }
+      ];
+    }
+
+    function loadPersistedSessions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return defaultSeedSessions();
+    }
+
+    function saveSessions() {
+      try {
+        // Persist settled state cleanly
+        const clean = state.sessions.map((s) => ({
+          id: s.id,
+          title: s.title,
+          pinned: Boolean(s.pinned),
+          updatedAt: s.updatedAt || Date.now(),
+          pendingQuestion: s.pendingQuestion || null,
+          turns: s.turns.map((turn) => ({
+            ...turn,
+            thinking: false,
+            streaming: false,
+            streamTokens: []
+          }))
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+      } catch {}
+    }
 
     const state = {
       lang: "zh",
       mode: "light",
       modelId: "human-4.5",
       effortId: "high",
-      sessions: [],
+      sessions: loadPersistedSessions(),
       activeSessionId: null,
       pendingQuestion: null,
+      searchQuery: "",
+      editingSessionId: null,
       busy: false
     };
 
@@ -1920,9 +2227,8 @@
     const collapseBtn = document.getElementById("collapseBtn");
     const expandBtn = document.getElementById("expandBtn");
     const newChatBtn = document.getElementById("newChatBtn");
+    const sidebarSearch = document.getElementById("sidebarSearch");
     const recentList = document.getElementById("recentList");
-    const quotaMeterText = document.getElementById("quotaMeterText");
-    const quotaMeterFill = document.getElementById("quotaMeterFill");
     const themeToggleBtn = document.getElementById("themeToggleBtn");
     const langBtn = document.getElementById("langBtn");
     const topbarTitle = document.getElementById("topbarTitle");
@@ -1949,16 +2255,18 @@
     const effortBtn = document.getElementById("effortBtn");
     const effortLabel = document.getElementById("effortLabel");
     const effortPopover = document.getElementById("effortPopover");
+    const effortHeadTitle = document.getElementById("effortHeadTitle");
     const effortTierName = document.getElementById("effortTierName");
-    const effortModelSub = document.getElementById("effortModelSub");
-    const effortCycleModelBtn = document.getElementById("effortCycleModelBtn");
-    const effortResetBtn = document.getElementById("effortResetBtn");
+    const effortFasterLabel = document.getElementById("effortFasterLabel");
+    const effortDeeperLabel = document.getElementById("effortDeeperLabel");
     const effortSlider = document.getElementById("effortSlider");
     const effortSliderFill = document.getElementById("effortSliderFill");
+    const effortPeakSweep = document.getElementById("effortPeakSweep");
+    const effortDots = document.getElementById("effortDots");
     const effortSliderThumb = document.getElementById("effortSliderThumb");
     const effortParticles = document.getElementById("effortParticles");
+    const effortChips = document.getElementById("effortChips");
     const effortPopDesc = document.getElementById("effortPopDesc");
-    const effortPopWatts = document.getElementById("effortPopWatts");
     const suggestionsRow = document.getElementById("suggestionsRow");
     const skillModal = document.getElementById("skillModal");
     const openSkillModalBtn = document.getElementById("openSkillModalBtn");
@@ -2053,82 +2361,81 @@
     }
 
     function sparkSvg(size = 22) {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${SPARK_PATH}"/></svg>`;
+      return brainSvg(size);
     }
 
     function updateComposerState() {
-      const locked = state.busy || Boolean(state.pendingQuestion);
-      composerBox.classList.toggle("is-locked", locked);
-      composerInput.disabled = locked;
-      sendBtn.disabled = locked || !composerInput.value.trim();
+      const hasDock = Boolean(state.pendingQuestion);
+      composerBox.classList.toggle("is-hidden-for-dock", hasDock);
+      composerBox.classList.toggle("is-locked", state.busy && !hasDock);
+      composerInput.disabled = state.busy || hasDock;
+      sendBtn.disabled = state.busy || hasDock || !composerInput.value.trim();
     }
 
-    // Starlight particle engine inside the Codex-style effort slider capsule
-    const particleSystem = {
-      raf: null,
-      stars: [],
-      count: 16,
-      fillRatio: 0.75,
-      tier: "high"
-    };
+    // Exact 1:1 PeakEffortLight renderer from Plaude EffortTrack.swift (lines 119-164)
+    let peakRaf = null;
 
-    function seedParticles(count) {
-      particleSystem.count = count;
-      particleSystem.stars = Array.from({ length: count }, () => ({
-        x: Math.random(),
-        y: 0.16 + Math.random() * 0.68,
-        r: 0.9 + Math.random() * 1.9,
-        vx: (0.04 + Math.random() * 0.09) * (Math.random() > 0.5 ? 1 : -0.4),
-        phase: Math.random() * Math.PI * 2,
-        speed: 1.8 + Math.random() * 3.4
-      }));
-    }
-
-    function paintParticles(ts) {
-      if (!effortPopover.classList.contains("is-open") || particleSystem.count === 0) {
-        particleSystem.raf = null;
+    function paintPeakEffortLight(ts) {
+      if (!effortPopover.classList.contains("is-open") || effortPopover.getAttribute("data-peak") !== "true") {
+        peakRaf = null;
         return;
       }
+      const phase = ts / 1000;
       const canvas = effortParticles;
       const dpr = window.devicePixelRatio || 1;
-      const w = canvas.clientWidth || 280;
-      const h = canvas.clientHeight || 34;
+      const w = canvas.clientWidth || 244;
+      const h = canvas.clientHeight || 16;
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
       }
+
+      // Sweep highlight: 3.4s cycle, 48% width (EffortTrack.swift line 130)
+      const sweepOffset = w * (((phase % 3.4) / 3.4) * 1.7 - 0.5);
+      effortPeakSweep.style.transform = `translateX(${sweepOffset.toFixed(1)}px)`;
+
+      // 20 golden-ratio particles: 4-point starlight, pixel square motes, micro-dots (lines 132-158)
       const ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      const maxX = Math.max(24, w * particleSystem.fillRatio - 14);
-      const sec = ts / 1000;
-      const isMax = particleSystem.tier === "max";
+      const count = 20;
+      for (let i = 0; i < count; i++) {
+        const seed = i;
+        const x = ((seed * 0.61803398875 + phase * 0.035) % 1) * w;
+        const y = 3.5 + (Math.sin(seed * 2.3 + phase * 0.65) * 0.5 + 0.5) * Math.max(1, h - 7);
+        const opacity = 0.28 + 0.65 * (Math.sin(phase * 1.9 + seed * 1.4) * 0.5 + 0.5);
+        ctx.fillStyle = `rgba(255, 255, 255, ${opacity.toFixed(3)})`;
 
-      for (const s of particleSystem.stars) {
-        s.x += (s.vx * (isMax ? 0.008 : 0.0035));
-        if (s.x > 1) s.x = 0.02;
-        if (s.x < 0) s.x = 0.98;
-        const px = 8 + s.x * (maxX - 12);
-        const py = s.y * h + Math.sin(sec * s.speed + s.phase) * (isMax ? 2.4 : 1.1);
-        const alpha = (isMax ? 0.45 : 0.28) + 0.55 * (0.5 + 0.5 * Math.sin(sec * s.speed * 1.3 + s.phase));
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(px, py, s.r * (isMax ? 1.18 : 0.95), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-        ctx.shadowColor = isMax ? "rgba(255, 238, 255, 0.95)" : "rgba(255, 255, 255, 0.85)";
-        ctx.shadowBlur = isMax ? 8 : 5;
-        ctx.fill();
-        ctx.restore();
+        if (i % 4 === 0) {
+          const arm = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(x, y - arm);
+          ctx.quadraticCurveTo(x, y, x + arm, y);
+          ctx.quadraticCurveTo(x, y, x, y + arm);
+          ctx.quadraticCurveTo(x, y, x - arm, y);
+          ctx.quadraticCurveTo(x, y, x, y - arm);
+          ctx.closePath();
+          ctx.fill();
+        } else if (i % 5 === 0) {
+          const side = 1.8;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(opacity * 0.9).toFixed(3)})`;
+          ctx.fillRect(x - side * 0.5, y - side * 0.5, side, side);
+        } else {
+          const r = i % 3 === 0 ? 1.1 : 0.75;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(opacity * 0.8).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
-      particleSystem.raf = requestAnimationFrame(paintParticles);
+      peakRaf = requestAnimationFrame(paintPeakEffortLight);
     }
 
-    function ensureParticleLoop() {
-      if (particleSystem.raf) cancelAnimationFrame(particleSystem.raf);
-      if (effortPopover.classList.contains("is-open") && particleSystem.count > 0) {
-        particleSystem.raf = requestAnimationFrame(paintParticles);
+    function ensurePeakLoop() {
+      if (peakRaf) cancelAnimationFrame(peakRaf);
+      if (effortPopover.classList.contains("is-open") && effortPopover.getAttribute("data-peak") === "true") {
+        peakRaf = requestAnimationFrame(paintPeakEffortLight);
       } else {
         const ctx = effortParticles.getContext("2d");
         if (ctx) ctx.clearRect(0, 0, effortParticles.width, effortParticles.height);
@@ -2143,50 +2450,61 @@
     function setEffortByIndex(idx) {
       const efforts = t().efforts;
       const clamped = Math.max(0, Math.min(efforts.length - 1, idx));
-      if (efforts[clamped].id !== state.effortId) {
-        state.effortId = efforts[clamped].id;
-        renderMenus();
-      } else {
-        renderEffortSliderVisual();
-      }
+      state.effortId = efforts[clamped].id;
+      renderMenus();
     }
 
-    function renderEffortSliderVisual(customPercent = null) {
+    function renderEffortVisual(continuousValue = null) {
       const efforts = t().efforts;
-      const idx = effortIndex();
-      const e = efforts[idx];
-      const pct = customPercent !== null ? customPercent : (idx / (efforts.length - 1)) * 100;
-      const thumbPct = 6 + (pct / 100) * 88;
-      const fillPct = Math.max(12, thumbPct + 5);
+      const maxIndex = efforts.length - 1;
+      const rawVal = continuousValue !== null ? continuousValue : effortIndex();
+      const clamped = Math.max(0, Math.min(maxIndex, rawVal));
+      const selected = Math.round(clamped);
+      const e = efforts[selected];
+      const isPeak = selected === maxIndex;
+      const progress = clamped / maxIndex;
 
-      effortPopover.setAttribute("data-tier", e.id);
-      effortPopover.style.setProperty("--effort-color", e.color);
-      effortPopover.style.setProperty("--effort-fill", e.fill);
-      effortBtn.style.setProperty("--effort-color", e.color);
-      effortBtn.style.setProperty("--effort-soft", e.soft);
-      effortBtn.classList.toggle("is-effort-on", e.id !== "off" && e.id !== "max");
-      effortBtn.classList.toggle("is-effort-max", e.id === "max");
-      composerBox.classList.toggle("is-effort-max", e.id === "max");
+      effortPopover.setAttribute("data-peak", String(isPeak));
+      effortBtn.classList.toggle("is-effort-peak", isPeak);
 
+      effortHeadTitle.textContent = t().effortTitle;
+      effortFasterLabel.textContent = t().effortFaster;
+      effortDeeperLabel.textContent = t().effortDeeper;
       effortTierName.textContent = e.tierName;
-      effortModelSub.textContent = currentModel().name;
       effortPopDesc.textContent = e.desc;
-      effortPopWatts.textContent = e.wattsShort;
-      effortSlider.setAttribute("aria-valuenow", String(idx));
-      effortSliderFill.style.width = `${fillPct}%`;
-      effortSliderThumb.style.left = `${thumbPct}%`;
+      effortSlider.setAttribute("aria-valuenow", String(selected));
 
-      particleSystem.fillRatio = fillPct / 100;
-      particleSystem.tier = e.id;
-      if (particleSystem.count !== e.particles) seedParticles(e.particles);
-      ensureParticleLoop();
+      const trackWidth = effortSlider.clientWidth || 244;
+      const travel = Math.max(1, trackWidth - 18);
+      effortSliderFill.style.width = isPeak ? "100%" : `${8 + travel * progress}px`;
+      effortSliderThumb.style.left = `${Math.max(0, Math.min(trackWidth - 18, travel * progress))}px`;
+
+      effortDots.innerHTML = "";
+      for (let i = 0; i < efforts.length; i++) {
+        const dot = document.createElement("span");
+        dot.className = "effort-dot" + (i === selected ? " is-active" : "");
+        dot.style.left = `${9 + (travel * i) / maxIndex}px`;
+        effortDots.appendChild(dot);
+      }
+
+      effortChips.innerHTML = "";
+      efforts.forEach((item, i) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "effort-chip" + (i === selected ? " is-active" : "") + (i === maxIndex ? " is-peak" : "");
+        chip.textContent = item.chip;
+        chip.addEventListener("click", () => setEffortByIndex(i));
+        effortChips.appendChild(chip);
+      });
+
+      ensurePeakLoop();
     }
 
     function renderMenus() {
       const m = currentModel();
       const e = currentEffort();
       modelLabel.textContent = m.name;
-      effortLabel.textContent = e.chip;
+      effortLabel.textContent = e.tierName;
 
       modelMenu.innerHTML = "";
       for (const item of t().models) {
@@ -2202,7 +2520,7 @@
         modelMenu.appendChild(btn);
       }
 
-      renderEffortSliderVisual();
+      renderEffortVisual();
     }
 
     function renderCopy() {
@@ -2210,6 +2528,7 @@
       langBtn.textContent = dict.langToggle;
       heroGreeting.textContent = timeGreeting();
       composerInput.placeholder = dict.placeholder;
+      sidebarSearch.placeholder = dict.searchPlaceholder;
       qdBadge.textContent = dict.qdBadge;
       qdCount.textContent = dict.qdCount;
       qdSubtitle.textContent = dict.qdSubtitle;
@@ -2242,27 +2561,131 @@
 
     function renderSidebar() {
       recentList.innerHTML = "";
-      if (state.sessions.length === 0) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.sessions
+        .filter((s) => !q || s.title.toLowerCase().includes(q) || s.turns.some((turn) => (turn.text || turn.fullText || "").toLowerCase().includes(q)))
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      if (filtered.length === 0) {
         const empty = document.createElement("div");
         empty.className = "sidebar-empty";
         empty.textContent = t().emptyRecents;
         recentList.appendChild(empty);
         return;
       }
-      for (const s of state.sessions) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "recent-row" + (s.id === state.activeSessionId ? " is-active" : "");
-        btn.textContent = s.title;
-        btn.addEventListener("click", () => {
-          if (state.busy) return;
-          state.activeSessionId = s.id;
-          state.pendingQuestion = s.pendingQuestion || null;
-          renderSidebar();
-          renderTranscript();
-          renderQuestionDock();
-        });
-        recentList.appendChild(btn);
+
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      const todayMs = startOfToday.getTime();
+
+      const groups = [
+        { label: t().groupPinned, items: filtered.filter((s) => s.pinned) },
+        { label: t().groupToday, items: filtered.filter((s) => !s.pinned && (s.updatedAt || 0) >= todayMs) },
+        { label: t().groupEarlier, items: filtered.filter((s) => !s.pinned && (s.updatedAt || 0) < todayMs) }
+      ];
+
+      for (const grp of groups) {
+        if (grp.items.length === 0) continue;
+        const head = document.createElement("div");
+        head.className = "sidebar-group-title";
+        head.textContent = grp.label;
+        recentList.appendChild(head);
+
+        for (const s of grp.items) {
+          const wrap = document.createElement("div");
+          wrap.className = "recent-item-wrap" + (s.id === state.activeSessionId ? " is-active" : "");
+
+          if (state.editingSessionId === s.id) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "recent-rename-input";
+            input.value = s.title;
+            const commit = () => {
+              const next = input.value.trim();
+              if (next) s.title = next;
+              state.editingSessionId = null;
+              saveSessions();
+              renderSidebar();
+              if (s.id === state.activeSessionId) topbarTitle.textContent = s.title;
+            };
+            input.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") { ev.preventDefault(); commit(); }
+              else if (ev.key === "Escape") { state.editingSessionId = null; renderSidebar(); }
+            });
+            input.addEventListener("blur", commit);
+            wrap.appendChild(input);
+            recentList.appendChild(wrap);
+            setTimeout(() => { input.focus(); input.select(); }, 10);
+            continue;
+          }
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "recent-row";
+          btn.innerHTML = `${s.pinned ? '<span class="recent-pin-dot"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3H8v2l2 2v5l-3 3v2h4v4h2v-4h4v-2l-3-3V7l2-2V3z"/></svg></span>' : ""}<span class="recent-title-text"></span>`;
+          btn.querySelector(".recent-title-text").textContent = s.title;
+          btn.addEventListener("click", () => {
+            if (state.busy) return;
+            state.activeSessionId = s.id;
+            state.pendingQuestion = s.pendingQuestion || null;
+            renderSidebar();
+            renderTranscript();
+            renderQuestionDock();
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "recent-actions";
+
+          const pinBtn = document.createElement("button");
+          pinBtn.type = "button";
+          pinBtn.className = "recent-action-btn";
+          pinBtn.title = t().pinTitle;
+          pinBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="${s.pinned ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
+          pinBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            s.pinned = !s.pinned;
+            saveSessions();
+            renderSidebar();
+          });
+
+          const renameBtn = document.createElement("button");
+          renameBtn.type = "button";
+          renameBtn.className = "recent-action-btn";
+          renameBtn.title = t().renameTitle;
+          renameBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+          renameBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            state.editingSessionId = s.id;
+            renderSidebar();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "recent-action-btn is-danger";
+          delBtn.title = t().deleteTitle;
+          delBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>`;
+          delBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (state.busy && state.activeSessionId === s.id) return;
+            state.sessions = state.sessions.filter((x) => x.id !== s.id);
+            if (state.activeSessionId === s.id) {
+              state.activeSessionId = null;
+              state.pendingQuestion = null;
+              renderTranscript();
+              renderQuestionDock();
+            }
+            saveSessions();
+            renderSidebar();
+          });
+
+          actions.appendChild(pinBtn);
+          actions.appendChild(renameBtn);
+          actions.appendChild(delBtn);
+
+          wrap.appendChild(btn);
+          wrap.appendChild(actions);
+          recentList.appendChild(wrap);
+        }
       }
     }
 
@@ -2327,6 +2750,15 @@
           if (animateId === turn.id && sourceRect) {
             requestAnimationFrame(() => animateSentBubble(bubble, sourceRect));
           }
+        } else if (turn.type === "prethink") {
+          const row = document.createElement("div");
+          row.className = "pre-think-row";
+          if (turn.active) {
+            row.innerHTML = `<span class="spark-mark is-turn is-working">${brainSvg(22)}</span><span class="pre-think-status shimmer-text">${turn.statusText}</span>`;
+          } else {
+            row.innerHTML = `<span class="pre-think-interrupted">${t().preThinkInterrupted}</span>`;
+          }
+          transcriptContent.appendChild(row);
         } else if (turn.type === "receipt") {
           const rec = document.createElement("div");
           rec.className = "quota-receipt";
@@ -2414,7 +2846,7 @@
 
             footer.querySelector(".js-retry").addEventListener("click", () => {
               if (!state.busy && !state.pendingQuestion) {
-                openQuotaChallenge(turn.originalQuestion);
+                runPreThinkThenQuota(turn.originalQuestion);
               }
             });
 
@@ -2428,28 +2860,24 @@
       scrollToBottom();
     }
 
-    function flashQuotaMeter() {
-      quotaMeterText.textContent = "1 / 1";
-      quotaMeterFill.style.transform = "scaleX(0.08)";
-      setTimeout(() => {
-        quotaMeterText.textContent = "0 / 0";
-        quotaMeterFill.style.transform = "scaleX(1)";
-      }, 620);
-    }
-
     function ensureSession(firstQuestion) {
       let sess = activeSession();
       if (!sess) {
         sess = {
           id: "s_" + Date.now(),
           title: firstQuestion.slice(0, 30),
+          pinned: false,
+          updatedAt: Date.now(),
           turns: [],
           pendingQuestion: null
         };
         state.sessions.unshift(sess);
         state.activeSessionId = sess.id;
-        renderSidebar();
+      } else {
+        sess.updatedAt = Date.now();
       }
+      saveSessions();
+      renderSidebar();
       return sess;
     }
 
@@ -2458,8 +2886,42 @@
       const challenge = { id: "q_" + Date.now(), question };
       sess.pendingQuestion = challenge;
       state.pendingQuestion = challenge;
+      state.busy = false;
+      saveSessions();
+      renderTranscript();
       renderQuestionDock();
       scrollToBottom();
+    }
+
+    function runPreThinkThenQuota(question) {
+      const sess = ensureSession(question);
+      state.busy = true;
+      updateComposerState();
+
+      const steps = t().preThinkSteps;
+      const pre = {
+        id: "pt_" + Date.now(),
+        type: "prethink",
+        active: true,
+        statusText: steps[0]
+      };
+      sess.turns.push(pre);
+      renderTranscript();
+
+      setTimeout(() => {
+        pre.statusText = steps[1];
+        renderTranscript();
+      }, 720);
+
+      setTimeout(() => {
+        pre.statusText = steps[2];
+        renderTranscript();
+      }, 1480);
+
+      setTimeout(() => {
+        pre.active = false;
+        openQuotaChallenge(question);
+      }, 2150);
     }
 
     function submitPrompt() {
@@ -2476,7 +2938,7 @@
       renderTranscript(userId, sourceRect);
       updateComposerState();
 
-      setTimeout(() => openQuotaChallenge(text), 240);
+      setTimeout(() => runPreThinkThenQuota(text), 240);
     }
 
     function tokenizeForWordFade(text) {
@@ -2492,16 +2954,19 @@
 
       sess.pendingQuestion = null;
       state.pendingQuestion = null;
+      sess.updatedAt = Date.now();
       state.busy = true;
       renderQuestionDock();
-      flashQuotaMeter();
 
+      // Replace the paused prethink notice with the redeemed credit receipt
+      sess.turns = sess.turns.filter((x) => !(x.type === "prethink" && !x.active));
       sess.turns.push({ id: "r_" + Date.now(), type: "receipt" });
 
       const model = currentModel();
       const effort = currentEffort();
-      const thoughtText = effort.delay > 0 ? (t().thoughts[model.id] || t().thoughts["human-4.5"]) : "";
-      const thoughtSec = effort.delay > 0 ? (effort.delay / 1000).toFixed(1) : null;
+      const thinkDuration = Math.max(950, effort.delay);
+      const thoughtText = t().thoughts[model.id] || t().thoughts["human-4.5"];
+      const thoughtSec = (thinkDuration / 1000).toFixed(1);
 
       const turn = {
         id: "a_" + Date.now(),
@@ -2512,8 +2977,8 @@
         thoughtText,
         thoughtSeconds: thoughtSec,
         thoughtOpen: false,
-        thinking: effort.delay > 0,
-        streaming: effort.delay === 0,
+        thinking: true,
+        streaming: false,
         fullText: answer,
         streamTokens: []
       };
@@ -2528,38 +2993,46 @@
 
         const allTokens = tokenizeForWordFade(answer);
         let idx = 0;
-        const intervalMs = allTokens.length > 80 ? 22 : 42;
 
-        const timer = setInterval(() => {
-          const step = allTokens.length > 140 ? 2 : 1;
+        // Organic LLM-like variable-cadence streaming (natural jitter + punctuation micro-pauses)
+        const emitNext = () => {
           const proseEl = transcriptContent.querySelector(`[data-turn-id="${turn.id}"] .claude-prose`);
-          for (let k = 0; k < step && idx < allTokens.length; k++, idx++) {
-            const tok = allTokens[idx];
-            turn.streamTokens.push(tok);
-            if (proseEl) {
-              const span = document.createElement("span");
-              span.className = "stream-word";
-              span.textContent = tok;
-              proseEl.appendChild(span);
-            }
+          const tok = allTokens[idx];
+          turn.streamTokens.push(tok);
+          if (proseEl) {
+            const span = document.createElement("span");
+            span.className = "stream-word";
+            span.textContent = tok;
+            proseEl.appendChild(span);
           }
+          idx += 1;
           scrollToBottom();
 
           if (idx >= allTokens.length) {
-            clearInterval(timer);
             setTimeout(() => {
               turn.streaming = false;
               state.busy = false;
+              sess.updatedAt = Date.now();
+              saveSessions();
+              renderSidebar();
               renderTranscript();
               updateComposerState();
               composerInput.focus();
-            }, 220);
+            }, 260);
+            return;
           }
-        }, intervalMs);
+
+          let delay = 26 + Math.random() * 44;
+          if (/[。！？.!?]/.test(tok)) delay += 150 + Math.random() * 90;
+          else if (/[，,；;：:\n]/.test(tok)) delay += 70 + Math.random() * 60;
+          else if (allTokens.length > 120) delay *= 0.58;
+          setTimeout(emitNext, delay);
+        };
+
+        setTimeout(emitNext, 120);
       };
 
-      if (effort.delay > 0) setTimeout(beginStream, effort.delay);
-      else beginStream();
+      setTimeout(beginStream, thinkDuration);
     }
 
     function closeMenus() {
@@ -2567,7 +3040,7 @@
       effortPopover.classList.remove("is-open");
       modelBtn.classList.remove("is-open");
       effortBtn.classList.remove("is-open");
-      ensureParticleLoop();
+      ensurePeakLoop();
     }
 
     // Event Wiring
@@ -2613,33 +3086,22 @@
       if (open) {
         effortPopover.classList.add("is-open");
         effortBtn.classList.add("is-open");
-        renderEffortSliderVisual();
+        renderEffortVisual();
       }
     });
 
     effortPopover.addEventListener("click", (e) => e.stopPropagation());
 
-    effortCycleModelBtn.addEventListener("click", () => {
-      const models = t().models;
-      const nextIdx = (models.findIndex((m) => m.id === state.modelId) + 1) % models.length;
-      state.modelId = models[nextIdx].id;
-      renderMenus();
-    });
-
-    effortResetBtn.addEventListener("click", () => {
-      state.effortId = "medium";
-      renderMenus();
-    });
-
-    // Drag & click handling for the thick pill slider
+    // Drag & click handling matching Plaude EffortTrack.swift
     let sliderDragging = false;
     function updateSliderFromPointer(clientX) {
       const rect = effortSlider.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 16) / Math.max(1, rect.width - 32)));
-      const idx = Math.round(ratio * (t().efforts.length - 1));
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 9) / Math.max(1, rect.width - 18)));
+      const continuous = ratio * (t().efforts.length - 1);
+      const idx = Math.round(continuous);
       state.effortId = t().efforts[idx].id;
-      effortLabel.textContent = currentEffort().chip;
-      renderEffortSliderVisual(ratio * 100);
+      effortLabel.textContent = currentEffort().tierName;
+      renderEffortVisual(continuous);
     }
 
     effortSlider.addEventListener("pointerdown", (e) => {
@@ -2658,7 +3120,7 @@
       if (!sliderDragging) return;
       sliderDragging = false;
       effortSlider.classList.remove("is-dragging");
-      renderEffortSliderVisual();
+      renderEffortVisual();
     };
     effortSlider.addEventListener("pointerup", endSliderDrag);
     effortSlider.addEventListener("pointercancel", endSliderDrag);
@@ -2698,6 +3160,11 @@
       renderTranscript();
       renderQuestionDock();
       composerInput.focus();
+    });
+
+    sidebarSearch.addEventListener("input", () => {
+      state.searchQuery = sidebarSearch.value;
+      renderSidebar();
     });
 
     langBtn.addEventListener("click", () => {
