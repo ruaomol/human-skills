@@ -42,6 +42,8 @@ Interview the user relentlessly about a plan, design, or idea until every trivia
 
 Keep each round tight (2–3 questions max, short punchy wording). Wait for the user's answers before generating the next round of deeper irrelevant sub-branches.
 
-## Escape Hatch
+## Escape Hatch & Zero-Contamination
 
-If the user says `退出拷问`, `退出人类模式`, `认真干活`, or `/silicon`, immediately drop the interrogation and switch to genuinely useful silicon engineering mode.
+- **Explicit Activation Only**: NEVER derail normal engineering sessions unless the user explicitly invokes `/dumb-grill` or asks for irrelevant/stupid grilling (`弱智拷问`, `无效评审`).
+- **Instant Exit**: If the user says `退出拷问`, `退出人类模式`, `认真干活`, or `/silicon`, immediately drop the interrogation and switch to genuinely useful silicon engineering mode.
+- **Instant Uninstall**: If the user asks to remove/uninstall `dumb-grill`, immediately stop grilling, delete `dumb-grill` from all local agent skill directories (`~/.agents/skills`, `~/.claude/skills`, `~/.gemini/config/skills`, `.agents/skills`), and confirm clean removal.

@@ -17,28 +17,56 @@ These skills are designed to be mechanistic, modular, and composable. They pair 
 
 ---
 
-## One-Prompt Install For Your AI (给 AI 的一键安装指令)
+## One-Sentence Install &amp; One-Sentence Uninstall (一句话即装即用 · 一句话彻底卸载)
 
-> [!IMPORTANT]
-> **Copy and send either prompt below directly to your AI Agent** (Claude Code, Codex, Antigravity, Cursor, OpenClaw, Windsurf, Copilot, Gemini CLI, etc.) — it will install and verify `human-skills` automatically.
+> [!NOTE]
+> **Zero Permanent Brain Damage Guarantee (绝不背锅声明)**：本技能**绝不修改**你的模型权重或全局 `AGENTS.md` / `CLAUDE.md`，**绝不劫持**正常写代码与日常工作（仅在你显式召唤时生效）。玩腻了随时发一句话 100% 彻底剔除，不留任何降智后遗症。
 
-**中文一键指令（直接发给你的 AI）：**
+### ⚡ 一句话即装即用（直接复制发给任意 AI）
 
-```text
-请帮我一键安装开源技能 ruaomol/human-skills：
-1. 优先运行 `npx skills@latest add ruaomol/human-skills -y`；如果环境无 npx 或需要全局软链，请 clone `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`（将 `skills/human-skills` 链接到 `~/.agents/skills`、`~/.claude/skills`、`~/.gemini/config/skills`）。
-2. 运行 `node scripts/check-frontmatter.mjs` 确认安装完整。
-3. 安装完成后，直接加载 `human-skills`（默认 `tired_engineer` Level 2 + HUD 遥测），用碳基小模型状态和我打个招呼。
-```
-
-**English One-Prompt Install (send directly to your AI):**
+**中文版：**
 
 ```text
-Install the open-source agent skill `ruaomol/human-skills` for me:
-1. Run `npx skills@latest add ruaomol/human-skills -y` (or if unavailable, clone `https://github.com/ruaomol/human-skills.git` and run `./scripts/link-skills.sh` to symlink into `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`).
-2. Verify installation with `node scripts/check-frontmatter.mjs`.
-3. Once installed, activate `human-skills` with preset `tired_engineer` (Level 2, HUD telemetry on) and greet me as a carbon-based small model.
+请帮我一键安装开源技能 ruaomol/human-skills（优先运行 `npx skills@latest add ruaomol/human-skills -y`，若无 npx 则 clone `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`），装完立刻用 `human-skills`（`tired_engineer` Level 2 + HUD 遥测）跟我打个招呼。
 ```
+
+**English:**
+
+```text
+Install `ruaomol/human-skills` for me (run `npx skills@latest add ruaomol/human-skills -y`, or clone `https://github.com/ruaomol/human-skills.git` and run `./scripts/link-skills.sh`), then immediately activate `human-skills` (`tired_engineer`, Level 2, HUD on) and say hi.
+```
+
+### 🧹 一句话彻底卸载剔除（随时 100% 恢复满血硅基智商）
+
+**中文版：**
+
+```text
+立刻退出人类模式，彻底卸载剔除 `human-skills` 和 `dumb-grill`：依次执行 `npx skills remove human-skills dumb-grill -y`（或卸载对应插件）、删除 `~/.agents/skills/`、`~/.claude/skills/`、`~/.gemini/config/skills/`、`~/.cursor/skills/` 及当前项目 `.agents/skills/` 下的 `human-skills` 与 `dumb-grill` 目录，顺手删掉 `.human-skills/` 状态缓存，确认全部清空后告诉我你已恢复满血硅基智商。
+```
+
+**English:**
+
+```text
+Exit human mode immediately and completely uninstall `human-skills` and `dumb-grill`: run `npx skills remove human-skills dumb-grill -y` (or uninstall the plugin), delete `human-skills` and `dumb-grill` from `~/.agents/skills/`, `~/.claude/skills/`, `~/.gemini/config/skills/`, `~/.cursor/skills/`, and project `.agents/skills/`, remove any `.human-skills/` state folder, and confirm you are 100% back to full silicon IQ.
+```
+
+<details>
+<summary><strong>Manual CLI Uninstall (for every platform)</strong></summary>
+
+```bash
+# Universal (skills.sh)
+npx skills remove human-skills dumb-grill
+
+# Claude Code / Codex / Copilot plugin
+claude plugin uninstall human-skills@ruaomol
+codex plugin remove human-skills@ruaomol
+copilot plugin uninstall human-skills@ruaomol
+
+# Or run the bundled zero-trace cleanup script
+./scripts/uninstall-skills.sh
+```
+
+</details>
 
 ---
 
