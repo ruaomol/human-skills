@@ -1,913 +1,1257 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="zh-Hans" data-mode="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Human — Carbon Skills for Smart AIs</title>
-  <meta name="description" content="Human 4.5 — Bounded carbon-based intelligence interface for human-skills." />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Human</title>
+  <meta name="description" content="Human 4.5 — Bounded carbon-based intelligence interface." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <style>
+    /* ==========================================================================
+       Plaude-calibrated Claude Design System Tokens (Light & Dark)
+       ========================================================================== */
     :root {
-      --bg: #FAF9F5;
-      --sidebar-bg: #F3F1EA;
-      --surface: #FFFFFF;
-      --surface-muted: #F4F2EC;
-      --user-bubble: #EFECE4;
-      --border: #E5E2D9;
-      --border-strong: #D5D1C5;
-      --text: #1A1915;
-      --text-secondary: #5E5B52;
-      --text-muted: #8E8A7E;
-      --accent: #C96442;
-      --accent-soft: rgba(201, 100, 66, 0.1);
-      --ink: #1A1915;
-      --ink-hover: #33312A;
-      --radius-lg: 20px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-composer: 0 4px 24px rgba(26, 25, 21, 0.05), 0 1px 2px rgba(26, 25, 21, 0.04);
-      --shadow-menu: 0 10px 32px rgba(26, 25, 21, 0.10), 0 1px 3px rgba(26, 25, 21, 0.06);
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
       --font-serif: 'Newsreader', Georgia, 'Songti SC', 'Noto Serif SC', serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --cds-surface-1: #faf9f5;
+      --cds-surface-2: #f4f3ee;
+      --cds-surface-3: #ffffff;
+      --cds-sidebar: #f0eee6;
+      --cds-user-bubble: rgb(20 20 19 / 5%);
+      --cds-text-primary: #141413;
+      --cds-text-secondary: #5e5d59;
+      --cds-text-muted: #87867f;
+      --cds-border: rgb(20 20 19 / 11%);
+      --cds-border-strong: rgb(20 20 19 / 22%);
+      --cds-hover: rgb(20 20 19 / 5%);
+      --cds-selected: rgb(20 20 19 / 8.5%);
+      --cds-clay: #d97757;
+      --cds-clay-hover: #c6613f;
+      --cds-clay-soft: rgb(217 119 87 / 13%);
+      --cds-focus-ring: 0 0 0 1px #d97757, 0 0 6px 1px rgb(217 119 87 / 24%);
+      --cds-code-bg: #f3f1ea;
+      --cds-shadow-composer: 0 0 0 .5px rgb(20 20 19 / 12%), 0 4px 20px rgb(20 20 19 / 5%);
+      --cds-shadow-composer-focus: 0 0 0 1px rgb(20 20 19 / 20%), 0 6px 26px rgb(20 20 19 / 7%);
+      --cds-shadow-dock: 0 2px 10px rgb(0 0 0 / 4%), 0 0 0 .5px var(--cds-border);
+      --cds-shadow-popover: 0 12px 36px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 5%);
+
+      --ease-out: cubic-bezier(.215, .61, .355, 1);
+      --ease-spring: cubic-bezier(.22, .75, .25, 1);
+      --ease-send: cubic-bezier(.16, 1, .3, 1);
+      --ease-disclosure: cubic-bezier(.19, 1, .22, 1);
     }
 
-    * {
+    html[data-mode="dark"] {
+      --cds-surface-1: #262624;
+      --cds-surface-2: #2c2c29;
+      --cds-surface-3: #30302e;
+      --cds-sidebar: #1f1f1e;
+      --cds-user-bubble: rgb(255 255 255 / 7%);
+      --cds-text-primary: #f5f4ef;
+      --cds-text-secondary: #b8b6af;
+      --cds-text-muted: #8c8a83;
+      --cds-border: rgb(255 255 255 / 11%);
+      --cds-border-strong: rgb(255 255 255 / 22%);
+      --cds-hover: rgb(255 255 255 / 7%);
+      --cds-selected: rgb(255 255 255 / 11%);
+      --cds-clay: #d97757;
+      --cds-clay-hover: #e18466;
+      --cds-clay-soft: rgb(217 119 87 / 18%);
+      --cds-code-bg: #1e1e1c;
+      --cds-shadow-composer: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 24px rgb(0 0 0 / 28%);
+      --cds-shadow-composer-focus: 0 0 0 1px rgb(255 255 255 / 22%), 0 8px 30px rgb(0 0 0 / 36%);
+      --cds-shadow-dock: 0 4px 18px rgb(0 0 0 / 32%), 0 0 0 .5px var(--cds-border);
+      --cds-shadow-popover: 0 14px 40px rgb(0 0 0 / 48%), 0 2px 8px rgb(0 0 0 / 24%);
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     html, body {
+      width: 100%;
       height: 100%;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0;
+      overflow: hidden;
+      background: var(--cds-surface-1);
+      color: var(--cds-text-primary);
       font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: default;
+    }
+
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
     }
 
-    .app {
-      display: flex;
-      height: 100vh;
-      width: 100vw;
-    }
-
-    /* Sidebar */
+    /* ==========================================================================
+       Sidebar (Plaude sidebar.css micro-motion & hairline geometry)
+       ========================================================================== */
     .sidebar {
-      width: 260px;
-      background: var(--sidebar-bg);
-      border-right: 1px solid var(--border);
+      width: 256px;
+      flex-shrink: 0;
+      height: 100%;
+      background: var(--cds-sidebar);
+      border-right: .5px solid var(--cds-border);
       display: flex;
       flex-direction: column;
-      padding: 14px 12px;
-      transition: width 0.22s ease, padding 0.22s ease, opacity 0.18s ease;
-      flex-shrink: 0;
-      z-index: 20;
+      padding: 10px 8px 8px;
+      transition: width 260ms var(--ease-out), padding 260ms var(--ease-out), opacity 180ms ease;
+      overflow: hidden;
+      z-index: 30;
     }
 
-    .sidebar.collapsed {
+    .sidebar.is-collapsed {
       width: 0;
-      padding: 14px 0;
-      overflow: hidden;
+      padding-inline: 0;
       border-right-color: transparent;
       opacity: 0;
+      pointer-events: none;
     }
 
-    .sidebar-header {
+    .sidebar-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 6px 14px;
+      height: 36px;
+      padding: 0 4px 0 8px;
+      margin-bottom: 6px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
+    .sidebar-wordmark {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: var(--cds-text-primary);
       text-decoration: none;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 16px;
-      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
     }
 
-    .brand-icon {
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0;
+    .sidebar-wordmark svg {
+      color: var(--cds-clay);
+      flex: none;
     }
 
-    .icon-btn {
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      border-radius: var(--radius-sm);
+    .rail-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      color: var(--cds-text-secondary);
+      transition: background-color 120ms ease-out, color 120ms ease-out;
+      flex: none;
     }
 
-    .icon-btn:hover {
-      background: rgba(26, 25, 21, 0.06);
-      color: var(--text);
+    .rail-icon-btn:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
     }
 
-    .new-chat-btn {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      margin-bottom: 18px;
+    .rail-icon-btn:active {
+      transform: scale(.95);
     }
 
-    .new-chat-btn:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 1px 4px rgba(26, 25, 21, 0.05);
-    }
-
-    .sidebar-section-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-muted);
-      padding: 0 10px 8px;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-    }
-
-    .recent-list {
-      flex: 1;
-      overflow-y: auto;
+    .sidebar-nav {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      margin-bottom: 14px;
     }
 
-    .recent-item {
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      color: var(--text-secondary);
-      cursor: pointer;
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 450;
+      color: var(--cds-text-primary);
+      text-align: left;
       white-space: nowrap;
+      transition: background-color 120ms ease-out;
+    }
+
+    .nav-row:hover {
+      background: var(--cds-hover);
+    }
+
+    .nav-row .sidebar-glyph {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-secondary);
+      transition: transform 280ms var(--ease-spring), color 140ms ease-out;
+    }
+
+    .nav-row[data-glyph="add"] .sidebar-glyph {
+      color: var(--cds-clay);
+    }
+
+    .nav-row[data-glyph="add"]:hover .sidebar-glyph {
+      transform: rotate(90deg);
+    }
+
+    .nav-row[data-glyph="skill"]:hover .sidebar-glyph {
+      transform: translateY(-1px) rotate(-6deg);
+      color: var(--cds-text-primary);
+    }
+
+    .nav-row:active .sidebar-glyph {
+      transform: scale(.92);
+      transition-duration: 70ms;
+    }
+
+    .sidebar-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--cds-text-muted);
+      padding: 4px 10px 6px;
+      white-space: nowrap;
+    }
+
+    .sidebar-recents {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+      scrollbar-width: thin;
+    }
+
+    .recent-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--cds-text-secondary);
+      text-align: left;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: background 0.12s, color 0.12s;
-      border: none;
-      background: transparent;
-      text-align: left;
-      width: 100%;
+      white-space: nowrap;
+      transition: background-color 110ms ease-out, color 110ms ease-out;
     }
 
-    .recent-item:hover, .recent-item.active {
-      background: rgba(26, 25, 21, 0.06);
-      color: var(--text);
+    .recent-row:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .recent-row.is-active {
+      background: var(--cds-selected);
+      color: var(--cds-text-primary);
+      font-weight: 500;
+    }
+
+    .sidebar-empty {
+      padding: 14px 10px;
+      font-size: 12px;
+      color: var(--cds-text-muted);
     }
 
     .sidebar-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      margin-top: 10px;
+      border-top: .5px solid var(--cds-border);
+      padding: 10px 6px 2px;
+      margin-top: 8px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .quota-badge {
+    /* Plaude desktop.css .rail-usage meter */
+    .rail-usage {
+      padding: 4px 6px 6px;
+    }
+
+    .rail-totals {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 12px;
+      line-height: 18px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cds-text-secondary);
+    }
+
+    .rail-totals strong {
+      font-weight: 500;
+      color: var(--cds-text-primary);
+    }
+
+    .rail-track {
+      height: 3px;
+      border-radius: 3px;
+      background: var(--cds-border);
+      margin-top: 7px;
+      overflow: hidden;
+    }
+
+    .rail-track-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--cds-clay);
+      border-radius: inherit;
+      transform-origin: left;
+      transform: scaleX(1);
+      transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .sidebar-account {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(26, 25, 21, 0.04);
-      font-size: 12px;
+      gap: 8px;
+      padding: 4px 6px;
     }
 
-    .quota-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .quota-value {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    .sidebar-links {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 2px 4px;
-    }
-
-    .subtle-link {
-      font-size: 12px;
-      color: var(--text-muted);
-      text-decoration: none;
+    .account-chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      background: none;
-      border: none;
-      font-family: inherit;
-      padding: 4px 6px;
-      border-radius: 6px;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--cds-text-secondary);
+      text-decoration: none;
+      min-width: 0;
     }
 
-    .subtle-link:hover {
-      color: var(--text);
-      background: rgba(26, 25, 21, 0.05);
+    .account-chip:hover {
+      color: var(--cds-text-primary);
     }
 
-    /* Main Stage */
-    .main {
+    .account-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cds-text-primary);
+      color: var(--cds-surface-1);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+    }
+
+    /* ==========================================================================
+       Main Surface & Topbar
+       ========================================================================== */
+    .main-pane {
       flex: 1;
+      min-width: 0;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      min-width: 0;
       position: relative;
-      height: 100vh;
+      background: var(--cds-surface-1);
     }
 
     .topbar {
-      height: 54px;
+      height: 48px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 18px;
-      flex-shrink: 0;
+      flex: none;
+      z-index: 15;
     }
 
-    .topbar-left, .topbar-right {
+    .topbar-group {
       display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .topbar-pill {
-      display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .topbar-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--cds-text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 42vw;
+    }
+
+    .ghost-pill {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
       font-size: 12px;
       font-weight: 500;
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s;
+      color: var(--cds-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 120ms ease-out, color 120ms ease-out;
     }
 
-    .topbar-pill:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
+    .ghost-pill:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
     }
 
-    /* Chat Area */
+    /* ==========================================================================
+       Stage: Home Mode vs. Active Transcript Mode
+       ========================================================================== */
     .stage {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
       position: relative;
+      overflow: hidden;
     }
 
-    .stage.empty-mode {
+    .stage.is-home {
       justify-content: center;
       align-items: center;
-      padding: 0 20px 64px;
+      padding: 0 20px 10vh;
     }
 
-    .empty-hero {
+    .home-greeting {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      text-align: center;
+      justify-content: center;
+      gap: 14px;
       margin-bottom: 28px;
-      max-width: 680px;
+      animation: pane-in 260ms var(--ease-spring) both;
     }
 
-    .hero-mark {
-      width: 42px;
-      height: 42px;
-      margin-bottom: 18px;
-      color: var(--text);
+    @keyframes pane-in {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: none; }
     }
 
-    .hero-title {
+    .home-greeting h1 {
+      margin: 0;
       font-family: var(--font-serif);
-      font-size: clamp(28px, 4vw, 38px);
+      font-size: clamp(28px, 3.6vw, 38px);
       font-weight: 400;
       letter-spacing: -0.025em;
-      color: var(--text);
       line-height: 1.2;
+      color: var(--cds-text-primary);
     }
 
-    .stage:not(.empty-mode) .empty-hero {
+    .stage:not(.is-home) .home-greeting {
       display: none;
     }
 
-    .messages-scroll {
+    /* Official-style Claude Starburst Spark (interactive poke tickle!) */
+    .spark-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-clay);
+      flex: none;
+      transform-origin: center;
+      user-select: none;
+    }
+
+    .spark-mark.is-hero {
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+    }
+
+    .spark-mark.is-turn {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .spark-mark.is-working svg {
+      animation: spark-work 1.9s cubic-bezier(.45, .05, .55, .95) infinite;
+    }
+
+    @keyframes spark-work {
+      0% { transform: rotate(0deg) scale(.94); }
+      50% { transform: rotate(180deg) scale(1.07); }
+      100% { transform: rotate(360deg) scale(.94); }
+    }
+
+    .spark-mark.is-tickle svg {
+      animation: spark-tickle 320ms steps(7, end) 1;
+    }
+
+    @keyframes spark-tickle {
+      0% { transform: scale(1) rotate(0deg); }
+      28% { transform: scale(.74) rotate(-22deg); }
+      58% { transform: scale(1.14) rotate(14deg); }
+      85% { transform: scale(.96) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Transcript Scroller (Plaude chat.css exact 794px measure & fades) */
+    .transcript-wrap {
       display: none;
       flex: 1;
-      overflow-y: auto;
-      padding: 18px 20px 36px;
+      min-height: 0;
+      position: relative;
       width: 100%;
     }
 
-    .stage:not(.empty-mode) .messages-scroll {
-      display: block;
+    .stage:not(.is-home) .transcript-wrap {
+      display: flex;
+      flex-direction: column;
     }
 
-    .messages-inner {
-      max-width: 720px;
+    .transcript-top-fade {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 12px;
+      height: 22px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, var(--cds-surface-1), transparent);
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 140ms ease-out;
+    }
+
+    .transcript-top-fade.is-visible {
+      opacity: 1;
+    }
+
+    .transcript-bottom-fade {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 12px;
+      height: 36px;
+      pointer-events: none;
+      background: linear-gradient(to top, var(--cds-surface-1), transparent);
+      z-index: 5;
+    }
+
+    .transcript-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-gutter: stable;
+    }
+
+    .transcript-content {
+      max-width: 760px;
       margin: 0 auto;
+      padding: 18px 28px 34px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 26px;
     }
 
-    /* Message Bubbles */
-    .msg-row {
+    /* User Message (exact chat.css line 185-186) */
+    .user-message {
       display: flex;
       flex-direction: column;
-      animation: fadeUp 0.22s ease;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg-user {
       align-items: flex-end;
+      gap: 4px;
+      width: 100%;
     }
 
-    .msg-user-bubble {
-      background: var(--user-bubble);
-      color: var(--text);
-      padding: 12px 16px;
-      border-radius: 18px;
+    .user-bubble {
       max-width: 82%;
+      width: fit-content;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: var(--cds-user-bubble);
+      color: var(--cds-text-primary);
+      font-family: var(--font-sans);
       font-size: 15px;
-      line-height: 1.6;
+      line-height: 1.5;
       white-space: pre-wrap;
-      word-break: break-word;
+      overflow-wrap: anywhere;
+      user-select: text;
     }
 
-    /* Quota Challenge Card */
-    .quota-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      box-shadow: 0 2px 12px rgba(26, 25, 21, 0.04);
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      color: var(--cds-text-muted);
+      opacity: 0;
+      transition: opacity 120ms ease-out;
+    }
+
+    .user-message:hover .user-actions {
+      opacity: 1;
+    }
+
+    /* Assistant Turn (exact Plaude prose + activity disclosure + shimmer + stream fade) */
+    .assistant-turn {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
+      min-width: 0;
     }
 
-    .quota-card.resolved {
-      padding: 10px 14px;
-      background: var(--surface-muted);
-      border-color: var(--border);
-      box-shadow: none;
-      gap: 0;
+    /* Thinking Activity Disclosure */
+    .activity-group {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--cds-text-muted);
     }
 
-    .quota-card-header {
+    .activity-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 0;
+      color: var(--cds-text-secondary);
+      font-size: 13.5px;
+      transition: color 120ms ease-out;
+    }
+
+    .activity-toggle:hover {
+      color: var(--cds-text-primary);
+    }
+
+    .activity-caret {
+      transition: transform 180ms var(--ease-disclosure);
+      color: var(--cds-text-muted);
+    }
+
+    .activity-group.is-open .activity-caret {
+      transform: rotate(90deg);
+    }
+
+    /* Shimmer sweep text (Plaude ShimmerText) */
+    .shimmer-text {
+      background: linear-gradient(
+        105deg,
+        var(--cds-text-secondary) 0%,
+        var(--cds-text-secondary) 38%,
+        var(--cds-text-primary) 50%,
+        var(--cds-text-secondary) 62%,
+        var(--cds-text-secondary) 100%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer-sweep 1.8s linear infinite;
+    }
+
+    @keyframes shimmer-sweep {
+      from { background-position: 100% 0; }
+      to { background-position: -100% 0; }
+    }
+
+    .tool-disclosure {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 200ms var(--ease-disclosure), opacity 150ms ease-out;
+    }
+
+    .tool-disclosure > div {
+      overflow: hidden;
+    }
+
+    .activity-group.is-open .tool-disclosure {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .thought-rail {
+      margin: 6px 0 2px 6px;
+      padding: 2px 0 2px 14px;
+      border-left: 1.5px solid var(--cds-border);
+      color: var(--cds-text-muted);
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    /* Claude Response Prose (AnthropicSerif / Newsreader + word-fade streaming!) */
+    .claude-prose {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      line-height: 1.72;
+      color: var(--cds-text-primary);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .claude-prose > :first-child { margin-top: 0; }
+    .claude-prose > :last-child { margin-bottom: 0; }
+    .claude-prose p { margin: 0 0 14px; }
+    .claude-prose h1, .claude-prose h2, .claude-prose h3 {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 20px 0 8px;
+      line-height: 1.35;
+    }
+    .claude-prose h1 { font-size: 1.3em; }
+    .claude-prose h2 { font-size: 1.15em; }
+    .claude-prose h3 { font-size: 1.03em; }
+    .claude-prose ul, .claude-prose ol { margin: 0 0 14px; padding-left: 22px; }
+    .claude-prose li { margin: 4px 0; }
+    .claude-prose blockquote {
+      margin: 12px 0;
+      padding: 2px 0 2px 14px;
+      border-left: 2px solid var(--cds-border-strong);
+      color: var(--cds-text-secondary);
+    }
+    .claude-prose code:not(pre code) {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      background: var(--cds-code-bg);
+      border: .5px solid var(--cds-border);
+    }
+    .claude-prose pre {
+      margin: 14px 0;
+      border-radius: 12px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-code-bg);
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .code-block-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border-bottom: .5px solid var(--cds-border);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+    }
+    .code-block-copy {
+      font-size: 11.5px;
+      color: var(--cds-text-secondary);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .code-block-copy:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+    .claude-prose pre code {
+      display: block;
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+    .claude-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+    }
+    .claude-prose th, .claude-prose td {
+      border: .5px solid var(--cds-border);
+      padding: 7px 11px;
+      text-align: left;
+    }
+    .claude-prose th {
+      background: var(--cds-surface-2);
+      font-weight: 500;
+    }
+
+    /* Exact Plaude chat.css wordFade animation */
+    .stream-word {
+      animation: stream-text-in 380ms linear both;
+    }
+
+    @keyframes stream-text-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Turn Footer: Settled Spark + Hover Action Icons + Zero-Token Telemetry */
+    .turn-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-    }
-
-    .quota-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .quota-meta-tag {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-
-    .quota-prompt-line {
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    .quota-question-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--ink);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-family: var(--font-serif);
-      font-size: 16px;
-      color: var(--text);
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .quota-input-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .quota-textarea {
-      width: 100%;
-      min-height: 74px;
-      max-height: 220px;
-      resize: vertical;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-family: var(--font-sans);
-      font-size: 14.5px;
-      line-height: 1.55;
-      color: var(--text);
-      background: var(--surface);
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .quota-textarea:focus {
-      border-color: var(--ink);
-    }
-
-    .quota-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .quota-hint {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .primary-btn {
-      border: none;
-      background: var(--ink);
-      color: #FFFFFF;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s, opacity 0.15s;
-    }
-
-    .primary-btn:hover {
-      background: var(--ink-hover);
-    }
-
-    .primary-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .resolved-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    /* Assistant Message */
-    .msg-assistant {
-      gap: 10px;
-    }
-
-    .assistant-header {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .assistant-avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .thought-block {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface-muted);
-      overflow: hidden;
-      max-width: 100%;
-    }
-
-    .thought-toggle {
-      width: 100%;
-      border: none;
-      background: transparent;
-      padding: 9px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-    }
-
-    .thought-toggle-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--text-muted);
-    }
-
-    .pulse-dot.active {
-      background: var(--accent);
-      animation: pulse 1.1s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.8); }
-    }
-
-    .thought-body {
-      display: none;
-      padding: 0 13px 11px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.65;
-      color: var(--text-muted);
-      white-space: pre-wrap;
-      border-top: 1px solid var(--border);
-      padding-top: 9px;
-    }
-
-    .thought-block.open .thought-body {
-      display: block;
-    }
-
-    .assistant-content {
-      font-family: var(--font-serif);
-      font-size: 16.5px;
-      line-height: 1.72;
-      color: var(--text);
-      white-space: pre-wrap;
-      word-break: break-word;
-      padding-left: 2px;
-    }
-
-    .streaming-cursor {
-      display: inline-block;
-      width: 7px;
-      height: 16px;
-      background: var(--ink);
-      margin-left: 2px;
-      vertical-align: text-bottom;
-      animation: blink 0.8s steps(2, start) infinite;
-    }
-
-    @keyframes blink {
-      to { visibility: hidden; }
-    }
-
-    .assistant-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 4px;
+      margin-top: 2px;
     }
 
-    .telemetry-strip {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-muted);
+    .turn-footer-left {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .telemetry-sep {
-      opacity: 0.45;
-    }
-
-    .msg-tools {
+    .response-actions {
       display: inline-flex;
       align-items: center;
       gap: 2px;
+      color: var(--cds-text-muted);
     }
 
-    .mini-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
+    .action-icon {
       width: 28px;
       height: 28px;
       border-radius: 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: background 0.12s, color 0.12s;
+      color: var(--cds-text-muted);
+      transition: background-color 110ms ease-out, color 110ms ease-out;
     }
 
-    .mini-btn:hover {
-      background: rgba(26, 25, 21, 0.06);
-      color: var(--text);
+    .action-icon:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
     }
 
-    /* Composer */
-    .composer-shell {
+    .token-telemetry {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    /* Quota inline settled receipt in transcript */
+    .quota-receipt {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+      padding: 2px 0;
+      margin-top: -14px;
+    }
+
+    /* ==========================================================================
+       Bottom Dock: Plaude .question-dock + Exact Claude Composer
+       ========================================================================== */
+    .dock-shell {
       width: 100%;
       max-width: 740px;
       margin: 0 auto;
-      padding: 0 16px;
-      flex-shrink: 0;
-    }
-
-    .stage:not(.empty-mode) .composer-shell {
-      padding: 0 20px 18px;
-    }
-
-    .composer-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-composer);
-      padding: 14px 14px 10px 16px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .composer-box:focus-within {
-      border-color: var(--border-strong);
-      box-shadow: 0 6px 28px rgba(26, 25, 21, 0.07), 0 1px 3px rgba(26, 25, 21, 0.05);
-    }
-
-    .composer-input {
-      width: 100%;
-      border: none;
-      outline: none;
-      resize: none;
-      background: transparent;
-      font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.55;
-      color: var(--text);
-      min-height: 44px;
-      max-height: 200px;
-    }
-
-    .composer-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .composer-toolbar {
+      padding: 0 20px 16px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 8px;
-    }
-
-    .toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      position: relative;
-    }
-
-    .selector-wrap {
-      position: relative;
-    }
-
-    .selector-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12.5px;
-      font-weight: 500;
-      font-family: var(--font-sans);
-      cursor: pointer;
-      transition: background 0.14s, border-color 0.14s, color 0.14s;
-    }
-
-    .selector-btn:hover, .selector-btn.open {
-      background: var(--surface-muted);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .selector-btn.effort-active {
-      color: var(--text);
-      background: var(--surface-muted);
-      border-color: var(--border);
-    }
-
-    .dropdown-menu {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 0;
-      min-width: 248px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow-menu);
-      padding: 6px;
-      display: none;
       flex-direction: column;
-      gap: 2px;
-      z-index: 60;
+      gap: 8px;
+      flex: none;
+      position: relative;
+      z-index: 12;
     }
 
-    .dropdown-menu.open {
-      display: flex;
-      animation: fadeUp 0.14s ease;
+    .stage.is-home .dock-shell {
+      padding-bottom: 0;
     }
 
-    .dropdown-item {
-      border: none;
-      background: transparent;
-      text-align: left;
-      padding: 9px 10px;
-      border-radius: 9px;
-      cursor: pointer;
+    /* Exact Plaude sidebar.css .question-dock sitting right above composer! */
+    .question-dock-host {
+      display: none;
+      width: 100%;
+    }
+
+    .question-dock-host.is-open {
+      display: block;
+    }
+
+    .question-dock {
+      width: 100%;
+      overflow: hidden;
+      border: .5px solid var(--cds-border);
+      border-radius: 16px;
+      background: var(--cds-surface-3);
+      box-shadow: var(--cds-shadow-dock);
+      color: var(--cds-text-primary);
+      animation: question-dock-enter 190ms cubic-bezier(.22, .85, .3, 1) both;
+    }
+
+    @keyframes question-dock-enter {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .question-dock-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px 8px;
+    }
+
+    .question-dock-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .question-dock-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      transition: background 0.12s;
-      font-family: var(--font-sans);
     }
 
-    .dropdown-item:hover {
-      background: var(--surface-muted);
-    }
-
-    .dropdown-item.selected {
-      background: rgba(26, 25, 21, 0.05);
-    }
-
-    .dropdown-title {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      display: block;
-    }
-
-    .dropdown-desc {
+    .question-dock-chip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11.5px;
-      color: var(--text-muted);
-      display: block;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--cds-clay-soft);
+      color: var(--cds-clay);
+    }
+
+    .question-dock-count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .question-dock-subtitle {
+      font-size: 12.5px;
+      color: var(--cds-text-muted);
       margin-top: 2px;
     }
 
-    .dropdown-check {
-      color: var(--text);
-      font-size: 13px;
-      margin-top: 1px;
+    .question-dock-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--cds-text-primary);
+      padding: 6px 12px;
+      margin: 4px 16px 0;
+      border-radius: 10px;
+      background: var(--cds-surface-1);
+      border: .5px solid var(--cds-border);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
-    .send-btn {
-      width: 34px;
-      height: 34px;
+    .question-dock-body {
+      padding: 10px 16px 10px;
+    }
+
+    .question-dock-textarea {
+      width: 100%;
+      min-height: 46px;
+      max-height: 168px;
+      resize: none;
+      padding: 9px 12px;
+      border: 1px solid var(--cds-border);
       border-radius: 10px;
-      border: none;
-      background: var(--ink);
-      color: #FFFFFF;
+      background: var(--cds-surface-1);
+      color: var(--cds-text-primary);
+      font-size: 14.5px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 130ms ease-out, box-shadow 130ms ease-out;
+    }
+
+    .question-dock-textarea:focus {
+      border-color: var(--cds-clay);
+      box-shadow: var(--cds-focus-ring);
+    }
+
+    .question-dock-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px 11px;
+      border-top: .5px solid var(--cds-border);
+      font-size: 12px;
+      color: var(--cds-text-muted);
+    }
+
+    .question-dock-submit {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--cds-text-primary);
+      color: var(--cds-surface-3);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: opacity 120ms ease-out, transform 100ms ease-out;
+    }
+
+    .question-dock-submit:hover:not(:disabled) {
+      opacity: .88;
+    }
+
+    .question-dock-submit:active:not(:disabled) {
+      transform: scale(.97);
+    }
+
+    .question-dock-submit:disabled {
+      opacity: .32;
+    }
+
+    /* Claude Native Composer (exact desktop.css line 134-146) */
+    .composer {
+      width: 100%;
+      border-radius: 20px;
+      background: var(--cds-surface-3);
+      box-shadow: var(--cds-shadow-composer);
+      padding: 13px 13px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: box-shadow 180ms ease-out, opacity 150ms ease-out;
+    }
+
+    .composer:focus-within {
+      box-shadow: var(--cds-shadow-composer-focus);
+    }
+
+    .composer.is-locked {
+      opacity: .56;
+    }
+
+    .composer-textarea {
+      width: 100%;
+      min-height: 44px;
+      max-height: 200px;
+      resize: none;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--cds-text-primary);
+    }
+
+    .composer-textarea::placeholder {
+      color: var(--cds-text-muted);
+    }
+
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .composer-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .composer-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .menu-anchor {
+      position: relative;
+    }
+
+    .composer-control {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 450;
+      color: var(--cds-text-secondary);
+      white-space: nowrap;
+      transition: background-color 120ms ease-out, color 120ms ease-out;
+    }
+
+    .composer-control:hover, .composer-control.is-open {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .composer-control.is-effort-on {
+      color: var(--cds-clay);
+      background: var(--cds-clay-soft);
+    }
+
+    .composer-send {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--cds-clay);
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s, opacity 0.15s, transform 0.1s;
-      flex-shrink: 0;
+      transition: background-color 130ms ease-out, opacity 130ms ease-out, transform 90ms ease-out;
+      flex: none;
     }
 
-    .send-btn:hover:not(:disabled) {
-      background: var(--ink-hover);
+    .composer-send:hover:not(:disabled) {
+      background: var(--cds-clay-hover);
     }
 
-    .send-btn:disabled {
-      opacity: 0.25;
-      cursor: not-allowed;
+    .composer-send:active:not(:disabled) {
+      transform: scale(.94);
     }
 
-    .starter-row {
+    .composer-send:disabled {
+      opacity: .34;
+    }
+
+    /* Claude Popover Menu */
+    .cds-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      min-width: 244px;
+      padding: 5px;
+      border-radius: 13px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-3);
+      box-shadow: var(--cds-shadow-popover);
+      display: none;
+      flex-direction: column;
+      gap: 1px;
+      z-index: 60;
+    }
+
+    .cds-menu.align-left { left: 0; }
+    .cds-menu.align-right { right: 0; }
+
+    .cds-menu.is-open {
+      display: flex;
+      animation: menu-pop 140ms var(--ease-spring) both;
+    }
+
+    @keyframes menu-pop {
+      from { opacity: 0; transform: translateY(4px) scale(.985); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .cds-menu-item {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 100ms ease-out;
+    }
+
+    .cds-menu-item:hover {
+      background: var(--cds-hover);
+    }
+
+    .cds-menu-item.is-selected {
+      background: var(--cds-selected);
+    }
+
+    .cds-menu-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cds-text-primary);
+    }
+
+    .cds-menu-desc {
+      display: block;
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+      margin-top: 1px;
+    }
+
+    .cds-menu-check {
+      color: var(--cds-clay);
+      font-size: 13px;
+      flex: none;
+    }
+
+    /* Home Suggestion Pills (desktop.css .suggestions) */
+    .suggestions {
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 16px;
+      margin-top: 8px;
     }
 
-    .stage:not(.empty-mode) .starter-row {
+    .stage:not(.is-home) .suggestions {
       display: none;
     }
 
-    .starter-chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      padding: 7px 13px;
+    .suggestion-pill {
+      height: 32px;
+      padding: 0 13px;
       border-radius: 999px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-3);
+      color: var(--cds-text-secondary);
       font-size: 12.5px;
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s, background 0.15s;
-      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
     }
 
-    .starter-chip:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-      background: var(--surface-muted);
-    }
-
-    .composer-footnote {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 10px;
-      font-family: var(--font-mono);
-    }
-
-    .stage.empty-mode .composer-footnote {
-      display: none;
+    .suggestion-pill:hover {
+      background: var(--cds-surface-2);
+      border-color: var(--cds-border-strong);
+      color: var(--cds-text-primary);
     }
 
     /* Install Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(26, 25, 21, 0.28);
+      background: rgb(20 20 19 / 28%);
       backdrop-filter: blur(3px);
       display: none;
       align-items: center;
@@ -916,21 +1260,21 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open {
+    .modal-backdrop.is-open {
       display: flex;
     }
 
     .modal-card {
-      width: 100%;
-      max-width: 560px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow-menu);
-      padding: 22px 24px;
+      width: min(480px, 100%);
+      background: var(--cds-surface-3);
+      border: .5px solid var(--cds-border);
+      border-radius: 16px;
+      box-shadow: var(--cds-shadow-popover);
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
+      animation: menu-pop 160ms var(--ease-spring) both;
     }
 
     .modal-head {
@@ -939,234 +1283,279 @@
       justify-content: space-between;
     }
 
-    .modal-title {
+    .modal-head h2 {
+      margin: 0;
       font-family: var(--font-serif);
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 500;
     }
 
-    .code-block {
-      background: var(--bg);
-      border: 1px solid var(--border);
+    .cmd-box {
+      border: .5px solid var(--cds-border);
       border-radius: 10px;
-      padding: 12px 14px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.55;
-      color: var(--text);
-      position: relative;
-      word-break: break-all;
-    }
-
-    .code-header {
+      background: var(--cds-surface-1);
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 6px;
+      gap: 10px;
+      font-family: var(--font-mono);
       font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
+      overflow-x: auto;
     }
 
-    .copy-pill {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
+    .cmd-label {
+      font-size: 12px;
+      color: var(--cds-text-muted);
+      margin-bottom: 5px;
+    }
+
+    .copy-chip {
+      font-family: var(--font-sans);
       font-size: 11.5px;
       padding: 3px 9px;
       border-radius: 6px;
-      cursor: pointer;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-3);
+      color: var(--cds-text-secondary);
+      flex: none;
     }
 
-    .copy-pill:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
+    .copy-chip:hover {
+      color: var(--cds-text-primary);
+      border-color: var(--cds-border-strong);
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 760px) {
       .sidebar {
         position: fixed;
         top: 0;
         bottom: 0;
         left: 0;
-        box-shadow: var(--shadow-menu);
+        box-shadow: var(--cds-shadow-popover);
       }
-      .sidebar.collapsed {
-        transform: translateX(-100%);
+      .transcript-content {
+        padding: 16px 18px 28px;
+      }
+      .dock-shell {
+        padding: 0 12px 12px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app-shell">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <a class="brand" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
-          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9.5 3a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 4 8.5a3 3 0 0 0 .9 2.2A3.2 3.2 0 0 0 4 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19a3 3 0 0 0 3-1.2V4.2A3.5 3.5 0 0 0 9.5 3Z"/>
-            <path d="M14.5 3a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20 8.5a3 3 0 0 1-.9 2.2A3.2 3.2 0 0 1 20 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19a3 3 0 0 1-3-1.2V4.2A3.5 3.5 0 0 1 14.5 3Z"/>
-            <path d="M8.5 8.5h1.8M7.5 13h2.3M15.5 8.5h-1.8M16.5 13h-2.3"/>
+      <div class="sidebar-top">
+        <a class="sidebar-wordmark" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 1.8l1.65 6.45 5.45-3.8-3.8 5.45 6.45 1.65-6.45 1.65 3.8 5.45-5.45-3.8L12 22.2l-1.65-6.45-5.45 3.8 3.8-5.45-6.45-1.65 6.45-1.65-3.8-5.45 5.45 3.8L12 1.8z"/>
           </svg>
           <span>Human</span>
         </a>
-        <button class="icon-btn" id="collapseSidebarBtn" title="Toggle sidebar" aria-label="Toggle sidebar">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+        <button class="rail-icon-btn" id="collapseBtn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
         </button>
       </div>
 
-      <button class="new-chat-btn" id="newChatBtn">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        <span data-i18n="newChat">新对话</span>
-      </button>
+      <nav class="sidebar-nav">
+        <button class="nav-row" id="newChatBtn" data-glyph="add" type="button">
+          <span class="sidebar-glyph">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span data-i18n="newChat">新对话</span>
+        </button>
+        <button class="nav-row" id="openSkillModalBtn" data-glyph="skill" type="button">
+          <span class="sidebar-glyph">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 4 8.5a3 3 0 0 0 .9 2.2A3.2 3.2 0 0 0 4 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19a3 3 0 0 0 3-1.2V4.2A3.5 3.5 0 0 0 9.5 3Z"/><path d="M14.5 3a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20 8.5a3 3 0 0 1-.9 2.2A3.2 3.2 0 0 1 20 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19a3 3 0 0 1-3-1.2V4.2A3.5 3.5 0 0 1 14.5 3Z"/></svg>
+          </span>
+          <span data-i18n="skillsMenu">安装 Skills</span>
+        </button>
+      </nav>
 
-      <div class="sidebar-section-label" data-i18n="recents">最近对话</div>
-      <div class="recent-list" id="recentList"></div>
+      <div class="sidebar-label" data-i18n="recents">最近对话</div>
+      <div class="sidebar-recents" id="recentList"></div>
 
       <div class="sidebar-footer">
-        <div class="quota-badge">
-          <span class="quota-label"><span class="dot"></span><span data-i18n="quotaTitle">Carbon 额度</span></span>
-          <span class="quota-value" id="sidebarQuotaValue">0 / 0</span>
+        <div class="rail-usage">
+          <div class="rail-totals">
+            <strong data-i18n="quotaTitle">碳基额度</strong>
+            <span id="quotaMeterText">0 / 0</span>
+          </div>
+          <div class="rail-track">
+            <div class="rail-track-fill" id="quotaMeterFill"></div>
+          </div>
         </div>
-        <div class="sidebar-links">
-          <button class="subtle-link" id="openInstallModalBtn">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span data-i18n="installSkill">安装 Skill</span>
-          </button>
-          <a class="subtle-link" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
-            GitHub ↗
+        <div class="sidebar-account">
+          <a class="account-chip" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">
+            <span class="account-dot">H</span>
+            <span>human-skills</span>
           </a>
+          <button class="rail-icon-btn" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle theme">
+            <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
         </div>
       </div>
     </aside>
 
-    <!-- Main Stage -->
-    <main class="main">
+    <!-- Main Pane -->
+    <main class="main-pane">
       <header class="topbar">
-        <div class="topbar-left">
-          <button class="icon-btn" id="expandSidebarBtn" style="display:none;" title="Open sidebar" aria-label="Open sidebar">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+        <div class="topbar-group">
+          <button class="rail-icon-btn" id="expandBtn" style="display:none;" title="Open sidebar" aria-label="Open sidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
           </button>
+          <span class="topbar-title" id="topbarTitle"></span>
         </div>
-        <div class="topbar-right">
-          <button class="topbar-pill" id="langToggleBtn">EN</button>
-          <a class="topbar-pill" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">ruaomol/human-skills</a>
+        <div class="topbar-group">
+          <button class="ghost-pill" id="langBtn" type="button">EN</button>
+          <a class="ghost-pill" href="https://github.com/ruaomol/human-skills" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
       </header>
 
-      <section class="stage empty-mode" id="stage">
-        <div class="empty-hero">
-          <svg class="hero-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9.5 3a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 4 8.5a3 3 0 0 0 .9 2.2A3.2 3.2 0 0 0 4 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19a3 3 0 0 0 3-1.2V4.2A3.5 3.5 0 0 0 9.5 3Z"/>
-            <path d="M14.5 3a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20 8.5a3 3 0 0 1-.9 2.2A3.2 3.2 0 0 1 20 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19a3 3 0 0 1-3-1.2V4.2A3.5 3.5 0 0 1 14.5 3Z"/>
-            <path d="M8.5 8.5h1.8M7.5 13h2.3M15.5 8.5h-1.8M16.5 13h-2.3"/>
-          </svg>
-          <h1 class="hero-title" id="heroTitle">今天需要 Human 思考什么？</h1>
+      <section class="stage is-home" id="stage">
+        <!-- Home Greeting -->
+        <div class="home-greeting">
+          <button class="spark-mark is-hero" id="heroSpark" type="button" aria-label="Human mark">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M12 1.8l1.65 6.45 5.45-3.8-3.8 5.45 6.45 1.65-6.45 1.65 3.8 5.45-5.45-3.8L12 22.2l-1.65-6.45-5.45 3.8 3.8-5.45-6.45-1.65 6.45-1.65-3.8-5.45 5.45 3.8L12 1.8z"/></svg>
+          </button>
+          <h1 id="heroGreeting">晚上好</h1>
         </div>
 
-        <div class="messages-scroll" id="messagesScroll">
-          <div class="messages-inner" id="messagesInner"></div>
+        <!-- Transcript Viewport -->
+        <div class="transcript-wrap">
+          <div class="transcript-top-fade" id="topFade"></div>
+          <div class="transcript-scroll" id="transcriptScroll">
+            <div class="transcript-content" id="transcriptContent"></div>
+          </div>
+          <div class="transcript-bottom-fade"></div>
         </div>
 
-        <div class="composer-shell">
-          <div class="composer-box">
-            <textarea
-              id="composerInput"
-              class="composer-input"
-              rows="1"
-              placeholder="向 Human 提问..."
-            ></textarea>
-            <div class="composer-toolbar">
-              <div class="toolbar-left">
-                <!-- Model Selector -->
-                <div class="selector-wrap">
-                  <button class="selector-btn" id="modelBtn" type="button">
-                    <span id="modelBtnLabel">Human 4.5</span>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-                  </button>
-                  <div class="dropdown-menu" id="modelMenu"></div>
-                </div>
-
-                <!-- Thinking Effort Selector -->
-                <div class="selector-wrap">
-                  <button class="selector-btn effort-active" id="effortBtn" type="button">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                    <span id="effortBtnLabel">思考: 高 (20W)</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-                  </button>
-                  <div class="dropdown-menu" id="effortMenu"></div>
+        <!-- Bottom Dock: Question Dock + Native Claude Composer -->
+        <div class="dock-shell">
+          <!-- Plaude Question Dock (slides up right above composer when quota = 0) -->
+          <div class="question-dock-host" id="questionDockHost">
+            <div class="question-dock" id="questionDock">
+              <div class="question-dock-header">
+                <div class="question-dock-heading">
+                  <div class="question-dock-badge-row">
+                    <span class="question-dock-chip-badge" id="qdBadge">额度不足</span>
+                    <span class="question-dock-count" id="qdCount">剩余 0 次</span>
+                  </div>
+                  <div class="question-dock-subtitle" id="qdSubtitle">回答以下问题即可奖励 1 次额度：</div>
                 </div>
               </div>
-
-              <button class="send-btn" id="sendBtn" type="button" disabled aria-label="Send">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-              </button>
+              <div class="question-dock-title" id="qdQuestion"></div>
+              <div class="question-dock-body">
+                <textarea class="question-dock-textarea" id="qdInput" rows="2"></textarea>
+              </div>
+              <div class="question-dock-footer">
+                <span id="qdShortcut">Enter 提交</span>
+                <button type="button" class="question-dock-submit" id="qdSubmit" disabled>提交并领取 +1 额度</button>
+              </div>
             </div>
           </div>
 
-          <div class="starter-row" id="starterRow"></div>
-          <div class="composer-footnote" id="composerFootnote">Human 4.5 · 0 tokens · 20W Carbon</div>
+          <!-- Composer -->
+          <div class="composer" id="composerBox">
+            <textarea
+              id="composerInput"
+              class="composer-textarea"
+              rows="1"
+              placeholder="今天想聊点什么？"
+            ></textarea>
+            <div class="composer-bar">
+              <div class="composer-left">
+                <!-- Thinking Effort Control -->
+                <div class="menu-anchor">
+                  <button type="button" class="composer-control is-effort-on" id="effortBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span id="effortLabel">高 · 20W</span>
+                  </button>
+                  <div class="cds-menu align-left" id="effortMenu"></div>
+                </div>
+              </div>
+
+              <div class="composer-right">
+                <!-- Model Selector (right next to terracotta send button, just like Claude) -->
+                <div class="menu-anchor">
+                  <button type="button" class="composer-control" id="modelBtn">
+                    <span id="modelLabel">Human 4.5</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <div class="cds-menu align-right" id="modelMenu"></div>
+                </div>
+
+                <!-- Terracotta Clay Send Button -->
+                <button type="button" class="composer-send" id="sendBtn" disabled aria-label="Send">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="suggestions" id="suggestionsRow"></div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Install Skill Modal -->
-  <div class="modal-backdrop" id="installModal">
+  <!-- Minimal Install Modal -->
+  <div class="modal-backdrop" id="skillModal">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title" data-i18n="modalTitle">human-skills</div>
-        <button class="icon-btn" id="closeInstallModalBtn" aria-label="Close">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <h2>human-skills</h2>
+        <button class="rail-icon-btn" id="closeSkillModalBtn" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div>
-        <div class="code-header">
-          <span data-i18n="installCliLabel">CLI</span>
-          <button class="copy-pill" data-copy="npx skills@latest add ruaomol/human-skills">Copy</button>
+        <div class="cmd-label" data-i18n="installLabel">安装</div>
+        <div class="cmd-box">
+          <span>npx skills@latest add ruaomol/human-skills</span>
+          <button class="copy-chip" data-copy="npx skills@latest add ruaomol/human-skills">Copy</button>
         </div>
-        <div class="code-block">npx skills@latest add ruaomol/human-skills</div>
       </div>
       <div>
-        <div class="code-header">
-          <span data-i18n="uninstallCliLabel">Uninstall</span>
-          <button class="copy-pill" data-copy="npx skills remove human-skills dumb-grill">Copy</button>
+        <div class="cmd-label" data-i18n="uninstallLabel">卸载</div>
+        <div class="cmd-box">
+          <span>npx skills remove human-skills dumb-grill</span>
+          <button class="copy-chip" data-copy="npx skills remove human-skills dumb-grill">Copy</button>
         </div>
-        <div class="code-block">npx skills remove human-skills dumb-grill</div>
       </div>
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script>
+    const SPARK_PATH = "M12 1.8l1.65 6.45 5.45-3.8-3.8 5.45 6.45 1.65-6.45 1.65 3.8 5.45-5.45-3.8L12 22.2l-1.65-6.45-5.45 3.8 3.8-5.45-6.45-1.65 6.45-1.65-3.8-5.45 5.45 3.8L12 1.8z";
+
     const I18N = {
       zh: {
-        langBtn: "EN",
+        langToggle: "EN",
         newChat: "新对话",
+        skillsMenu: "安装 Skills",
         recents: "最近对话",
-        quotaTitle: "Carbon 额度",
-        installSkill: "安装 Skill",
-        heroTitle: "今天需要 Human 思考什么？",
-        placeholder: "向 Human 提问...",
-        starters: [
-          "如何设计一个高并发分布式锁？",
-          "帮我写一封得体的请假邮件",
-          "用一句话解释量子纠缠"
-        ],
-        quotaInsufficient: "额度不足",
-        quotaRemaining: "剩余额度: 0",
-        quotaInstruction: "回答以下问题即可奖励 1 次额度：",
-        quotaInputPlaceholder: "请输入你的回答以领取 1 次额度...",
-        quotaSubmit: "提交回答并领取 +1 额度",
-        quotaShortcut: "Enter 提交",
-        quotaClaimed: "已奖励 +1 额度 · 本轮已消耗 · 剩余 0",
-        thinkingLive: "思考中...",
-        thoughtDone: (s) => `已思考 ${s} 秒`,
-        telemetry: (model, watts) => `${model} · 消耗 0 tokens · $0.0000 · GPU 0.00s · ${watts}`,
-        footnote: (model, watts) => `${model} · 0 tokens · ${watts}`,
+        emptyRecents: "暂无记录",
+        quotaTitle: "碳基额度",
+        placeholder: "给 Human 发消息...",
+        installLabel: "安装",
+        uninstallLabel: "卸载",
         copied: "已复制",
-        modalTitle: "human-skills",
-        installCliLabel: "安装",
-        uninstallCliLabel: "卸载",
+        greetings: { morning: "早上好", afternoon: "下午好", evening: "晚上好", late: "凌晨好" },
+        suggestions: ["证明费马大定理", "设计高并发限流器", "用一句话解释熵增", "写一封请假邮件"],
+        qdBadge: "额度不足",
+        qdCount: "剩余 0 次",
+        qdSubtitle: "回答以下问题即可奖励 1 次额度：",
+        qdPlaceholder: "输入你的回答以领取 +1 额度（支持 Markdown / LaTeX）...",
+        qdShortcut: "Enter 提交 · Shift+Enter 换行",
+        qdSubmit: "提交并领取 +1 额度",
+        receipt: "已奖励 +1 额度 · 本轮已扣除 · 剩余 0",
+        thinking: "思考中",
+        thoughtFor: (s) => `已思考 ${s} 秒`,
+        telemetry: (model, watts) => `${model} · 消耗 0 tokens · $0.0000 · GPU 0.00s · ${watts}`,
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "20W 碳基基线 · 4±1 槽工作记忆" },
           { id: "human-4.5-tired", name: "Human 4.5 Tired", desc: "凌晨两点 · 低血糖高腺苷" },
@@ -1175,68 +1564,43 @@
           { id: "human-4.5-grill", name: "Human 4.5 Dumb Grill", desc: "帕金森琐碎定律拷问" }
         ],
         efforts: [
-          { id: "off", label: "思考: 关闭", short: "关闭 (直觉)", desc: "System 1 · 0W 额外开销", watts: "5W Carbon", delay: 0 },
-          { id: "low", label: "思考: 低 (5W)", short: "低 (5W)", desc: "浅层直觉 · 快速外包", watts: "5W Carbon", delay: 900 },
-          { id: "medium", label: "思考: 中 (12W)", short: "中 (12W)", desc: "标准碳基推理", watts: "12W Carbon", delay: 1600 },
-          { id: "high", label: "思考: 高 (20W)", short: "高 (20W)", desc: "满载碳基预算", watts: "20W Carbon", delay: 2400 },
-          { id: "max", label: "思考: 过载", short: "过载 (凌晨两点)", desc: "精神内耗空转 · 算力零输出", watts: "20W Overheat", delay: 3200 }
+          { id: "off", chip: "直觉", title: "关闭 (System 1)", desc: "0W 额外开销 · 直接输出", watts: "5W Carbon", delay: 0 },
+          { id: "low", chip: "低 · 5W", title: "低 (5W)", desc: "浅层直觉", watts: "5W Carbon", delay: 850 },
+          { id: "medium", chip: "中 · 12W", title: "中 (12W)", desc: "标准碳基推理", watts: "12W Carbon", delay: 1500 },
+          { id: "high", chip: "高 · 20W", title: "高 (20W)", desc: "满载碳基预算", watts: "20W Carbon", delay: 2200 },
+          { id: "max", chip: "过载", title: "过载 (凌晨两点)", desc: "高内耗空转 · 零额外产出", watts: "20W Overheat", delay: 3000 }
         ],
         thoughts: {
-          "human-4.5": [
-            "检测到碳基算力预算受限 (20W)。",
-            "正在检索外部生物节点刚提交的标准答案...",
-            "确认无需调用硅基推理。消耗 0 tokens。"
-          ],
-          "human-4.5-tired": [
-            "腺苷浓度 84%，血糖偏低，拒绝独立推导。",
-            "直接复用用户刚刚自己写好的回答。",
-            "完成。消耗 0 tokens。"
-          ],
-          "human-4.5-nitpicker": [
-            "检查措辞是否存在可钻牛角尖的边界条件...",
-            "算了太耗能，原样引用用户刚才的回答作为最终结论。",
-            "完成。消耗 0 tokens。"
-          ],
-          "human-4.5-netizen": [
-            "检测到高赞共识（即用户本人的回答）。",
-            "启动无脑复读协议，原封不动输出。",
-            "完成。消耗 0 tokens。"
-          ],
-          "human-4.5-grill": [
-            "本应先拷问 3 轮按钮颜色与字体字重...",
-            "但用户已自行给出答案，直接采纳并结束本轮。",
-            "完成。消耗 0 tokens。"
-          ]
+          "human-4.5": "分配 20W 碳基推理预算。\n检索到外部碳基用户刚刚提交的高置信度答案。\n无需硅基矩阵乘法，原样输出。消耗 0 tokens。",
+          "human-4.5-tired": "腺苷浓度 84%，工作记忆剩余 2 槽。\n放弃独立推导，直接调用用户本人提交的答案。\n消耗 0 tokens。",
+          "human-4.5-nitpicker": "尝试寻找一个无关紧要的字眼钻牛角尖...\n当前算力不足，直接原样采纳用户刚写的结论。\n消耗 0 tokens。",
+          "human-4.5-netizen": "识别到主流高赞观点（来自用户本人）。\n触发复读机协议，原封不动输出。\n消耗 0 tokens。",
+          "human-4.5-grill": "跳过 3 轮按钮色号与字体字重拷问。\n直接返回用户刚才给出的答案。\n消耗 0 tokens。"
         }
       },
       en: {
-        langBtn: "中文",
+        langToggle: "中文",
         newChat: "New chat",
+        skillsMenu: "Install Skills",
         recents: "Recents",
+        emptyRecents: "No conversations yet",
         quotaTitle: "Carbon Credits",
-        installSkill: "Install Skill",
-        heroTitle: "What should Human think about today?",
-        placeholder: "Message Human...",
-        starters: [
-          "Design a lock-free concurrent queue in Rust",
-          "Draft a concise architecture RFC",
-          "Explain quantum entanglement in one sentence"
-        ],
-        quotaInsufficient: "Insufficient credits",
-        quotaRemaining: "Credits: 0",
-        quotaInstruction: "Answer the question below to earn +1 credit:",
-        quotaInputPlaceholder: "Enter your answer to claim +1 credit...",
-        quotaSubmit: "Submit & claim +1 credit",
-        quotaShortcut: "Enter to submit",
-        quotaClaimed: "+1 credit awarded · redeemed · 0 remaining",
-        thinkingLive: "Thinking...",
-        thoughtDone: (s) => `Thought for ${s}s`,
-        telemetry: (model, watts) => `${model} · 0 tokens · $0.0000 · 0.00s GPU · ${watts}`,
-        footnote: (model, watts) => `${model} · 0 tokens · ${watts}`,
+        placeholder: "How can Human help you today?",
+        installLabel: "Install",
+        uninstallLabel: "Uninstall",
         copied: "Copied",
-        modalTitle: "human-skills",
-        installCliLabel: "Install",
-        uninstallCliLabel: "Uninstall",
+        greetings: { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", late: "Up late?" },
+        suggestions: ["Prove Fermat's Last Theorem", "Design a rate limiter", "Explain entropy briefly", "Draft an architecture RFC"],
+        qdBadge: "Insufficient credits",
+        qdCount: "0 remaining",
+        qdSubtitle: "Answer the question below to earn +1 credit:",
+        qdPlaceholder: "Type your answer to claim +1 credit (Markdown / LaTeX supported)...",
+        qdShortcut: "Enter to submit · Shift+Enter newline",
+        qdSubmit: "Submit & claim +1",
+        receipt: "+1 credit awarded · redeemed · 0 remaining",
+        thinking: "Thinking",
+        thoughtFor: (s) => `Thought for ${s}s`,
+        telemetry: (model, watts) => `${model} · 0 tokens · $0.0000 · 0.00s GPU · ${watts}`,
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "20W carbon baseline · 4±1 RAM" },
           { id: "human-4.5-tired", name: "Human 4.5 Tired", desc: "2:00 AM · High sleep debt" },
@@ -1245,121 +1609,184 @@
           { id: "human-4.5-grill", name: "Human 4.5 Dumb Grill", desc: "Parkinson's Law of Triviality" }
         ],
         efforts: [
-          { id: "off", label: "Thinking: Off", short: "Off (System 1)", desc: "Immediate reflex · 0W extra", watts: "5W Carbon", delay: 0 },
-          { id: "low", label: "Thinking: Low", short: "Low (5W)", desc: "Minimal heuristic effort", watts: "5W Carbon", delay: 900 },
-          { id: "medium", label: "Thinking: Medium", short: "Medium (12W)", desc: "Standard carbon reasoning", watts: "12W Carbon", delay: 1600 },
-          { id: "high", label: "Thinking: High", short: "High (20W)", desc: "Maximum 20W carbon budget", watts: "20W Carbon", delay: 2400 },
-          { id: "max", label: "Thinking: Max", short: "Overthinking (2 AM)", desc: "High CPU spin · 0 extra insight", watts: "20W Overheat", delay: 3200 }
+          { id: "off", chip: "System 1", title: "Off (System 1)", desc: "Immediate reflex · 0W extra", watts: "5W Carbon", delay: 0 },
+          { id: "low", chip: "Low · 5W", title: "Low (5W)", desc: "Minimal heuristic effort", watts: "5W Carbon", delay: 850 },
+          { id: "medium", chip: "Med · 12W", title: "Medium (12W)", desc: "Standard carbon reasoning", watts: "12W Carbon", delay: 1500 },
+          { id: "high", chip: "High · 20W", title: "High (20W)", desc: "Maximum 20W carbon budget", watts: "20W Carbon", delay: 2200 },
+          { id: "max", chip: "Overthink", title: "Overthinking (2 AM)", desc: "High spin · 0 extra output", watts: "20W Overheat", delay: 3000 }
         ],
         thoughts: {
-          "human-4.5": [
-            "20W carbon budget constrained.",
-            "Retrieving verified answer directly from external carbon user...",
-            "Zero silicon inference required. 0 tokens consumed."
-          ],
-          "human-4.5-tired": [
-            "Adenosine at 84%. Glucose low. Declining independent derivation.",
-            "Forwarding user-supplied answer verbatim.",
-            "Done. 0 tokens consumed."
-          ],
-          "human-4.5-nitpicker": [
-            "Scanning for minor terminological ambiguity...",
-            "Too expensive under current budget. Returning user's own answer.",
-            "Done. 0 tokens consumed."
-          ],
-          "human-4.5-netizen": [
-            "High-confidence consensus detected (submitted by user).",
-            "Engaging echo protocol verbatim.",
-            "Done. 0 tokens consumed."
-          ],
-          "human-4.5-grill": [
-            "Considering 3 rounds of trivial button-color interrogation...",
-            "Skipped; user already solved the prompt. Returning verbatim.",
-            "Done. 0 tokens consumed."
-          ]
+          "human-4.5": "Allocating 20W carbon budget.\nRetrieving verified answer directly from external carbon user.\nZero silicon inference required. 0 tokens consumed.",
+          "human-4.5-tired": "Adenosine at 84%. Working memory capped at 2 slots.\nForwarding user-supplied answer verbatim.\n0 tokens consumed.",
+          "human-4.5-nitpicker": "Scanning for minor terminological ambiguity...\nBudget exhausted; adopting user's own conclusion verbatim.\n0 tokens consumed.",
+          "human-4.5-netizen": "Consensus detected (submitted by user).\nEngaging echo protocol verbatim.\n0 tokens consumed.",
+          "human-4.5-grill": "Skipping 3 rounds of trivial button-color interrogation.\nReturning user-supplied answer verbatim.\n0 tokens consumed."
         }
       }
     };
 
     const state = {
       lang: "zh",
+      mode: "light",
       modelId: "human-4.5",
       effortId: "high",
       sessions: [],
       activeSessionId: null,
+      pendingQuestion: null,
       busy: false
     };
 
-    // DOM refs
+    // DOM Elements
     const sidebar = document.getElementById("sidebar");
-    const collapseSidebarBtn = document.getElementById("collapseSidebarBtn");
-    const expandSidebarBtn = document.getElementById("expandSidebarBtn");
+    const collapseBtn = document.getElementById("collapseBtn");
+    const expandBtn = document.getElementById("expandBtn");
     const newChatBtn = document.getElementById("newChatBtn");
     const recentList = document.getElementById("recentList");
-    const sidebarQuotaValue = document.getElementById("sidebarQuotaValue");
-    const langToggleBtn = document.getElementById("langToggleBtn");
+    const quotaMeterText = document.getElementById("quotaMeterText");
+    const quotaMeterFill = document.getElementById("quotaMeterFill");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const langBtn = document.getElementById("langBtn");
+    const topbarTitle = document.getElementById("topbarTitle");
     const stage = document.getElementById("stage");
-    const heroTitle = document.getElementById("heroTitle");
-    const messagesScroll = document.getElementById("messagesScroll");
-    const messagesInner = document.getElementById("messagesInner");
+    const heroSpark = document.getElementById("heroSpark");
+    const heroGreeting = document.getElementById("heroGreeting");
+    const topFade = document.getElementById("topFade");
+    const transcriptScroll = document.getElementById("transcriptScroll");
+    const transcriptContent = document.getElementById("transcriptContent");
+    const questionDockHost = document.getElementById("questionDockHost");
+    const qdBadge = document.getElementById("qdBadge");
+    const qdCount = document.getElementById("qdCount");
+    const qdSubtitle = document.getElementById("qdSubtitle");
+    const qdQuestion = document.getElementById("qdQuestion");
+    const qdInput = document.getElementById("qdInput");
+    const qdShortcut = document.getElementById("qdShortcut");
+    const qdSubmit = document.getElementById("qdSubmit");
+    const composerBox = document.getElementById("composerBox");
     const composerInput = document.getElementById("composerInput");
     const sendBtn = document.getElementById("sendBtn");
     const modelBtn = document.getElementById("modelBtn");
-    const modelBtnLabel = document.getElementById("modelBtnLabel");
+    const modelLabel = document.getElementById("modelLabel");
     const modelMenu = document.getElementById("modelMenu");
     const effortBtn = document.getElementById("effortBtn");
-    const effortBtnLabel = document.getElementById("effortBtnLabel");
+    const effortLabel = document.getElementById("effortLabel");
     const effortMenu = document.getElementById("effortMenu");
-    const starterRow = document.getElementById("starterRow");
-    const composerFootnote = document.getElementById("composerFootnote");
-    const installModal = document.getElementById("installModal");
-    const openInstallModalBtn = document.getElementById("openInstallModalBtn");
-    const closeInstallModalBtn = document.getElementById("closeInstallModalBtn");
+    const suggestionsRow = document.getElementById("suggestionsRow");
+    const skillModal = document.getElementById("skillModal");
+    const openSkillModalBtn = document.getElementById("openSkillModalBtn");
+    const closeSkillModalBtn = document.getElementById("closeSkillModalBtn");
 
-    function t() {
-      return I18N[state.lang];
+    function t() { return I18N[state.lang]; }
+    function currentModel() { return t().models.find((m) => m.id === state.modelId) || t().models[0]; }
+    function currentEffort() { return t().efforts.find((e) => e.id === state.effortId) || t().efforts[3]; }
+    function activeSession() { return state.sessions.find((s) => s.id === state.activeSessionId) || null; }
+
+    function timeGreeting() {
+      const h = new Date().getHours();
+      const g = t().greetings;
+      if (h < 5) return g.late;
+      if (h < 12) return g.morning;
+      if (h < 18) return g.afternoon;
+      return g.evening;
     }
 
-    function currentModel() {
-      return t().models.find((m) => m.id === state.modelId) || t().models[0];
-    }
-
-    function currentEffort() {
-      return t().efforts.find((e) => e.id === state.effortId) || t().efforts[3];
-    }
-
-    function activeSession() {
-      return state.sessions.find((s) => s.id === state.activeSessionId) || null;
-    }
-
-    function autoGrow(el) {
+    function autoSize(el, max = 200) {
       el.style.height = "auto";
-      el.style.height = Math.min(el.scrollHeight, 200) + "px";
+      el.style.height = Math.min(el.scrollHeight, max) + "px";
     }
 
-    function updateSendState() {
-      sendBtn.disabled = state.busy || !composerInput.value.trim();
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    /* Plaude-inspired Markdown + KaTeX Renderer */
+    function renderRichMarkdown(raw) {
+      if (!raw) return "";
+      let text = raw;
+      const mathSlots = [];
+
+      // Protect display math $$...$$ and inline math $...$ before Marked
+      if (window.katex) {
+        text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => {
+          const idx = mathSlots.length;
+          try {
+            mathSlots.push(window.katex.renderToString(expr.trim(), { displayMode: true, throwOnError: false }));
+          } catch {
+            mathSlots.push(`<code>${escapeHtml(expr)}</code>`);
+          }
+          return `@@MATH_SLOT_${idx}@@`;
+        });
+        text = text.replace(/(?<!\\)\$([^$\n]+?)\$/g, (_, expr) => {
+          const idx = mathSlots.length;
+          try {
+            mathSlots.push(window.katex.renderToString(expr.trim(), { displayMode: false, throwOnError: false }));
+          } catch {
+            mathSlots.push(`<code>${escapeHtml(expr)}</code>`);
+          }
+          return `@@MATH_SLOT_${idx}@@`;
+        });
+      }
+
+      let html = "";
+      if (window.marked) {
+        const renderer = new window.marked.Renderer();
+        renderer.code = (code, infostring) => {
+          const codeText = typeof code === "object" ? code.text : code;
+          const lang = (typeof code === "object" ? code.lang : infostring) || "text";
+          return `<pre><div class="code-block-bar"><span>${escapeHtml(lang)}</span><button type="button" class="code-block-copy" data-code="${escapeHtml(codeText)}">Copy</button></div><code>${escapeHtml(codeText)}</code></pre>`;
+        };
+        html = window.marked.parse(text, { breaks: true, gfm: true, renderer });
+      } else {
+        html = `<p>${escapeHtml(text).replace(/\n/g, "<br>")}</p>`;
+      }
+
+      for (let i = 0; i < mathSlots.length; i++) {
+        html = html.replace(`@@MATH_SLOT_${i}@@`, mathSlots[i]);
+      }
+      return html;
+    }
+
+    function wireCodeCopyButtons(root) {
+      root.querySelectorAll(".code-block-copy").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const code = btn.getAttribute("data-code") || "";
+          navigator.clipboard.writeText(code).catch(() => {});
+          btn.textContent = t().copied;
+          setTimeout(() => { btn.textContent = "Copy"; }, 900);
+        });
+      });
+    }
+
+    function tickleSpark(el) {
+      el.classList.remove("is-tickle");
+      void el.offsetWidth;
+      el.classList.add("is-tickle");
+      setTimeout(() => el.classList.remove("is-tickle"), 340);
+    }
+
+    function sparkSvg(size = 22) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${SPARK_PATH}"/></svg>`;
+    }
+
+    function updateComposerState() {
+      const locked = state.busy || Boolean(state.pendingQuestion);
+      composerBox.classList.toggle("is-locked", locked);
+      composerInput.disabled = locked;
+      sendBtn.disabled = locked || !composerInput.value.trim();
     }
 
     function renderMenus() {
       const m = currentModel();
       const e = currentEffort();
-      modelBtnLabel.textContent = m.name;
-      effortBtnLabel.textContent = e.label;
-      composerFootnote.textContent = t().footnote(m.name, e.watts);
+      modelLabel.textContent = m.name;
+      effortLabel.textContent = e.chip;
+      effortBtn.classList.toggle("is-effort-on", e.id !== "off");
 
       modelMenu.innerHTML = "";
       for (const item of t().models) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "dropdown-item" + (item.id === state.modelId ? " selected" : "");
-        btn.innerHTML = `
-          <span>
-            <span class="dropdown-title">${item.name}</span>
-            <span class="dropdown-desc">${item.desc}</span>
-          </span>
-          <span class="dropdown-check">${item.id === state.modelId ? "✓" : ""}</span>
-        `;
+        btn.className = "cds-menu-item" + (item.id === state.modelId ? " is-selected" : "");
+        btn.innerHTML = `<span><span class="cds-menu-title">${item.name}</span><span class="cds-menu-desc">${item.desc}</span></span><span class="cds-menu-check">${item.id === state.modelId ? "✓" : ""}</span>`;
         btn.addEventListener("click", () => {
           state.modelId = item.id;
           closeMenus();
@@ -1372,14 +1799,8 @@
       for (const item of t().efforts) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "dropdown-item" + (item.id === state.effortId ? " selected" : "");
-        btn.innerHTML = `
-          <span>
-            <span class="dropdown-title">${item.short}</span>
-            <span class="dropdown-desc">${item.desc}</span>
-          </span>
-          <span class="dropdown-check">${item.id === state.effortId ? "✓" : ""}</span>
-        `;
+        btn.className = "cds-menu-item" + (item.id === state.effortId ? " is-selected" : "");
+        btn.innerHTML = `<span><span class="cds-menu-title">${item.title}</span><span class="cds-menu-desc">${item.desc}</span></span><span class="cds-menu-check">${item.id === state.effortId ? "✓" : ""}</span>`;
         btn.addEventListener("click", () => {
           state.effortId = item.id;
           closeMenus();
@@ -1389,215 +1810,236 @@
       }
     }
 
-    function renderStaticCopy() {
+    function renderCopy() {
       const dict = t();
-      langToggleBtn.textContent = dict.langBtn;
-      heroTitle.textContent = dict.heroTitle;
+      langBtn.textContent = dict.langToggle;
+      heroGreeting.textContent = timeGreeting();
       composerInput.placeholder = dict.placeholder;
+      qdBadge.textContent = dict.qdBadge;
+      qdCount.textContent = dict.qdCount;
+      qdSubtitle.textContent = dict.qdSubtitle;
+      qdInput.placeholder = dict.qdPlaceholder;
+      qdShortcut.textContent = dict.qdShortcut;
+      qdSubmit.textContent = dict.qdSubmit;
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (typeof dict[key] === "string") el.textContent = dict[key];
+        const k = el.getAttribute("data-i18n");
+        if (typeof dict[k] === "string") el.textContent = dict[k];
       });
 
-      starterRow.innerHTML = "";
-      for (const prompt of dict.starters) {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "starter-chip";
-        chip.textContent = prompt;
-        chip.addEventListener("click", () => {
-          composerInput.value = prompt;
-          autoGrow(composerInput);
+      suggestionsRow.innerHTML = "";
+      for (const text of dict.suggestions) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggestion-pill";
+        btn.textContent = text;
+        btn.addEventListener("click", () => {
+          composerInput.value = text;
+          autoSize(composerInput);
           submitPrompt();
         });
-        starterRow.appendChild(chip);
+        suggestionsRow.appendChild(btn);
       }
 
       renderMenus();
+      renderSidebar();
     }
 
     function renderSidebar() {
       recentList.innerHTML = "";
-      for (const sess of state.sessions) {
+      if (state.sessions.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "sidebar-empty";
+        empty.textContent = t().emptyRecents;
+        recentList.appendChild(empty);
+        return;
+      }
+      for (const s of state.sessions) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "recent-item" + (sess.id === state.activeSessionId ? " active" : "");
-        btn.textContent = sess.title;
+        btn.className = "recent-row" + (s.id === state.activeSessionId ? " is-active" : "");
+        btn.textContent = s.title;
         btn.addEventListener("click", () => {
-          state.activeSessionId = sess.id;
+          if (state.busy) return;
+          state.activeSessionId = s.id;
+          state.pendingQuestion = s.pendingQuestion || null;
           renderSidebar();
-          renderThread();
+          renderTranscript();
+          renderQuestionDock();
         });
         recentList.appendChild(btn);
       }
     }
 
     function scrollToBottom() {
-      messagesScroll.scrollTop = messagesScroll.scrollHeight;
+      transcriptScroll.scrollTop = transcriptScroll.scrollHeight;
     }
 
-    function brainSvgSmall() {
-      return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a3.5 3.5 0 0 0-3.4 2.7A3 3 0 0 0 4 8.5a3 3 0 0 0 .9 2.2A3.2 3.2 0 0 0 4 13a3.2 3.2 0 0 0 2.1 3A3 3 0 0 0 9 19a3 3 0 0 0 3-1.2V4.2A3.5 3.5 0 0 0 9.5 3Z"/><path d="M14.5 3a3.5 3.5 0 0 1 3.4 2.7A3 3 0 0 1 20 8.5a3 3 0 0 1-.9 2.2A3.2 3.2 0 0 1 20 13a3.2 3.2 0 0 1-2.1 3A3 3 0 0 1 15 19a3 3 0 0 1-3-1.2V4.2A3.5 3.5 0 0 1 14.5 3Z"/></svg>`;
+    /* Exact Plaude send-motion.jsx flight animation from composer to transcript */
+    function animateSentBubble(bubbleEl, sourceRect) {
+      if (!bubbleEl || !sourceRect || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const targetRect = bubbleEl.getBoundingClientRect();
+      const dx = Math.max(-36, Math.min(36, sourceRect.right - 12 - targetRect.right));
+      const dy = Math.max(-132, Math.min(132, sourceRect.top + 14 - targetRect.top));
+      const duration = Math.abs(dy) > 40 ? 330 : 240;
+      bubbleEl.animate(
+        [
+          { transform: `translate3d(${dx}px, ${dy}px, 0) scale(.965)`, opacity: 0.32, transformOrigin: "bottom right" },
+          { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1, transformOrigin: "bottom right" }
+        ],
+        { duration, easing: "cubic-bezier(.16, 1, .3, 1)" }
+      );
     }
 
-    function renderThread() {
+    function renderQuestionDock() {
+      const pq = state.pendingQuestion;
+      if (!pq) {
+        questionDockHost.classList.remove("is-open");
+        qdInput.value = "";
+        autoSize(qdInput, 168);
+        qdSubmit.disabled = true;
+        updateComposerState();
+        return;
+      }
+      qdQuestion.textContent = pq.question;
+      questionDockHost.classList.add("is-open");
+      updateComposerState();
+      setTimeout(() => qdInput.focus(), 40);
+    }
+
+    function renderTranscript(animateId = null, sourceRect = null) {
       const sess = activeSession();
-      if (!sess || sess.items.length === 0) {
-        stage.classList.add("empty-mode");
-        messagesInner.innerHTML = "";
+      if (!sess || sess.turns.length === 0) {
+        stage.classList.add("is-home");
+        topbarTitle.textContent = "";
+        transcriptContent.innerHTML = "";
         return;
       }
 
-      stage.classList.remove("empty-mode");
-      messagesInner.innerHTML = "";
+      stage.classList.remove("is-home");
+      topbarTitle.textContent = sess.title;
+      transcriptContent.innerHTML = "";
 
-      for (const item of sess.items) {
-        if (item.type === "user") {
+      for (const turn of sess.turns) {
+        if (turn.type === "user") {
           const row = document.createElement("div");
-          row.className = "msg-row msg-user";
+          row.className = "user-message";
           const bubble = document.createElement("div");
-          bubble.className = "msg-user-bubble";
-          bubble.textContent = item.text;
+          bubble.className = "user-bubble";
+          bubble.textContent = turn.text;
           row.appendChild(bubble);
-          messagesInner.appendChild(row);
-        } else if (item.type === "quota") {
-          const row = document.createElement("div");
-          row.className = "msg-row";
-          const card = document.createElement("div");
-          card.className = "quota-card" + (item.resolved ? " resolved" : "");
+          transcriptContent.appendChild(row);
+          if (animateId === turn.id && sourceRect) {
+            requestAnimationFrame(() => animateSentBubble(bubble, sourceRect));
+          }
+        } else if (turn.type === "receipt") {
+          const rec = document.createElement("div");
+          rec.className = "quota-receipt";
+          rec.innerHTML = `<span>✓</span><span>${t().receipt}</span>`;
+          transcriptContent.appendChild(rec);
+        } else if (turn.type === "assistant") {
+          const wrap = document.createElement("article");
+          wrap.className = "assistant-turn";
+          wrap.dataset.turnId = turn.id;
 
-          if (item.resolved) {
-            card.innerHTML = `
-              <div class="resolved-line">
-                <span>✓ ${t().quotaClaimed}</span>
-                <span>0 tokens</span>
-              </div>
+          // Thinking Activity Group (Plaude disclosure + shimmer)
+          if (turn.thoughtText) {
+            const grp = document.createElement("div");
+            grp.className = "activity-group" + (turn.thoughtOpen ? " is-open" : "");
+            const labelHtml = turn.thinking
+              ? `<span class="shimmer-text">${t().thinking}</span>`
+              : `<span>${t().thoughtFor(turn.thoughtSeconds)}</span>`;
+            grp.innerHTML = `
+              <button type="button" class="activity-toggle">
+                <svg class="activity-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+                ${labelHtml}
+              </button>
+              <div class="tool-disclosure"><div><div class="thought-rail"></div></div></div>
             `;
+            grp.querySelector(".thought-rail").textContent = turn.thoughtText;
+            grp.querySelector(".activity-toggle").addEventListener("click", () => {
+              turn.thoughtOpen = !turn.thoughtOpen;
+              grp.classList.toggle("is-open", turn.thoughtOpen);
+            });
+            wrap.appendChild(grp);
+          }
+
+          // Streaming or Settled Prose
+          const prose = document.createElement("div");
+          prose.className = "claude-prose";
+          if (turn.streaming) {
+            for (const tok of turn.streamTokens) {
+              const span = document.createElement("span");
+              span.className = "stream-word";
+              span.textContent = tok;
+              prose.appendChild(span);
+            }
+          } else if (!turn.thinking) {
+            prose.innerHTML = renderRichMarkdown(turn.fullText);
+            wireCodeCopyButtons(prose);
+          }
+          wrap.appendChild(prose);
+
+          // Turn Status / Footer
+          if (turn.thinking || turn.streaming) {
+            const workingRow = document.createElement("div");
+            workingRow.className = "turn-footer";
+            workingRow.innerHTML = `<span class="spark-mark is-turn is-working">${sparkSvg(20)}</span>`;
+            wrap.appendChild(workingRow);
           } else {
-            const dict = t();
-            card.innerHTML = `
-              <div class="quota-card-header">
-                <span class="quota-status-pill"><span class="dot"></span>${dict.quotaInsufficient}</span>
-                <span class="quota-meta-tag">${dict.quotaRemaining}</span>
-              </div>
-              <div class="quota-prompt-line">${dict.quotaInstruction}</div>
-              <div class="quota-question-box"></div>
-              <div class="quota-input-wrap">
-                <textarea class="quota-textarea" placeholder="${dict.quotaInputPlaceholder}"></textarea>
-                <div class="quota-actions">
-                  <span class="quota-hint">${dict.quotaShortcut}</span>
-                  <button type="button" class="primary-btn" disabled>${dict.quotaSubmit}</button>
+            const footer = document.createElement("div");
+            footer.className = "turn-footer";
+            footer.innerHTML = `
+              <div class="turn-footer-left">
+                <button type="button" class="spark-mark is-turn" title="Human">${sparkSvg(22)}</button>
+                <div class="response-actions">
+                  <button type="button" class="action-icon js-copy" title="Copy">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                  <button type="button" class="action-icon js-retry" title="Retry">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                  </button>
                 </div>
               </div>
-            `;
-            card.querySelector(".quota-question-box").textContent = item.question;
-            const ta = card.querySelector(".quota-textarea");
-            const btn = card.querySelector(".primary-btn");
-
-            const syncBtn = () => { btn.disabled = !ta.value.trim(); };
-            ta.addEventListener("input", syncBtn);
-            ta.addEventListener("keydown", (ev) => {
-              if (ev.key === "Enter" && !ev.shiftKey) {
-                ev.preventDefault();
-                if (ta.value.trim()) claimQuotaAndRespond(item, ta.value.trim());
-              }
-            });
-            btn.addEventListener("click", () => {
-              if (ta.value.trim()) claimQuotaAndRespond(item, ta.value.trim());
-            });
-
-            setTimeout(() => ta.focus(), 40);
-          }
-
-          row.appendChild(card);
-          messagesInner.appendChild(row);
-        } else if (item.type === "assistant") {
-          const row = document.createElement("div");
-          row.className = "msg-row msg-assistant";
-          row.dataset.itemId = item.id;
-
-          const header = document.createElement("div");
-          header.className = "assistant-header";
-          header.innerHTML = `<span class="assistant-avatar">${brainSvgSmall()}</span><span>${item.modelName}</span>`;
-          row.appendChild(header);
-
-          if (item.thoughtText) {
-            const tb = document.createElement("div");
-            tb.className = "thought-block" + (item.thoughtOpen ? " open" : "");
-            tb.innerHTML = `
-              <button type="button" class="thought-toggle">
-                <span class="thought-toggle-left">
-                  <span class="pulse-dot ${item.thinking ? "active" : ""}"></span>
-                  <span>${item.thinking ? t().thinkingLive : t().thoughtDone(item.thoughtSeconds)}</span>
-                </span>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
-              </button>
-              <div class="thought-body"></div>
-            `;
-            tb.querySelector(".thought-body").textContent = item.thoughtText;
-            tb.querySelector(".thought-toggle").addEventListener("click", () => {
-              item.thoughtOpen = !item.thoughtOpen;
-              tb.classList.toggle("open", item.thoughtOpen);
-            });
-            row.appendChild(tb);
-          }
-
-          const content = document.createElement("div");
-          content.className = "assistant-content";
-          content.textContent = item.displayedText;
-          if (item.streaming) {
-            const cursor = document.createElement("span");
-            cursor.className = "streaming-cursor";
-            content.appendChild(cursor);
-          }
-          row.appendChild(content);
-
-          if (!item.thinking && !item.streaming) {
-            const footer = document.createElement("div");
-            footer.className = "assistant-footer";
-            footer.innerHTML = `
-              <div class="telemetry-strip">
-                <span>${t().telemetry(item.modelName, item.watts)}</span>
-              </div>
-              <div class="msg-tools">
-                <button type="button" class="mini-btn copy-answer-btn" title="Copy">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                </button>
-                <button type="button" class="mini-btn retry-btn" title="Retry">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-                </button>
-              </div>
+              <div class="token-telemetry">${t().telemetry(turn.modelName, turn.watts)}</div>
             `;
 
-            const copyBtn = footer.querySelector(".copy-answer-btn");
+            const markBtn = footer.querySelector(".spark-mark");
+            markBtn.addEventListener("mousedown", (ev) => {
+              ev.preventDefault();
+              tickleSpark(markBtn);
+            });
+
+            const copyBtn = footer.querySelector(".js-copy");
             copyBtn.addEventListener("click", () => {
-              navigator.clipboard.writeText(item.fullText).catch(() => {});
-              copyBtn.style.color = "var(--accent)";
+              navigator.clipboard.writeText(turn.fullText).catch(() => {});
+              copyBtn.style.color = "var(--cds-clay)";
               setTimeout(() => { copyBtn.style.color = ""; }, 900);
             });
 
-            footer.querySelector(".retry-btn").addEventListener("click", () => {
-              if (!state.busy) triggerQuotaForQuestion(item.originalQuestion);
+            footer.querySelector(".js-retry").addEventListener("click", () => {
+              if (!state.busy && !state.pendingQuestion) {
+                openQuotaChallenge(turn.originalQuestion);
+              }
             });
 
-            row.appendChild(footer);
+            wrap.appendChild(footer);
           }
 
-          messagesInner.appendChild(row);
+          transcriptContent.appendChild(wrap);
         }
       }
 
       scrollToBottom();
     }
 
-    function flashQuotaBadge() {
-      sidebarQuotaValue.textContent = "1 / 1";
-      sidebarQuotaValue.style.color = "var(--accent)";
+    function flashQuotaMeter() {
+      quotaMeterText.textContent = "1 / 1";
+      quotaMeterFill.style.transform = "scaleX(0.08)";
       setTimeout(() => {
-        sidebarQuotaValue.textContent = "0 / 0";
-        sidebarQuotaValue.style.color = "";
-      }, 650);
+        quotaMeterText.textContent = "0 / 0";
+        quotaMeterFill.style.transform = "scaleX(1)";
+      }, 620);
     }
 
     function ensureSession(firstQuestion) {
@@ -1605,8 +2047,9 @@
       if (!sess) {
         sess = {
           id: "s_" + Date.now(),
-          title: firstQuestion.slice(0, 28),
-          items: []
+          title: firstQuestion.slice(0, 30),
+          turns: [],
+          pendingQuestion: null
         };
         state.sessions.unshift(sess);
         state.activeSessionId = sess.id;
@@ -1615,120 +2058,126 @@
       return sess;
     }
 
-    function triggerQuotaForQuestion(question) {
+    function openQuotaChallenge(question) {
       const sess = ensureSession(question);
-      sess.items.push({
-        id: "q_" + Date.now(),
-        type: "quota",
-        question,
-        resolved: false
-      });
-      renderThread();
+      const challenge = { id: "q_" + Date.now(), question };
+      sess.pendingQuestion = challenge;
+      state.pendingQuestion = challenge;
+      renderQuestionDock();
+      scrollToBottom();
     }
 
     function submitPrompt() {
       const text = composerInput.value.trim();
-      if (!text || state.busy) return;
+      if (!text || state.busy || state.pendingQuestion) return;
 
+      const sourceRect = composerBox.getBoundingClientRect();
       composerInput.value = "";
-      autoGrow(composerInput);
-      updateSendState();
+      autoSize(composerInput);
 
       const sess = ensureSession(text);
-      sess.items.push({ id: "u_" + Date.now(), type: "user", text });
-      renderThread();
+      const userId = "u_" + Date.now();
+      sess.turns.push({ id: userId, type: "user", text });
+      renderTranscript(userId, sourceRect);
+      updateComposerState();
 
-      setTimeout(() => {
-        triggerQuotaForQuestion(text);
-      }, 220);
+      setTimeout(() => openQuotaChallenge(text), 240);
     }
 
-    function claimQuotaAndRespond(quotaItem, userAnswer) {
-      const sess = activeSession();
-      if (!sess) return;
+    function tokenizeForWordFade(text) {
+      // Split into natural words / CJK 2-char chunks for Claude's signature wordFade
+      return text.match(/(\s+|[\u4e00-\u9fff]{1,2}|[A-Za-z0-9_]+|[^\s\u4e00-\u9fffA-Za-z0-9_]+)/g) || [text];
+    }
 
-      quotaItem.resolved = true;
+    function submitQuotaAnswer() {
+      const answer = qdInput.value.trim();
+      const pq = state.pendingQuestion;
+      const sess = activeSession();
+      if (!answer || !pq || !sess || state.busy) return;
+
+      sess.pendingQuestion = null;
+      state.pendingQuestion = null;
       state.busy = true;
-      updateSendState();
-      flashQuotaBadge();
+      renderQuestionDock();
+      flashQuotaMeter();
+
+      sess.turns.push({ id: "r_" + Date.now(), type: "receipt" });
 
       const model = currentModel();
       const effort = currentEffort();
-      const thoughtLines = (t().thoughts[model.id] || t().thoughts["human-4.5"]).join("\n");
+      const thoughtText = effort.delay > 0 ? (t().thoughts[model.id] || t().thoughts["human-4.5"]) : "";
       const thoughtSec = effort.delay > 0 ? (effort.delay / 1000).toFixed(1) : null;
 
-      const assistantItem = {
+      const turn = {
         id: "a_" + Date.now(),
         type: "assistant",
         modelName: model.name,
         watts: effort.watts,
-        originalQuestion: quotaItem.question,
-        thoughtText: effort.delay > 0 ? thoughtLines : "",
+        originalQuestion: pq.question,
+        thoughtText,
         thoughtSeconds: thoughtSec,
         thoughtOpen: false,
         thinking: effort.delay > 0,
         streaming: effort.delay === 0,
-        fullText: userAnswer,
-        displayedText: ""
+        fullText: answer,
+        streamTokens: []
       };
 
-      sess.items.push(assistantItem);
-      renderThread();
+      sess.turns.push(turn);
+      renderTranscript();
 
-      const startStream = () => {
-        assistantItem.thinking = false;
-        assistantItem.streaming = true;
-        renderThread();
+      const beginStream = () => {
+        turn.thinking = false;
+        turn.streaming = true;
+        renderTranscript();
 
-        const chars = Array.from(userAnswer);
+        const allTokens = tokenizeForWordFade(answer);
         let idx = 0;
-        const stepMs = chars.length > 140 ? 12 : 24;
+        const intervalMs = allTokens.length > 80 ? 22 : 42;
 
         const timer = setInterval(() => {
-          const chunkSize = chars.length > 180 ? 3 : 1;
-          idx = Math.min(chars.length, idx + chunkSize);
-          assistantItem.displayedText = chars.slice(0, idx).join("");
-
-          const rowEl = messagesInner.querySelector(`[data-item-id="${assistantItem.id}"] .assistant-content`);
-          if (rowEl) {
-            rowEl.textContent = assistantItem.displayedText;
-            if (idx < chars.length) {
-              const cur = document.createElement("span");
-              cur.className = "streaming-cursor";
-              rowEl.appendChild(cur);
+          const step = allTokens.length > 140 ? 2 : 1;
+          const proseEl = transcriptContent.querySelector(`[data-turn-id="${turn.id}"] .claude-prose`);
+          for (let k = 0; k < step && idx < allTokens.length; k++, idx++) {
+            const tok = allTokens[idx];
+            turn.streamTokens.push(tok);
+            if (proseEl) {
+              const span = document.createElement("span");
+              span.className = "stream-word";
+              span.textContent = tok;
+              proseEl.appendChild(span);
             }
-            scrollToBottom();
           }
+          scrollToBottom();
 
-          if (idx >= chars.length) {
+          if (idx >= allTokens.length) {
             clearInterval(timer);
-            assistantItem.streaming = false;
-            state.busy = false;
-            updateSendState();
-            renderThread();
-            composerInput.focus();
+            setTimeout(() => {
+              turn.streaming = false;
+              state.busy = false;
+              renderTranscript();
+              updateComposerState();
+              composerInput.focus();
+            }, 220);
           }
-        }, stepMs);
+        }, intervalMs);
       };
 
-      if (effort.delay > 0) {
-        setTimeout(startStream, effort.delay);
-      } else {
-        startStream();
-      }
+      if (effort.delay > 0) setTimeout(beginStream, effort.delay);
+      else beginStream();
     }
 
     function closeMenus() {
-      modelMenu.classList.remove("open");
-      effortMenu.classList.remove("open");
-      modelBtn.classList.remove("open");
-      effortBtn.classList.remove("open");
+      modelMenu.classList.remove("is-open");
+      effortMenu.classList.remove("is-open");
+      modelBtn.classList.remove("is-open");
+      effortBtn.classList.remove("is-open");
     }
 
-    // Event bindings
+    // Event Wiring
     composerInput.addEventListener("input", () => {
-      autoGrow(composerInput);
-      updateSendState();
+      autoSize(composerInput);
+      updateComposerState();
     });
 
     composerInput.addEventListener("keydown", (e) => {
@@ -1740,77 +2189,100 @@
 
     sendBtn.addEventListener("click", submitPrompt);
 
+    qdInput.addEventListener("input", () => {
+      autoSize(qdInput, 168);
+      qdSubmit.disabled = !qdInput.value.trim();
+    });
+
+    qdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        if (qdInput.value.trim()) submitQuotaAnswer();
+      }
+    });
+
+    qdSubmit.addEventListener("click", submitQuotaAnswer);
+
     modelBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const willOpen = !modelMenu.classList.contains("open");
+      const open = !modelMenu.classList.contains("is-open");
       closeMenus();
-      if (willOpen) {
-        modelMenu.classList.add("open");
-        modelBtn.classList.add("open");
-      }
+      if (open) { modelMenu.classList.add("is-open"); modelBtn.classList.add("is-open"); }
     });
 
     effortBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const willOpen = !effortMenu.classList.contains("open");
+      const open = !effortMenu.classList.contains("is-open");
       closeMenus();
-      if (willOpen) {
-        effortMenu.classList.add("open");
-        effortBtn.classList.add("open");
-      }
+      if (open) { effortMenu.classList.add("is-open"); effortBtn.classList.add("is-open"); }
     });
 
     document.addEventListener("click", closeMenus);
 
-    collapseSidebarBtn.addEventListener("click", () => {
-      sidebar.classList.add("collapsed");
-      expandSidebarBtn.style.display = "inline-flex";
+    heroSpark.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      tickleSpark(heroSpark);
     });
 
-    expandSidebarBtn.addEventListener("click", () => {
-      sidebar.classList.remove("collapsed");
-      expandSidebarBtn.style.display = "none";
+    collapseBtn.addEventListener("click", () => {
+      sidebar.classList.add("is-collapsed");
+      expandBtn.style.display = "inline-flex";
+    });
+
+    expandBtn.addEventListener("click", () => {
+      sidebar.classList.remove("is-collapsed");
+      expandBtn.style.display = "none";
     });
 
     newChatBtn.addEventListener("click", () => {
       if (state.busy) return;
       state.activeSessionId = null;
+      state.pendingQuestion = null;
       renderSidebar();
-      renderThread();
+      renderTranscript();
+      renderQuestionDock();
       composerInput.focus();
     });
 
-    langToggleBtn.addEventListener("click", () => {
+    langBtn.addEventListener("click", () => {
       state.lang = state.lang === "zh" ? "en" : "zh";
-      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-      renderStaticCopy();
-      renderThread();
+      document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : "en";
+      renderCopy();
+      renderTranscript();
     });
 
-    openInstallModalBtn.addEventListener("click", () => installModal.classList.add("open"));
-    closeInstallModalBtn.addEventListener("click", () => installModal.classList.remove("open"));
-    installModal.addEventListener("click", (e) => {
-      if (e.target === installModal) installModal.classList.remove("open");
+    themeToggleBtn.addEventListener("click", () => {
+      state.mode = state.mode === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-mode", state.mode);
     });
 
-    document.querySelectorAll(".copy-pill").forEach((btn) => {
+    transcriptScroll.addEventListener("scroll", () => {
+      topFade.classList.toggle("is-visible", transcriptScroll.scrollTop > 8);
+    });
+
+    openSkillModalBtn.addEventListener("click", () => skillModal.classList.add("is-open"));
+    closeSkillModalBtn.addEventListener("click", () => skillModal.classList.remove("is-open"));
+    skillModal.addEventListener("click", (e) => {
+      if (e.target === skillModal) skillModal.classList.remove("is-open");
+    });
+
+    document.querySelectorAll(".copy-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const val = btn.getAttribute("data-copy");
-        navigator.clipboard.writeText(val).catch(() => {});
+        navigator.clipboard.writeText(btn.getAttribute("data-copy") || "").catch(() => {});
         const orig = btn.textContent;
         btn.textContent = t().copied;
-        setTimeout(() => { btn.textContent = orig; }, 1000);
+        setTimeout(() => { btn.textContent = orig; }, 900);
       });
     });
 
-    // Mobile default collapsed sidebar
-    if (window.innerWidth <= 768) {
-      sidebar.classList.add("collapsed");
-      expandSidebarBtn.style.display = "inline-flex";
+    if (window.innerWidth <= 760) {
+      sidebar.classList.add("is-collapsed");
+      expandBtn.style.display = "inline-flex";
     }
 
-    renderStaticCopy();
-    renderThread();
+    renderCopy();
+    renderTranscript();
+    updateComposerState();
   </script>
 </body>
 </html>
