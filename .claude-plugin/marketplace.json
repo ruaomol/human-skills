@@ -9,7 +9,7 @@
     {
       "name": "human-skills",
       "source": "./",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Carbon Skills for Smart AIs: mechanistic carbon-based small model defect simulator for AI agents.",
       "category": "simulation",
       "keywords": [

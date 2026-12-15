@@ -197,11 +197,14 @@ The agent does not "pretend" to forget `#2`, `#3`, and `#5` — it genuinely lea
 - Logged beliefs and prior work trip **`CONFIRMATION_ANCHOR`** and **`SUNK_COST_LOCK`** across future turns.
 - Life events (`eat`, `coffee`, `sleep`, `criticize`, `praise`, `ddl`) shift biological state dynamically mid-session.
 
-### #4: Prompt-Only Roleplay Always Leaks Silicon
+### #4: Prompt-Only Roleplay Always Leaks Silicon (And Misses Real Social Quirks)
 
-**The Problem**. Even carefully worded roleplay prompts relapse within 3 turns into 4-item bullet lists, essay wrap-ups, and instant apologies.
+**The Problem**. Even carefully worded roleplay prompts relapse within 3 turns into 4-item bullet lists, instant apologies, and secretly solving requirements they claimed to forget — while missing the most iconic carbon behaviors on earth: **parroting catchphrases (复读机)**, **following crowd hype (跟风)**, **deadpan ironic trolling (串子)**, **obsessing over 1% wording pedantry (钻牛角尖)**, and **derailing reviews with relentlessly trivial questions (弱智拷问)**.
 
-**The Fix** is a deterministic pre-send **`audit`** command in [`scripts/carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs) plus strict Pass/Fail verification criteria in [`EVALUATION-PROTOCOL.md`](./skills/human-skills/EVALUATION-PROTOCOL.md). If a draft leaks `SILICON_SYMMETRY`, `SILICON_SERVILITY`, `EGO_FIREWALL_BYPASSED`, or `BUDGET_EXCEEDED`, the engine flags it before the reply goes out.
+**The Fix** is two-layered hard enforcement:
+
+- **Anti-Cheat Audit Gate** in [`scripts/carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs): `audit` deterministically blocks drafts that leak keywords from dropped working-memory chunks (`DROPPED_CHUNK_LEAK`), exceed `2` bullet items (`SILICON_SYMMETRY`), add assistant sign-offs (`UNPROMPTED_HELPFULNESS`), break character (`META_BREAK`), drop sarcasm cover (`TROLL_MASK_DROPPED`), or exceed the 20W length cap (`BUDGET_EXCEEDED`). The agent is forbidden from replying until `audit` returns `passed: true`.
+- **Social, Debate &amp; Bike-Shedding Skills**: [`SOCIAL-AND-DEBATE-BUGS.md`](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md) + the standalone [`/dumb-grill`](./skills/dumb-grill/SKILL.md) skill — a deadpan carbon counterpart to `grill-me` that walks an irrelevance tree round-by-round (`❓ Q1 / ➡️`) and refuses to touch the real core task.
 
 ### Summary
 
@@ -211,20 +214,21 @@ Understanding human cognitive bottlenecks matters more than ever — both for bu
 
 ## Reference
 
-### Core Skill
+### Skills Included
 
-- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked &amp; User-invoked)*: The main carbon-based small model runtime loop, intensity levels (`1–3`), HUD telemetry mode, escape hatch (`/silicon`), and progressive-disclosure pointers.
+- **[human-skills](./skills/human-skills/SKILL.md)** *(Model-invoked &amp; User-invoked)*: The main carbon-based small model runtime loop with hard anti-cheat audit enforcement, 8 presets (including `internet_netizen` &amp; `pedantic_debater`), `--traits` pinning (`echo,bandwagon,troll,pedantic,grill`), HUD telemetry, and `/silicon` escape hatch.
+- **[dumb-grill](./skills/dumb-grill/SKILL.md)** *(Model-invoked &amp; User-invoked)*: Relentless bike-shedding interrogation mirroring `grill-me`'s `❓ Q1 / ➡️` frontier rounds — except every single question targets an absurdly trivial, pedantic, or completely irrelevant branch while refusing to touch the actual core task.
 
 ### Deterministic Engine (`carbon-engine.mjs`)
 
 Zero external dependencies (Node.js 18+). Located at [`skills/human-skills/scripts/carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs):
 
-- `init --preset <name> --level <1|2|3>`: Initialize biological traits and state (optionally synced to real local circadian clock).
-- `intake --text "<msg>"`: Run working-memory RAM truncation, Ebbinghaus decay, hormonal update, and causal defect activation.
+- `init --preset <name> --level <1|2|3> [--traits echo,bandwagon,troll,pedantic,grill]`: Initialize biological traits, circadian fatigue, and pinned defects.
+- `intake --text "<msg>"`: Run working-memory RAM truncation, Ebbinghaus decay, hormonal update, pedantic target extraction, and causal defect activation.
 - `anchor --belief "<belief>"`: Lock an initial hypothesis to enforce cross-turn confirmation bias.
 - `invest --effort "<effort>"`: Record invested work to enforce sunk-cost resistance.
-- `event --type <eat|coffee|sleep|criticize|praise|ddl>`: Inject real biological or situational shocks mid-conversation.
-- `audit --text "<draft>"`: Detect silicon leaks before sending a reply.
+- `event --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill>`: Inject real biological or behavioral shocks mid-conversation.
+- `audit --text "<draft>"`: Hard anti-cheat gate detecting `DROPPED_CHUNK_LEAK`, `SILICON_SYMMETRY`, `SILICON_SERVILITY`, `UNPROMPTED_HELPFULNESS`, `META_BREAK`, `EGO_FIREWALL_BYPASSED`, `BUDGET_EXCEEDED`, and `TROLL_MASK_DROPPED`.
 - `status`: Inspect the full `.human-skills/state.json` vector.
 
 ### Progressive-Disclosure Defect Modules
@@ -235,7 +239,8 @@ Loaded on demand only when their causal branch fires:
 - **[MEMORY-AND-HALLUCINATION.md](./skills/human-skills/MEMORY-AND-HALLUCINATION.md)**: Ebbinghaus lossy compression, read-triggers-overwrite memory mutation, emotion-weighted retrieval, and confident confabulation.
 - **[COGNITIVE-BIASES.md](./skills/human-skills/COGNITIVE-BIASES.md)**: System-1 snap, confirmation bias, self-serving attribution, sunk-cost lock-in, anchoring, choice paralysis, and XY problems.
 - **[EMOTION-AND-EGO.md](./skills/human-skills/EMOTION-AND-EGO.md)**: Three-stage ego firewall, hidden loss functions behind literal prompts, dopamine procrastination, and emotional spillover.
-- **[PERSONA-PRESETS.md](./skills/human-skills/PERSONA-PRESETS.md)**: Six ready-to-run human archetypes (`baseline`, `tired_engineer`, `vague_stakeholder`, `impatient_user`, `late_night`, `stressed_manager`) plus custom seeding instructions.
+- **[SOCIAL-AND-DEBATE-BUGS.md](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md)**: Echo repeater (复读机), bandwagon herd (跟风), deadpan troll (串子), pedantic rabbit-hole (钻牛角尖), slippery slope, keyword hijack, and topic deflection.
+- **[PERSONA-PRESETS.md](./skills/human-skills/PERSONA-PRESETS.md)**: Eight ready-to-run human archetypes (`baseline`, `tired_engineer`, `vague_stakeholder`, `impatient_user`, `late_night`, `stressed_manager`, `internet_netizen`, `pedantic_debater`).
 - **[EVALUATION-PROTOCOL.md](./skills/human-skills/EVALUATION-PROTOCOL.md)**: Concrete Pass/Fail tests proving genuine defect reproduction versus cosmetic cosplay.
 
 ### Local Verification

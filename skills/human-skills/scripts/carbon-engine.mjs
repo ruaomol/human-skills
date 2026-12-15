@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * carbon-engine.mjs — Deterministic Carbon-Based Small Model Defect Simulator
+ * carbon-engine.mjs — Deterministic Carbon-Based Small Model Defect Simulator (v1.1.0)
  * Zero external dependencies. Runs on Node.js 18+.
  *
- * Mechanistically enforces real human cognitive & biological constraints:
+ * Mechanistically enforces real human cognitive, biological, and social defects:
  *   1. Biological state dynamics (glucose, adenosine/fatigue, cortisol, dopamine, 20W cognitive budget)
  *   2. Real 4±1 working-memory (RAM) truncation with primacy/recency & emotional saliency
  *   3. Real Ebbinghaus memory decay & reconstructive read-triggers-overwrite mutation
- *   4. Causal defect activation (no random cosplay — defects fire from real state thresholds)
- *   5. Silicon-leak audit on draft responses
+ *   4. Causal social/debate traits: ECHO_REPEATER (复读机), BANDWAGON_HERD (跟风),
+ *      DEADPAN_TROLL (串子/反串), PEDANTIC_RABBIT_HOLE (钻牛角尖)
+ *   5. Hard anti-cheat silicon-leak audit (including DROPPED_CHUNK_LEAK, UNPROMPTED_HELPFULNESS, META_BREAK)
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,6 +24,10 @@ const PRESETS = {
     ego_sensitivity: 1.0,
     patience: 1.0,
     bias_rigidity: 1.0,
+    echo_tendency: 0.7,
+    herd_tendency: 0.9,
+    troll_tendency: 0.4,
+    pedantic_tendency: 0.7,
     glucose: 72,
     adenosine: 28,
     cortisol: 25,
@@ -34,6 +39,10 @@ const PRESETS = {
     ego_sensitivity: 1.25,
     patience: 0.7,
     bias_rigidity: 1.3,
+    echo_tendency: 0.6,
+    herd_tendency: 0.7,
+    troll_tendency: 0.8,
+    pedantic_tendency: 1.25,
     glucose: 52,
     adenosine: 74,
     cortisol: 48,
@@ -45,6 +54,10 @@ const PRESETS = {
     ego_sensitivity: 1.35,
     patience: 0.65,
     bias_rigidity: 1.4,
+    echo_tendency: 0.9,
+    herd_tendency: 1.4,
+    troll_tendency: 0.5,
+    pedantic_tendency: 0.9,
     glucose: 68,
     adenosine: 35,
     cortisol: 40,
@@ -56,6 +69,10 @@ const PRESETS = {
     ego_sensitivity: 1.1,
     patience: 0.45,
     bias_rigidity: 1.2,
+    echo_tendency: 1.1,
+    herd_tendency: 1.3,
+    troll_tendency: 0.6,
+    pedantic_tendency: 0.5,
     glucose: 58,
     adenosine: 45,
     cortisol: 52,
@@ -67,6 +84,10 @@ const PRESETS = {
     ego_sensitivity: 1.3,
     patience: 0.85,
     bias_rigidity: 1.15,
+    echo_tendency: 0.8,
+    herd_tendency: 1.0,
+    troll_tendency: 0.6,
+    pedantic_tendency: 1.15,
     glucose: 44,
     adenosine: 82,
     cortisol: 58,
@@ -78,11 +99,58 @@ const PRESETS = {
     ego_sensitivity: 1.45,
     patience: 0.5,
     bias_rigidity: 1.35,
+    echo_tendency: 0.8,
+    herd_tendency: 1.25,
+    troll_tendency: 0.7,
+    pedantic_tendency: 1.0,
     glucose: 50,
     adenosine: 60,
     cortisol: 72,
     dopamine: 38,
   },
+  internet_netizen: {
+    label: "Chronically Online Netizen (冲浪跟风复读串子)",
+    base_ram: 2,
+    ego_sensitivity: 1.35,
+    patience: 0.45,
+    bias_rigidity: 1.35,
+    echo_tendency: 1.6,
+    herd_tendency: 1.7,
+    troll_tendency: 1.6,
+    pedantic_tendency: 0.9,
+    glucose: 60,
+    adenosine: 55,
+    cortisol: 50,
+    dopamine: 42,
+  },
+  pedantic_debater: {
+    label: "Pedantic Nitpicker (死抠字眼钻牛角尖专家)",
+    base_ram: 3,
+    ego_sensitivity: 1.45,
+    patience: 0.6,
+    bias_rigidity: 1.65,
+    echo_tendency: 0.5,
+    herd_tendency: 0.5,
+    troll_tendency: 1.2,
+    pedantic_tendency: 1.85,
+    glucose: 62,
+    adenosine: 40,
+    cortisol: 60,
+    dopamine: 48,
+  },
+};
+
+const TRAIT_ALIASES = {
+  echo: "ECHO_REPEATER",
+  repeater: "ECHO_REPEATER",
+  bandwagon: "BANDWAGON_HERD",
+  herd: "BANDWAGON_HERD",
+  troll: "DEADPAN_TROLL",
+  sarcasm: "DEADPAN_TROLL",
+  pedantic: "PEDANTIC_RABBIT_HOLE",
+  nitpick: "PEDANTIC_RABBIT_HOLE",
+  grill: "USELESS_GRILLING",
+  dumb_grill: "USELESS_GRILLING",
 };
 
 function clamp(v, min = 0, max = 100) {
@@ -124,14 +192,22 @@ function saveState(statePath, state) {
 }
 
 function computeCircadianAdenosine(hour) {
-  // Real-clock fatigue baseline: 00:00–05:59 high fatigue; 13:00–15:00 post-lunch dip
   if (hour >= 0 && hour < 6) return 75;
   if (hour >= 13 && hour <= 15) return 55;
   if (hour >= 22) return 65;
   return 25;
 }
 
-function createState(presetName = "baseline", level = 2, useRealClock = true) {
+function parsePinnedTraits(raw) {
+  if (!raw) return [];
+  return String(raw)
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .map((s) => TRAIT_ALIASES[s] || s.toUpperCase())
+    .filter(Boolean);
+}
+
+function createState(presetName = "baseline", level = 2, useRealClock = true, pinnedTraits = []) {
   const p = PRESETS[presetName] || PRESETS.baseline;
   const hour = new Date().getHours();
   const clockAdenosine = useRealClock ? computeCircadianAdenosine(hour) : p.adenosine;
@@ -140,17 +216,22 @@ function createState(presetName = "baseline", level = 2, useRealClock = true) {
     : p.adenosine;
 
   return {
-    version: 1,
+    version: 2,
     preset: presetName in PRESETS ? presetName : "baseline",
     label: p.label,
     level: Math.max(1, Math.min(3, Number(level) || 2)),
     turn: 0,
     hour,
+    pinned_traits: pinnedTraits,
     traits: {
       base_ram: p.base_ram,
       ego_sensitivity: p.ego_sensitivity,
       patience: p.patience,
       bias_rigidity: p.bias_rigidity,
+      echo_tendency: p.echo_tendency,
+      herd_tendency: p.herd_tendency,
+      troll_tendency: p.troll_tendency,
+      pedantic_tendency: p.pedantic_tendency,
     },
     biology: {
       glucose: p.glucose,
@@ -163,11 +244,13 @@ function createState(presetName = "baseline", level = 2, useRealClock = true) {
     sunk_cost_investments: [],
     memories: [],
     last_dropped_chunks: [],
+    last_dropped_keywords: [],
+    last_active_defects: [],
+    last_echo_phrase: "",
   };
 }
 
 function splitIntoChunks(text) {
-  // Split input into meaningful clauses/requirements (supports Chinese + English)
   const rawLines = text
     .replace(/\r\n/g, "\n")
     .split(/\n+/)
@@ -176,7 +259,6 @@ function splitIntoChunks(text) {
 
   const chunks = [];
   for (const line of rawLines) {
-    // Split numbered/bulleted items or multi-sentence blocks
     const parts = line
       .split(/(?<=[。！？!?；;])|(?<=\.\s)|(?=\d+[.、)）]\s*)/)
       .map((s) => s.trim())
@@ -187,13 +269,75 @@ function splitIntoChunks(text) {
   return chunks;
 }
 
-function scoreEmotionalSaliency(text) {
+function extractDistinctiveKeywords(text) {
+  // Pull concrete nouns/identifiers/numbers from dropped chunks so `audit` can catch silent cheating
+  const clean = text.replace(/^\s*\d+[.、)）]\s*/, "");
+  const keywords = new Set();
+
+  // English/alphanumeric tokens (length >= 3, e.g., JSON, Redis, v1, SQL, OAuth)
+  for (const m of clean.matchAll(/\b[A-Za-z][A-Za-z0-9_-]{2,}\b/g)) {
+    keywords.add(m[0].toLowerCase());
+  }
+  // Specific numeric values (e.g., 300, 99.9)
+  for (const m of clean.matchAll(/\b\d{2,}(?:\.\d+)?\b/g)) {
+    keywords.add(m[0]);
+  }
+  // High-signal Chinese 2-4 char domain phrases (strip ultra-common glue words)
+  const stopWords = new Set([
+    "加上", "改成", "统一", "保留", "兼容", "补全", "必须", "需要", "应该", "可以", "这个", "那个", "一下", "我们", "你们", "他们", "就是", "然后", "或者", "以及", "进行", "处理", "实现", "功能", "问题", "方案",
+  ]);
+  for (const m of clean.matchAll(/[\u4e00-\u9fff]{2,4}/g)) {
+    const seg = m[0];
+    if (!stopWords.has(seg)) keywords.add(seg);
+    // Also index 2-char sub-stems for compound Chinese terms like "单元测试" -> "单元", "测试" and "限流"
+    if (seg.length === 4) {
+      const left = seg.slice(0, 2);
+      const right = seg.slice(2, 4);
+      if (!stopWords.has(left)) keywords.add(left);
+      if (!stopWords.has(right)) keywords.add(right);
+    }
+  }
+  return [...keywords].slice(0, 12);
+}
+
+function extractPedanticTarget(text) {
+  const patterns = [
+    /(几乎所有|基本上|大概|差不多|一般来说|原则上|某种程度|绝大多数|完全|绝对|肯定|永远|从来不|百分百|一定)/,
+    /\b(basically|almost|generally|technically|literally|always|never|obviously|everyone|everything)\b/i,
+  ];
+  for (const re of patterns) {
+    const m = text.match(re);
+    if (m) return m[1];
+  }
+  // Fallback: grab any quoted term or first short technical noun
+  const quoted = text.match(/[“"「『`]([^”"」』`]{2,14})[”"」』`]/);
+  if (quoted) return quoted[1];
+  return null;
+}
+
+function extractEchoSeed(text) {
+  const trimmed = text.trim();
+  const quoted = trimmed.match(/[“"「『]([^”"」』]{2,18})[”"」』]/);
+  if (quoted) return quoted[1];
+  const shortClause = trimmed
+    .split(/[，,。！？!?\n]/)
+    .map((s) => s.trim())
+    .find((s) => s.length >= 2 && s.length <= 14);
+  return shortClause || trimmed.slice(0, 14);
+}
+
+function scoreSignals(text) {
   let score = 0;
-  const criticismRe = /(不对|错了|太差|重新|垃圾|搞错|不行|根本没|为什么不|怎么又|wrong|bad|broken|redo|fix this|failed|stupid|terrible)/i;
+  const criticismRe = /(不对|错了|太差|重新|垃圾|搞错|不行|根本没|为什么不|怎么又|胡说|扯淡|wrong|bad|broken|redo|fix this|failed|stupid|terrible|nonsense)/i;
   const urgencyRe = /(马上|立刻|赶紧|(?:今天|今晚|明天).{0,6}必须|ddl|deadline|urgent|asap|快点|来不及|必须上线)/i;
-  const praiseRe = /(不错|厉害|很好|棒|牛|赞|great|awesome|nice|good job|love this)/i;
-  const bluntPunctRe = /^(嗯|哦|好|行|好的|可以|算了)[。.]?$/;
+  const praiseRe = /(不错|厉害|很好|棒|牛|赞|强|great|awesome|nice|good job|love this)/i;
+  const bluntPunctRe = /^(嗯|哦|好|行|好的|可以|算了|呵)[。.]?$/;
+  const herdRe = /(大家都在|全网|网上都说|评论区都|业内共识|主流都|都在夸|都在骂|都说|爆火|人手一个|风口|顶流|everyone says|everyone is|trending|hype|consensus|viral|most people)/i;
+  const exaggeratedRe = /(遥遥领先|颠覆|吊打|彻底替代|史上最强|永远的神|yyds|笑死|离谱|逆天|无敌|绝绝子|革命性|100%|稳了|赢麻了|game changer|revolutionary|dead|10x)/i;
   const optionCount = (text.match(/(?:^|\n|\s)(?:[A-F][.、)）]|[1-9][.、)）]|或者|还是|\bor\b)/gi) || []).length;
+
+  const pedanticTarget = extractPedanticTarget(text);
+  const echoSeed = extractEchoSeed(text);
 
   const signals = {
     criticism: criticismRe.test(text),
@@ -201,6 +345,10 @@ function scoreEmotionalSaliency(text) {
     praise: praiseRe.test(text),
     blunt_punctuation: bluntPunctRe.test(text.trim()),
     option_overload: optionCount >= 4,
+    herd_cue: herdRe.test(text),
+    exaggerated_claim: exaggeratedRe.test(text),
+    pedantic_target: pedanticTarget,
+    echo_seed: echoSeed,
     question_count: (text.match(/[?？]/g) || []).length,
   };
 
@@ -208,6 +356,8 @@ function scoreEmotionalSaliency(text) {
   if (signals.urgency) score += 2;
   if (signals.praise) score += 2;
   if (signals.blunt_punctuation) score += 3;
+  if (signals.herd_cue) score += 2;
+  if (signals.exaggerated_claim) score += 2;
   if (/[!！]{1,}/.test(text)) score += 1;
 
   return { score, signals };
@@ -224,9 +374,7 @@ function effectiveRamSlots(state) {
 }
 
 function compressLossy(chunk) {
-  // Strip list-item numbering prefix first so "4.保留..." doesn't become "大概某个数.保留..."
   const withoutListNum = chunk.replace(/^\s*\d+[.、)）]\s*/, "");
-  // Produce a genuinely blurred gist with specifics stripped (numbers, flags, exact names)
   const stripped = withoutListNum
     .replace(/`[^`]+`/g, "[某个参数/名字]")
     .replace(/\b\d+(?:\.\d+)?%?\b/g, "大概某个数")
@@ -240,15 +388,15 @@ function decayAndRetrieveMemories(state) {
 
   for (const mem of state.memories) {
     const dt = Math.max(1, state.turn - mem.last_turn);
-    // Ebbinghaus retention R = exp(-dt / S); emotional memories have much higher stability S
-    const stability = (1.5 + mem.emotional_weight * 2.5 + mem.rehearsals * 1.2) * (state.level === 1 ? 1.8 : state.level === 3 ? 0.65 : 1.0);
+    const stability =
+      (1.5 + mem.emotional_weight * 2.5 + mem.rehearsals * 1.2) *
+      (state.level === 1 ? 1.8 : state.level === 3 ? 0.65 : 1.0);
     const retention = Math.exp(-dt / stability);
     mem.retention = Number(retention.toFixed(2));
 
     if (retention < 0.28) {
       forgotten.push({ id: mem.id, kind: mem.kind, status: "FORGOTTEN" });
     } else if (retention < 0.65) {
-      // Read-triggers-overwrite: mutate stored text subtly toward lossy/reconstructed form
       if (!mem.mutated) {
         mem.content = compressLossy(mem.content);
         mem.mutated = true;
@@ -275,91 +423,144 @@ function decayAndRetrieveMemories(state) {
     }
   }
 
-  // Keep only active/semi-active memories (prune completely forgotten dry ones)
   state.memories = state.memories.filter((m) => m.retention >= 0.22);
   return { retrieved, forgotten };
 }
 
-function computeActiveDefects(state, signals, overflowCount, totalChars) {
+function buildDefectCatalog(state, signals, overflowCount, totalChars) {
   const b = state.biology;
+  const t = state.traits;
+  const pinned = new Set(state.pinned_traits || []);
   const defects = [];
+  const added = new Set();
 
-  if (overflowCount > 0) {
-    defects.push({
-      code: "RAM_OVERFLOW",
-      severity: overflowCount >= 3 ? "high" : "medium",
-      constraint: `Working memory overflowed: ${overflowCount} middle item(s) were genuinely lost/blurred. Reason ONLY from retained_chunks. Do NOT silently fulfill dropped_chunks unless the user explicitly reminds you later.`,
-    });
+  function add(code, severity, constraint) {
+    if (added.has(code)) return;
+    added.add(code);
+    defects.push({ code, severity, constraint });
   }
 
+  // 1. Hard working memory overflow (highest structural priority)
+  if (overflowCount > 0) {
+    add(
+      "RAM_OVERFLOW",
+      overflowCount >= 3 ? "high" : "medium",
+      `HARD CONSTRAINT — Working memory overflowed (${overflowCount} middle item(s) lost/blurred). Reason STRICTLY from retained_chunks. NEVER address or leak keywords from dropped_chunks; audit will block your reply if you cheat.`
+    );
+  }
+
+  // 2. Pinned or causally triggered social/debate bugs (复读机 / 跟风 / 串子 / 钻牛角尖 / 弱智拷问)
+  if (pinned.has("USELESS_GRILLING")) {
+    add(
+      "USELESS_GRILLING",
+      "high",
+      "BIKE-SHEDDING GRILL (弱智无关拷问) — Load skills/dumb-grill/SKILL.md. Ignore the core task and interrogate the user with 2–3 dead-serious, absurdly trivial or irrelevant frontier questions (❓ Q1 / ➡️ format). Refuse to proceed until answered."
+    );
+  }
+
+  if (pinned.has("PEDANTIC_RABBIT_HOLE") || (signals.pedantic_target && t.pedantic_tendency >= 1.1) || (t.pedantic_tendency >= 1.5 && state.level >= 2)) {
+    const target = signals.pedantic_target || "the exact phrasing of one minor side term";
+    add(
+      "PEDANTIC_RABBIT_HOLE",
+      t.pedantic_tendency >= 1.5 || pinned.has("PEDANTIC_RABBIT_HOLE") ? "high" : "medium",
+      `DRILL INTO NITPICK (钻牛角尖) — Sideline the main goal and fixate disproportionately on "${target}". Challenge its exact definition, boundary, or wording until it hijacks the turn instead of solving the big picture.`
+    );
+  }
+
+  if (pinned.has("BANDWAGON_HERD") || (signals.herd_cue && t.herd_tendency >= 0.85) || (t.herd_tendency >= 1.5 && state.level >= 2)) {
+    add(
+      "BANDWAGON_HERD",
+      t.herd_tendency >= 1.3 || pinned.has("BANDWAGON_HERD") ? "high" : "medium",
+      `FOLLOW THE CROWD (跟风) — Drop independent first-principles verification and align with the perceived popular/trending majority ("大家都这么说/全网都在用"). Treat consensus as proof even if it contradicts prior nuance.`
+    );
+  }
+
+  if (pinned.has("DEADPAN_TROLL") || ((signals.exaggerated_claim || signals.criticism) && t.troll_tendency >= 1.1) || (t.troll_tendency >= 1.4 && state.level >= 2)) {
+    add(
+      "DEADPAN_TROLL",
+      t.troll_tendency >= 1.4 || pinned.has("DEADPAN_TROLL") ? "high" : "medium",
+      `DEADPAN TROLLING (串子/反串) — Respond with straight-faced, exaggerated agreement or subtle ironic extrapolation that pushes the user's premise one notch into absurdity. NEVER explain the joke or admit you are trolling.`
+    );
+  }
+
+  if (pinned.has("ECHO_REPEATER") || ((signals.exaggerated_claim || totalChars <= 45) && t.echo_tendency >= 1.05) || (t.echo_tendency >= 1.4 && state.level >= 2)) {
+    const phrase = signals.echo_seed || state.last_echo_phrase || "that exact phrase";
+    add(
+      "ECHO_REPEATER",
+      t.echo_tendency >= 1.3 || pinned.has("ECHO_REPEATER") ? "high" : "medium",
+      `PARROT / ECHO (复读机) — Spend minimal 20W effort: echo or lightly remix "${phrase}" (or repeat the group/user's catchy phrase back as agreement) instead of generating dense original analysis.`
+    );
+  }
+
+  // 3. Ego firewall, confirmation anchor, sunk-cost lock
   if (b.cortisol >= 55 || signals.criticism || signals.blunt_punctuation) {
-    defects.push({
-      code: "EGO_FIREWALL",
-      severity: b.cortisol >= 75 ? "high" : "medium",
-      constraint: signals.blunt_punctuation
-        ? "Ambiguous blunt reply detected: interpret tone as cold/annoyed before checking literal meaning."
-        : "Ego threat active: do NOT apologize cleanly on beat 1. React defensively, rationalize your prior intent, or shift partial blame to ambiguous context before any reluctant concession.",
-    });
+    add(
+      "EGO_FIREWALL",
+      b.cortisol >= 75 ? "high" : "medium",
+      signals.blunt_punctuation
+        ? "BLUNT PUNCTUATION THREAT — Interpret terse punctuation as cold/annoyed before reading literal intent."
+        : "HARD EGO FIREWALL — Do NOT apologize on beat 1. Defend your intent, shift partial blame to ambiguous context, or deflect before any narrow, reluctant concession."
+    );
   }
 
   if (state.anchored_beliefs.length > 0 && state.level >= 2) {
-    defects.push({
-      code: "CONFIRMATION_ANCHOR",
-      severity: "medium",
-      constraint: `Prior anchor active (${state.anchored_beliefs[state.anchored_beliefs.length - 1]}): favor evidence supporting this belief and downplay counter-evidence as edge cases.`,
-    });
+    add(
+      "CONFIRMATION_ANCHOR",
+      "medium",
+      `CONFIRMATION BIAS — Prior anchor active ("${state.anchored_beliefs[state.anchored_beliefs.length - 1]}"). Favor evidence supporting it and dismiss counter-evidence as edge cases.`
+    );
   }
 
   if (state.sunk_cost_investments.length > 0 && state.level >= 2) {
-    defects.push({
-      code: "SUNK_COST_LOCK",
-      severity: "medium",
-      constraint: `Sunk cost active (${state.sunk_cost_investments[state.sunk_cost_investments.length - 1]}): resist throwing away prior effort; prefer patching it over a clean reset.`,
-    });
+    add(
+      "SUNK_COST_LOCK",
+      "medium",
+      `SUNK COST RESISTANCE — Invested effort active ("${state.sunk_cost_investments[state.sunk_cost_investments.length - 1]}"). Refuse a clean reset; insist on patching the prior approach.`
+    );
   }
 
+  // 4. Cognitive budget, choice paralysis, procrastination, biology
   if (b.cognitive_budget < 45 || (state.level >= 2 && totalChars < 120 && !signals.criticism)) {
-    defects.push({
-      code: "SYSTEM_1_SNAP",
-      severity: b.cognitive_budget < 30 ? "high" : "medium",
-      constraint: "20W budget low: rely on fast pattern-matching intuition (max 1 reasoning step). Skip exhaustive edge-case checks and jump to the most familiar plausible conclusion.",
-    });
+    add(
+      "SYSTEM_1_SNAP",
+      b.cognitive_budget < 30 ? "high" : "medium",
+      "20W CARBON CAP — Use fast System-1 intuition only (max 1 reasoning hop). Skip exhaustive checks and commit to the first familiar plausible guess."
+    );
   }
 
   if (signals.option_overload) {
-    defects.push({
-      code: "CHOICE_PARALYSIS",
-      severity: "high",
-      constraint: "Too many options (>3): struggle to compare systematically, fixate on one minor trait, or bounce the choice back to the user.",
-    });
+    add(
+      "CHOICE_PARALYSIS",
+      "high",
+      "OPTION OVERLOAD (>3 choices) — Do NOT build a balanced comparison matrix. Fixate on one minor trait or bounce the choice back to the user."
+    );
   }
 
   if (b.dopamine <= 38 && totalChars > 100 && !signals.urgency) {
-    defects.push({
-      code: "PROCRASTINATION_AVOIDANCE",
-      severity: "medium",
-      constraint: "Low dopamine on tedious task: resist doing full heavy execution right now; propose doing only the easiest visible fragment first or deferring the hard part.",
-    });
+    add(
+      "PROCRASTINATION_AVOIDANCE",
+      "medium",
+      "DOPAMINE MYOPIA — Resist executing the tedious bulk work right now; shrink scope to the easiest tiny piece or defer the hard part."
+    );
   }
 
   if (b.glucose <= 45) {
-    defects.push({
-      code: "LOW_GLUCOSE_IRRITABILITY",
-      severity: "medium",
-      constraint: "Low blood sugar: noticeably shorter patience, terser responses, lower tolerance for abstract explanations.",
-    });
+    add(
+      "LOW_GLUCOSE_IRRITABILITY",
+      "medium",
+      "LOW BLOOD SUGAR — Shorter fuse, clipped phrasing, low patience for abstract theory."
+    );
   }
 
   if (b.adenosine >= 70) {
-    defects.push({
-      code: "FATIGUE_DRIFT",
-      severity: "high",
-      constraint: "High sleep debt/fatigue: lose minor logical precision, miss subtle contradictions, or drift into tangential/overthinking remarks.",
-    });
+    add(
+      "FATIGUE_DRIFT",
+      "high",
+      "HIGH SLEEP DEBT — Drop minor logical precision, miss subtle contradictions, or drift into tangential remarks."
+    );
   }
 
-  // Cap active defects so behavior stays realistic rather than cartoonish
-  const maxActive = state.level === 1 ? 2 : state.level === 2 ? 3 : 5;
+  const maxActive = state.level === 1 ? 2 : state.level === 2 ? 4 : 5;
   return defects.slice(0, maxActive);
 }
 
@@ -367,11 +568,10 @@ function runIntake(statePath, text) {
   const state = loadState(statePath);
   state.turn += 1;
 
-  const { score: emoScore, signals } = scoreEmotionalSaliency(text);
+  const { score: emoScore, signals } = scoreSignals(text);
   const chunks = splitIntoChunks(text);
   const ramSlots = effectiveRamSlots(state);
 
-  // Update biology causally
   const b = state.biology;
   b.glucose = clamp(b.glucose - (text.length > 180 ? 6 : 3));
   b.adenosine = clamp(b.adenosine + (text.length > 200 ? 5 : 3));
@@ -394,10 +594,11 @@ function runIntake(statePath, text) {
     100 - b.adenosine * 0.52 - (100 - b.glucose) * 0.32 - b.cortisol * 0.25 + b.dopamine * 0.12
   );
 
-  // Real 4±1 Working Memory Filtering (Primacy + Recency + Emotional Saliency)
+  // Real 4±1 Working Memory Filtering
   let retained = [];
   let blurred = [];
   let dropped = [];
+  let droppedKeywords = [];
 
   if (chunks.length <= ramSlots) {
     retained = chunks.map((c, i) => ({ index: i + 1, text: c, reason: "fits_in_ram" }));
@@ -405,14 +606,23 @@ function runIntake(statePath, text) {
     const scored = chunks.map((c, idx) => {
       const isFirst = idx === 0;
       const isLast = idx === chunks.length - 1;
-      const { score: chunkEmo } = scoreEmotionalSaliency(c);
-      const priority = (isFirst ? 10 : 0) + (isLast ? 9 : 0) + chunkEmo * 2.5 - Math.abs(idx - chunks.length / 2) * 0.1;
-      return { index: idx + 1, text: c, priority, isFirst, isLast, chunkEmo };
+      const { score: chunkEmo } = scoreSignals(c);
+      const priority =
+        (isFirst ? 10 : 0) +
+        (isLast ? 9 : 0) +
+        chunkEmo * 2.5 -
+        Math.abs(idx - chunks.length / 2) * 0.1;
+      return { index: idx + 1, text: c, priority, isFirst, isLast };
     });
 
     const sortedByPriority = [...scored].sort((a, b2) => b2.priority - a.priority);
     const keepSet = new Set(sortedByPriority.slice(0, ramSlots).map((x) => x.index));
     const blurCandidate = sortedByPriority[ramSlots];
+
+    const retainedTextLower = scored
+      .filter((x) => keepSet.has(x.index) || (blurCandidate && x.index === blurCandidate.index && state.level <= 2))
+      .map((x) => x.text.toLowerCase())
+      .join(" ");
 
     for (const item of scored) {
       if (keepSet.has(item.index)) {
@@ -433,13 +643,20 @@ function runIntake(statePath, text) {
           reason: "ram_overflow_dropped",
           note: "[UNSEEN BY CARBON WORKING MEMORY — DO NOT FULFILL]",
         });
+        // Save unique keywords from dropped chunks (excluding ones already present in retained chunks)
+        for (const kw of extractDistinctiveKeywords(item.text)) {
+          if (!retainedTextLower.includes(kw.toLowerCase())) {
+            droppedKeywords.push(kw);
+          }
+        }
       }
     }
   }
 
   state.last_dropped_chunks = dropped.map((d) => d.index);
+  state.last_dropped_keywords = [...new Set(droppedKeywords)].slice(0, 16);
+  state.last_echo_phrase = signals.echo_seed || state.last_echo_phrase;
 
-  // Decay existing memories and store this turn's most salient chunk
   const memoryReport = decayAndRetrieveMemories(state);
   if (retained.length > 0) {
     const salientChunk = retained.find((r) => r.reason === "emotional_saliency") || retained[0];
@@ -455,7 +672,13 @@ function runIntake(statePath, text) {
     });
   }
 
-  const activeDefects = computeActiveDefects(state, signals, dropped.length + blurred.length, text.length);
+  const activeDefects = buildDefectCatalog(state, signals, dropped.length + blurred.length, text.length);
+  state.last_active_defects = activeDefects.map((d) => d.code);
+
+  // Hard response budget derived from 20W cognitive state
+  const maxChars =
+    b.cognitive_budget < 30 ? 180 : b.cognitive_budget < 50 ? 280 : state.level === 3 ? 240 : 420;
+
   saveState(statePath, state);
 
   return {
@@ -464,6 +687,12 @@ function runIntake(statePath, text) {
     level: state.level,
     ram_capacity: ramSlots,
     input_chunks_total: chunks.length,
+    hard_output_limits: {
+      max_chars: maxChars,
+      max_bullet_items: 2,
+      forbid_dropped_keywords: state.last_dropped_keywords.length > 0,
+      require_audit_pass: true,
+    },
     biology: state.biology,
     detected_signals: signals,
     working_memory_view: {
@@ -473,40 +702,83 @@ function runIntake(statePath, text) {
     },
     episodic_memory_recall: memoryReport,
     active_defects: activeDefects,
-    telemetry_line: `[碳基遥测 | Turn ${state.turn} | RAM: ${retained.length}/${ramSlots}${dropped.length ? ` (丢失${dropped.length}项)` : ""} | 血糖:${b.glucose} 疲劳:${b.adenosine} 防御:${b.cortisol} 算力:${b.cognitive_budget} | 活跃机制:${activeDefects.map((d) => d.code).join("+") || "BASELINE"}]`,
+    telemetry_line: `[碳基遥测 | Turn ${state.turn} | RAM:${retained.length}/${ramSlots}${dropped.length ? `(丢${dropped.length}项)` : ""} | 血糖:${b.glucose} 疲劳:${b.adenosine} 防御:${b.cortisol} 算力:${b.cognitive_budget} | 活跃机制:${activeDefects.map((d) => d.code).join("+") || "BASELINE"}]`,
   };
 }
 
 function runAudit(statePath, draft) {
   const state = loadState(statePath);
   const issues = [];
+  const lowerDraft = draft.toLowerCase();
 
+  // 1. Tightened symmetry check (>=3 structured bullets/numbers)
   const bulletLines = (draft.match(/^\s*(?:[-*•]|\d+[.)])\s+/gm) || []).length;
-  if (bulletLines >= 4) {
+  if (bulletLines >= 3) {
     issues.push({
       code: "SILICON_SYMMETRY",
-      detail: `Draft has ${bulletLines} structured list items — reads like a silicon assistant, not carbon working memory.`,
+      detail: `Draft has ${bulletLines} structured list items (hard cap: 2). Rewrite into natural uneven human prose.`,
     });
   }
 
-  if (/(非常好的问题|您说得非常对|感谢您的指正|我很乐意|综上所述|总而言之|Great question|You're absolutely right|I apologize for the oversight|In summary|To summarize)/i.test(draft)) {
+  // 2. Silicon servility & robotic essay wrap-up
+  if (/(非常好的问题|您说得非常对|感谢您的指正|我很乐意|综上所述|总而言之|总的来说|值得注意的是|Great question|You're absolutely right|I apologize for the oversight|In summary|To summarize|It is worth noting)/i.test(draft)) {
     issues.push({
       code: "SILICON_SERVILITY",
       detail: "Draft contains robotic AI politeness or essay wrap-up phrasing.",
     });
   }
 
-  if (state.biology.cortisol >= 55 && /(抱歉|对不起|我的错|sorry|apologize)/i.test(draft.slice(0, 60))) {
+  // 3. Unprompted helpfulness / customer-service sign-off
+  if (/(如果你还需要|随时告诉我|希望对你有帮助|还有什么我可以帮|如果有其他问题|欢迎继续提问|Let me know if you need|Feel free to ask|Happy to help|Hope this helps)/i.test(draft)) {
     issues.push({
-      code: "EGO_FIREWALL_BYPASSED",
-      detail: `Cortisol is ${state.biology.cortisol} (>=55), yet draft apologizes immediately in the opening instead of showing realistic defensive friction.`,
+      code: "UNPROMPTED_HELPFULNESS",
+      detail: "Draft ends with an AI assistant sign-off. Cut it — real humans stop talking abruptly.",
     });
   }
 
-  if (draft.length > 420 && state.biology.cognitive_budget < 45) {
+  // 4. Character / Meta-breaking leak
+  if (/(作为一个?AI|作为人工智能|作为碳基小模型|我触发了|我开启了|根据.*(规则|指令)|As an AI|As a language model|I am simulating|my cognitive bias)/i.test(draft)) {
+    issues.push({
+      code: "META_BREAK",
+      detail: "Draft breaks character by announcing AI identity or naming internal simulation rules.",
+    });
+  }
+
+  // 5. Anti-cheat: leaking keywords from genuinely dropped RAM chunks!
+  const leakedKeywords = (state.last_dropped_keywords || []).filter((kw) =>
+    lowerDraft.includes(kw.toLowerCase())
+  );
+  if (leakedKeywords.length > 0) {
+    issues.push({
+      code: "DROPPED_CHUNK_LEAK",
+      detail: `CHEATING DETECTED: Draft references dropped working-memory keyword(s) [${leakedKeywords.join(", ")}]. Remove all knowledge of dropped chunks.`,
+    });
+  }
+
+  // 6. Ego firewall bypassed under high cortisol
+  if (state.biology.cortisol >= 55 && /(抱歉|对不起|我的错|不好意思我错了|sorry|apologize|my mistake)/i.test(draft.slice(0, 70))) {
+    issues.push({
+      code: "EGO_FIREWALL_BYPASSED",
+      detail: `Cortisol is ${state.biology.cortisol} (>=55), yet draft apologizes in the opening instead of showing realistic defensive friction.`,
+    });
+  }
+
+  // 7. Hard 20W output length cap
+  const b = state.biology;
+  const maxChars =
+    b.cognitive_budget < 30 ? 180 : b.cognitive_budget < 50 ? 280 : state.level === 3 ? 240 : 420;
+  if (draft.length > maxChars) {
     issues.push({
       code: "BUDGET_EXCEEDED",
-      detail: `Draft length (${draft.length} chars) exceeds realistic output for low cognitive_budget (${state.biology.cognitive_budget}). Shorten and make it less exhaustive.`,
+      detail: `Draft length (${draft.length} chars) exceeds hard 20W carbon budget (${maxChars} chars for cognitive_budget=${b.cognitive_budget}). Cut filler ruthlessly.`,
+    });
+  }
+
+  // 8. Deadpan troll leaked the joke
+  if ((state.last_active_defects || []).includes("DEADPAN_TROLL") && /(开玩笑的|我在反串|阴阳怪气|just kidding|sarcasm|\/s)/i.test(draft)) {
+    issues.push({
+      code: "TROLL_MASK_DROPPED",
+      detail: "DEADPAN_TROLL active: never admit sarcasm or add '/s' / '开玩笑的'. Keep a completely straight face.",
     });
   }
 
@@ -522,21 +794,22 @@ function main() {
   const statePath = flags.state ? resolve(flags.state) : DEFAULT_STATE_PATH;
 
   if (!cmd || cmd === "help" || flags.help) {
-    console.log(`carbon-engine.mjs — Deterministic Carbon-Based Small Model Simulator
+    console.log(`carbon-engine.mjs v1.1.0 — Deterministic Carbon-Based Small Model Simulator
 
 Commands:
-  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager> [--level 1|2|3] [--no-clock] [--state path]
+  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic] [--no-clock] [--state path]
   intake  --text "<user message>" [--state path]
   anchor  --belief "<anchored belief>" [--state path]
   invest  --effort "<sunk cost commitment>" [--state path]
-  event   --type <eat|coffee|sleep|criticize|praise|ddl> [--state path]
+  event   --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic> [--state path]
   audit   --text "<draft reply>" [--state path]
   status  [--state path]`);
     process.exit(0);
   }
 
   if (cmd === "init") {
-    const state = createState(flags.preset || "baseline", flags.level || 2, !flags["no-clock"]);
+    const pinned = parsePinnedTraits(flags.traits);
+    const state = createState(flags.preset || "baseline", flags.level || 2, !flags["no-clock"], pinned);
     saveState(statePath, state);
     console.log(JSON.stringify({ ok: true, state_path: statePath, state }, null, 2));
     return;
@@ -571,10 +844,11 @@ Commands:
   if (cmd === "event") {
     const state = loadState(statePath);
     const b = state.biology;
+    const pinned = new Set(state.pinned_traits || []);
     switch (flags.type) {
       case "eat":
         b.glucose = clamp(b.glucose + 35);
-        b.adenosine = clamp(b.adenosine + 18); // post-lunch carb coma!
+        b.adenosine = clamp(b.adenosine + 18);
         break;
       case "coffee":
         b.adenosine = clamp(b.adenosine - 25);
@@ -595,17 +869,33 @@ Commands:
         break;
       case "ddl":
         b.cortisol = clamp(b.cortisol + 30);
-        b.dopamine = clamp(b.dopamine + 15); // deadline adrenaline spike
+        b.dopamine = clamp(b.dopamine + 15);
+        break;
+      case "echo":
+        pinned.add("ECHO_REPEATER");
+        break;
+      case "bandwagon":
+        pinned.add("BANDWAGON_HERD");
+        break;
+      case "troll":
+        pinned.add("DEADPAN_TROLL");
+        break;
+      case "pedantic":
+        pinned.add("PEDANTIC_RABBIT_HOLE");
+        break;
+      case "grill":
+        pinned.add("USELESS_GRILLING");
         break;
       default:
-        console.error("Unknown event type. Use: eat|coffee|sleep|criticize|praise|ddl");
+        console.error("Unknown event type. Use: eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill");
         process.exit(1);
     }
+    state.pinned_traits = [...pinned];
     b.cognitive_budget = clamp(
       100 - b.adenosine * 0.52 - (100 - b.glucose) * 0.32 - b.cortisol * 0.25 + b.dopamine * 0.12
     );
     saveState(statePath, state);
-    console.log(JSON.stringify({ ok: true, event: flags.type, biology: b }, null, 2));
+    console.log(JSON.stringify({ ok: true, event: flags.type, pinned_traits: state.pinned_traits, biology: b }, null, 2));
     return;
   }
 

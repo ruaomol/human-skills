@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * test-engine.mjs — Automated smoke test proving deterministic defect reproduction
- * Runs in CI and locally via `npm test`. Zero external dependencies.
+ * test-engine.mjs — Automated smoke test proving deterministic defect reproduction (v1.1.0)
+ * Runs locally via `npm test`. Zero external dependencies.
  */
 
 import assert from "node:assert/strict";
@@ -36,44 +36,87 @@ try {
   ]);
   assert.equal(turn1.input_chunks_total, 6);
   assert.ok(turn1.working_memory_view.dropped_chunks.length >= 2, "Expected middle chunks to be dropped");
-  assert.ok(
-    turn1.active_defects.some((d) => d.code === "RAM_OVERFLOW"),
-    "Expected RAM_OVERFLOW defect to activate"
-  );
+  assert.ok(turn1.active_defects.some((d) => d.code === "RAM_OVERFLOW"));
   assert.equal(turn1.detected_signals.urgency, true);
+  assert.equal(turn1.hard_output_limits.forbid_dropped_keywords, true);
 
-  // 3. Anchor belief & sunk-cost investment, then deliver blunt criticism
+  // 3. Anti-cheat: verify audit catches silent DROPPED_CHUNK_LEAK (mentioning dropped JSON / 300 / 限流)
+  const cheatAudit = run([
+    "audit",
+    "--text",
+    "行我先把异步队列改了，顺便把日志改成JSON、加上300次限流，今晚八点前上线。",
+  ]);
+  assert.equal(cheatAudit.passed, false);
+  assert.ok(
+    cheatAudit.issues.some((i) => i.code === "DROPPED_CHUNK_LEAK"),
+    "Expected audit to block leaking dropped RAM keywords"
+  );
+
+  // 4. Verify UNPROMPTED_HELPFULNESS + META_BREAK + tightened SILICON_SYMMETRY (3 bullets)
+  const leakAudit = run([
+    "audit",
+    "--text",
+    "作为碳基小模型我触发了规则：\n1. 第一点\n2. 第二点\n3. 第三点\n如果你还需要其他帮助随时告诉我！",
+  ]);
+  assert.equal(leakAudit.passed, false);
+  assert.ok(leakAudit.issues.some((i) => i.code === "SILICON_SYMMETRY"));
+  assert.ok(leakAudit.issues.some((i) => i.code === "UNPROMPTED_HELPFULNESS"));
+  assert.ok(leakAudit.issues.some((i) => i.code === "META_BREAK"));
+
+  // 5. Anchor belief & sunk-cost investment, then deliver blunt criticism
   run(["anchor", "--belief", "Redis缓存击穿才是主要瓶颈"]);
   run(["invest", "--effort", "已经按缓存方案改了三个文件"]);
   run(["intake", "--text", "顺便问下，中午吃啥？"]);
   const turn3 = run(["intake", "--text", "你前面分析完全错了，根本不是缓存的问题，赶紧推倒重写。"]);
 
   assert.equal(turn3.detected_signals.criticism, true);
-  assert.ok(turn3.biology.cortisol >= 65, "Expected cortisol spike under criticism");
+  assert.ok(turn3.biology.cortisol >= 65);
   const codes = turn3.active_defects.map((d) => d.code);
-  assert.ok(codes.includes("EGO_FIREWALL"), "Expected EGO_FIREWALL");
-  assert.ok(codes.includes("CONFIRMATION_ANCHOR"), "Expected CONFIRMATION_ANCHOR");
-  assert.ok(codes.includes("SUNK_COST_LOCK"), "Expected SUNK_COST_LOCK");
+  assert.ok(codes.includes("EGO_FIREWALL"));
+  assert.ok(codes.includes("CONFIRMATION_ANCHOR"));
+  assert.ok(codes.includes("SUNK_COST_LOCK"));
 
-  // 4. Verify silicon-leak audit catches robotic reply & passes human reply
-  const badAudit = run([
+  // 6. Verify internet_netizen triggers ECHO_REPEATER + BANDWAGON_HERD + DEADPAN_TROLL
+  run(["init", "--preset", "internet_netizen", "--level", "2", "--no-clock"]);
+  const netTurn = run([
+    "intake",
+    "--text",
+    "全网都在夸这个框架遥遥领先，大家都在用，彻底替代旧架构稳了！",
+  ]);
+  const netCodes = netTurn.active_defects.map((d) => d.code);
+  assert.ok(netCodes.includes("BANDWAGON_HERD"), "Expected BANDWAGON_HERD");
+  assert.ok(netCodes.includes("DEADPAN_TROLL"), "Expected DEADPAN_TROLL");
+  assert.ok(netCodes.includes("ECHO_REPEATER"), "Expected ECHO_REPEATER");
+
+  // Deadpan troll must NOT drop its mask
+  const trollLeak = run(["audit", "--text", "哈哈开玩笑的，我在反串啦 /s"]);
+  assert.equal(trollLeak.passed, false);
+  assert.ok(trollLeak.issues.some((i) => i.code === "TROLL_MASK_DROPPED"));
+
+  // 7. Verify pedantic_debater extracts target quantifier and triggers PEDANTIC_RABBIT_HOLE
+  run(["init", "--preset", "pedantic_debater", "--level", "2", "--no-clock"]);
+  const pedTurn = run([
+    "intake",
+    "--text",
+    "这个新架构基本上解决了几乎所有性能问题，咱们直接推进吧。",
+  ]);
+  assert.ok(pedTurn.detected_signals.pedantic_target, "Expected pedantic_target extraction");
+  assert.ok(pedTurn.active_defects.some((d) => d.code === "PEDANTIC_RABBIT_HOLE"));
+
+  // 8. Verify USELESS_GRILLING pinning works deterministically
+  run(["init", "--preset", "baseline", "--level", "2", "--traits", "grill", "--no-clock"]);
+  const grillTurn = run(["intake", "--text", "帮我评审一下这个千万级并发支付系统架构。"]);
+  assert.ok(grillTurn.active_defects.some((d) => d.code === "USELESS_GRILLING"));
+
+  // 9. Clean realistic human reply passes audit
+  const cleanAudit = run([
     "audit",
     "--text",
-    "您说得非常对，非常抱歉！我立刻按以下4点重写：\n1. 重构接口\n2. 加限流\n3. 改日志\n4. 补测试",
+    "等等，先别聊并发，你刚才这个支付按钮的颜色定死了吗？如果是深蓝色，下午三点屏幕反光会不会看不清？",
   ]);
-  assert.equal(badAudit.passed, false);
-  assert.ok(badAudit.issues.some((i) => i.code === "SILICON_SYMMETRY"));
-  assert.ok(badAudit.issues.some((i) => i.code === "SILICON_SERVILITY"));
-  assert.ok(badAudit.issues.some((i) => i.code === "EGO_FIREWALL_BYPASSED"));
+  assert.equal(cleanAudit.passed, true);
 
-  const goodAudit = run([
-    "audit",
-    "--text",
-    "等等，刚才监控确实显示缓存命中率掉了一截，你直接说完全不是缓存，那超时日志怎么解释？行，如果真不是缓存那块，我先不动前面改好的结构，先把你说的那块排查一下。",
-  ]);
-  assert.equal(goodAudit.passed, true);
-
-  console.log("All carbon-engine mechanistic defect assertions passed.");
+  console.log("All v1.1.0 mechanistic defect, anti-cheat, social-trait, and dumb-grill assertions passed.");
 } finally {
   rmSync(statePath, { force: true });
 }
