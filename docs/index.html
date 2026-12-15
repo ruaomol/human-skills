@@ -1855,7 +1855,7 @@
               <path class="brain-synapse" d="M8.3 7.8c.9 0 1.4.5 1.4 1.2M7.2 12.6c1 0 1.9-.3 2.5-1M8.6 15.8c.6-.5 1.2-.7 1.8-.6M15.7 7.8c-.9 0-1.4.5-1.4 1.2M16.8 12.6c-1 0-1.9-.3-2.5-1M15.4 15.8c-.6-.5-1.2-.7-1.8-.6"/>
             </svg>
           </button>
-          <h1 id="heroGreeting">晚上好</h1>
+          <h1 id="heroGreeting">人类你好</h1>
         </div>
 
         <!-- Transcript Viewport -->
@@ -2025,7 +2025,7 @@
         installLabel: "安装",
         uninstallLabel: "卸载",
         copied: "已复制",
-        greetings: { morning: "早上好", afternoon: "下午好", evening: "晚上好", late: "凌晨好" },
+        greeting: "人类你好",
         suggestions: ["证明费马大定理", "设计高并发限流器", "用一句话解释熵增", "写一封请假邮件"],
         qdBadge: "额度不足",
         qdCount: "剩余 0 次",
@@ -2081,7 +2081,7 @@
         installLabel: "Install",
         uninstallLabel: "Uninstall",
         copied: "Copied",
-        greetings: { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", late: "Up late?" },
+        greeting: "Hello, Human",
         suggestions: ["Prove Fermat's Last Theorem", "Design a rate limiter", "Explain entropy briefly", "Draft an architecture RFC"],
         qdBadge: "Insufficient credits",
         qdCount: "0 remaining",
@@ -2278,12 +2278,7 @@
     function activeSession() { return state.sessions.find((s) => s.id === state.activeSessionId) || null; }
 
     function timeGreeting() {
-      const h = new Date().getHours();
-      const g = t().greetings;
-      if (h < 5) return g.late;
-      if (h < 12) return g.morning;
-      if (h < 18) return g.afternoon;
-      return g.evening;
+      return t().greeting;
     }
 
     function autoSize(el, max = 200) {
