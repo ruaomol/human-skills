@@ -42,10 +42,6 @@
   </picture>
 </a>
 
-<p align="center">
-  <a href="https://ruaomol.github.io/human-skills/"><strong>访问 Human Skills 官网 ↗</strong></a> · <a href="https://ruaomol.github.io/human-skills/chat.html">在线体验 Human 4.5</a>
-</p>
-
 ## 安装
 
 在终端运行下面的命令即可安装四项技能。内置脚本需要 Node.js 18+ 和已登录的 Codex CLI，也可以[接入其他宿主](#评估与自定义宿主)。

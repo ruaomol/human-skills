@@ -42,10 +42,6 @@ Use each skill on its own or combine them. For example, let `human-skills` decid
   </picture>
 </a>
 
-<p align="center">
-  <a href="https://ruaomol.github.io/human-skills/"><strong>Visit the Human Skills website ↗</strong></a> · <a href="https://ruaomol.github.io/human-skills/chat.html">Try Human 4.5 in your browser</a>
-</p>
-
 ## Installation
 
 Install all four skills from your terminal. The bundled runners require Node.js 18+ and a signed-in Codex CLI. You can also [connect your own host](#evaluation-and-custom-hosts).
