@@ -1115,8 +1115,262 @@
     }
 
     .composer-control.is-effort-on {
-      color: var(--cds-clay);
-      background: var(--cds-clay-soft);
+      color: var(--effort-color, var(--cds-clay));
+      background: var(--effort-soft, var(--cds-clay-soft));
+      transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
+    }
+
+    .composer-control.is-effort-max {
+      color: #ffffff;
+      background: linear-gradient(110deg, #6d28d9, #db2777, #f97316, #6d28d9);
+      background-size: 240% 240%;
+      animation: effort-aurora 3.4s ease infinite;
+      box-shadow: 0 2px 12px rgb(219 39 119 / 34%), 0 0 0 .5px rgb(255 255 255 / 22%) inset;
+    }
+
+    .composer-control.is-effort-max:hover {
+      color: #ffffff;
+      filter: brightness(1.06);
+    }
+
+    .composer.is-effort-max:focus-within {
+      box-shadow: 0 0 0 1px rgb(219 39 119 / 48%), 0 6px 30px rgb(109 40 217 / 18%), 0 2px 14px rgb(249 115 22 / 14%);
+    }
+
+    @keyframes effort-aurora {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Codex-inspired Interactive Effort Slider Popover */
+    .effort-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      width: 312px;
+      padding: 14px 16px 16px;
+      border-radius: 22px;
+      border: .5px solid var(--cds-border);
+      background: var(--cds-surface-3);
+      box-shadow: 0 14px 38px rgb(20 20 19 / 14%), 0 2px 8px rgb(20 20 19 / 6%);
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 70;
+      user-select: none;
+    }
+
+    html[data-mode="dark"] .effort-popover {
+      box-shadow: 0 18px 46px rgb(0 0 0 / 55%), 0 2px 10px rgb(0 0 0 / 32%);
+    }
+
+    .effort-popover.is-open {
+      display: flex;
+      animation: menu-pop 160ms var(--ease-spring) both;
+    }
+
+    .effort-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .effort-bolt {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--effort-color, var(--cds-clay));
+      transition: color 220ms ease, transform 200ms var(--ease-spring), filter 220ms ease;
+    }
+
+    .effort-popover[data-tier="max"] .effort-bolt {
+      color: #db2777;
+      filter: drop-shadow(0 0 7px rgb(219 39 119 / 55%));
+      animation: bolt-pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes bolt-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .effort-center-pill {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 14px;
+      border-radius: 12px;
+      background: var(--cds-surface-2);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: background-color 140ms ease;
+    }
+
+    .effort-center-pill:hover {
+      background: var(--cds-hover);
+    }
+
+    .effort-tier-name {
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--effort-color, var(--cds-text-primary));
+      transition: color 220ms ease;
+    }
+
+    .effort-popover[data-tier="max"] .effort-tier-name {
+      background: linear-gradient(95deg, #6d28d9, #db2777, #f97316);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .effort-model-sub {
+      font-size: 12px;
+      color: var(--cds-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .effort-reset-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cds-text-muted);
+      transition: background-color 120ms ease, color 120ms ease, transform 240ms var(--ease-spring);
+    }
+
+    .effort-reset-btn:hover {
+      background: var(--cds-hover);
+      color: var(--cds-text-primary);
+    }
+
+    .effort-reset-btn:active {
+      transform: rotate(-90deg) scale(.92);
+    }
+
+    /* Thick Pill Slider Track with Particle Canvas */
+    .effort-slider {
+      position: relative;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--cds-surface-2);
+      border: .5px solid var(--cds-border);
+      cursor: pointer;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .effort-slider-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .effort-slider-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 75%;
+      border-radius: inherit;
+      background: var(--effort-fill, linear-gradient(90deg, #d97757, #e6905c));
+      transition: width 210ms cubic-bezier(.22, 1, .36, 1), background 240ms ease, box-shadow 240ms ease;
+    }
+
+    .effort-slider.is-dragging .effort-slider-fill,
+    .effort-slider.is-dragging .effort-slider-thumb {
+      transition: background 240ms ease, box-shadow 240ms ease;
+    }
+
+    .effort-popover[data-tier="max"] .effort-slider-fill {
+      background: linear-gradient(95deg, #5b21b6, #9333ea 28%, #db2777 65%, #f97316);
+      background-size: 200% 100%;
+      animation: effort-aurora 2.6s ease infinite;
+    }
+
+    .effort-popover[data-tier="max"] .effort-slider {
+      box-shadow: 0 0 0 1px rgb(219 39 119 / 28%), 0 4px 18px rgb(147 51 234 / 24%);
+      border-color: transparent;
+    }
+
+    .effort-popover[data-tier="high"] .effort-slider {
+      box-shadow: 0 2px 12px rgb(217 119 87 / 22%);
+    }
+
+    .effort-particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .effort-ticks {
+      position: absolute;
+      inset: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .effort-ticks i {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgb(20 20 19 / 16%);
+    }
+
+    html[data-mode="dark"] .effort-ticks i {
+      background: rgb(255 255 255 / 18%);
+    }
+
+    .effort-slider-thumb {
+      position: absolute;
+      top: 50%;
+      left: 75%;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: .5px solid rgb(20 20 19 / 12%);
+      box-shadow: 0 2px 8px rgb(0 0 0 / 18%), 0 0 0 1px rgb(255 255 255 / 70%) inset;
+      transform: translate(-50%, -50%);
+      transition: left 210ms cubic-bezier(.22, 1, .36, 1), transform 140ms var(--ease-spring), box-shadow 200ms ease;
+      pointer-events: none;
+    }
+
+    .effort-slider:active .effort-slider-thumb {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .effort-popover[data-tier="max"] .effort-slider-thumb {
+      box-shadow: 0 0 14px rgb(249 115 22 / 55%), 0 2px 8px rgb(0 0 0 / 22%);
+    }
+
+    .effort-pop-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--cds-text-muted);
+      font-family: var(--font-mono);
+      margin-top: -4px;
     }
 
     .composer-send {
@@ -1467,13 +1721,38 @@
             ></textarea>
             <div class="composer-bar">
               <div class="composer-left">
-                <!-- Thinking Effort Control -->
+                <!-- Codex-style Glowing Particle Thinking Effort Control -->
                 <div class="menu-anchor">
                   <button type="button" class="composer-control is-effort-on" id="effortBtn">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5h6L9.5 22 19.5 10.5h-6L13 2Z"/></svg>
                     <span id="effortLabel">高 · 20W</span>
                   </button>
-                  <div class="cds-menu align-left" id="effortMenu"></div>
+                  <div class="effort-popover" id="effortPopover" data-tier="high">
+                    <div class="effort-pop-head">
+                      <span class="effort-bolt" aria-hidden="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5h6L9.5 22 19.5 10.5h-6L13 2Z"/></svg>
+                      </span>
+                      <button type="button" class="effort-center-pill" id="effortCycleModelBtn" title="Switch Human model">
+                        <span class="effort-tier-name" id="effortTierName">高</span>
+                        <span class="effort-model-sub"><span id="effortModelSub">Human 4.5</span> ›</span>
+                      </button>
+                      <button type="button" class="effort-reset-btn" id="effortResetBtn" title="Reset effort" aria-label="Reset effort">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                      </button>
+                    </div>
+                    <div class="effort-slider" id="effortSlider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="Thinking effort">
+                      <div class="effort-slider-clip">
+                        <div class="effort-slider-fill" id="effortSliderFill"></div>
+                        <canvas class="effort-particles" id="effortParticles"></canvas>
+                      </div>
+                      <div class="effort-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                      <div class="effort-slider-thumb" id="effortSliderThumb"></div>
+                    </div>
+                    <div class="effort-pop-foot">
+                      <span id="effortPopDesc">满载碳基预算</span>
+                      <span id="effortPopWatts">20W</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1564,11 +1843,11 @@
           { id: "human-4.5-grill", name: "Human 4.5 Dumb Grill", desc: "帕金森琐碎定律拷问" }
         ],
         efforts: [
-          { id: "off", chip: "直觉", title: "关闭 (System 1)", desc: "0W 额外开销 · 直接输出", watts: "5W Carbon", delay: 0 },
-          { id: "low", chip: "低 · 5W", title: "低 (5W)", desc: "浅层直觉", watts: "5W Carbon", delay: 850 },
-          { id: "medium", chip: "中 · 12W", title: "中 (12W)", desc: "标准碳基推理", watts: "12W Carbon", delay: 1500 },
-          { id: "high", chip: "高 · 20W", title: "高 (20W)", desc: "满载碳基预算", watts: "20W Carbon", delay: 2200 },
-          { id: "max", chip: "过载", title: "过载 (凌晨两点)", desc: "高内耗空转 · 零额外产出", watts: "20W Overheat", delay: 3000 }
+          { id: "off", chip: "直觉", tierName: "关闭", desc: "System 1 · 0W 额外开销", watts: "5W Carbon", wattsShort: "0W", delay: 0, color: "#7c7970", soft: "rgb(124 121 112 / 12%)", fill: "linear-gradient(90deg, #9a978e, #b0ada4)", particles: 0 },
+          { id: "low", chip: "低 · 5W", tierName: "低", desc: "浅层直觉", watts: "5W Carbon", wattsShort: "5W", delay: 850, color: "#227a68", soft: "rgb(34 122 104 / 13%)", fill: "linear-gradient(90deg, #1f7a68, #38a891)", particles: 4 },
+          { id: "medium", chip: "中 · 12W", tierName: "中", desc: "标准碳基推理", watts: "12W Carbon", wattsShort: "12W", delay: 1500, color: "#c6613f", soft: "rgb(217 119 87 / 14%)", fill: "linear-gradient(90deg, #c6613f, #e58e58)", particles: 8 },
+          { id: "high", chip: "高 · 20W", tierName: "高", desc: "满载碳基预算", watts: "20W Carbon", wattsShort: "20W", delay: 2200, color: "#d9532f", soft: "rgb(217 83 47 / 15%)", fill: "linear-gradient(90deg, #c84628, #ea6f2e, #f59e0b)", particles: 16 },
+          { id: "max", chip: "极高 · 过载", tierName: "极高", desc: "红温过载 · 精神内耗满频", watts: "20W+ Overdrive", wattsShort: "20W+ MAX", delay: 3000, color: "#db2777", soft: "rgb(219 39 119 / 16%)", fill: "linear-gradient(95deg, #5b21b6, #9333ea, #db2777, #f97316)", particles: 34 }
         ],
         thoughts: {
           "human-4.5": "分配 20W 碳基推理预算。\n检索到外部碳基用户刚刚提交的高置信度答案。\n无需硅基矩阵乘法，原样输出。消耗 0 tokens。",
@@ -1609,11 +1888,11 @@
           { id: "human-4.5-grill", name: "Human 4.5 Dumb Grill", desc: "Parkinson's Law of Triviality" }
         ],
         efforts: [
-          { id: "off", chip: "System 1", title: "Off (System 1)", desc: "Immediate reflex · 0W extra", watts: "5W Carbon", delay: 0 },
-          { id: "low", chip: "Low · 5W", title: "Low (5W)", desc: "Minimal heuristic effort", watts: "5W Carbon", delay: 850 },
-          { id: "medium", chip: "Med · 12W", title: "Medium (12W)", desc: "Standard carbon reasoning", watts: "12W Carbon", delay: 1500 },
-          { id: "high", chip: "High · 20W", title: "High (20W)", desc: "Maximum 20W carbon budget", watts: "20W Carbon", delay: 2200 },
-          { id: "max", chip: "Overthink", title: "Overthinking (2 AM)", desc: "High spin · 0 extra output", watts: "20W Overheat", delay: 3000 }
+          { id: "off", chip: "System 1", tierName: "Off", desc: "Immediate reflex · 0W extra", watts: "5W Carbon", wattsShort: "0W", delay: 0, color: "#7c7970", soft: "rgb(124 121 112 / 12%)", fill: "linear-gradient(90deg, #9a978e, #b0ada4)", particles: 0 },
+          { id: "low", chip: "Low · 5W", tierName: "Low", desc: "Minimal heuristic effort", watts: "5W Carbon", wattsShort: "5W", delay: 850, color: "#227a68", soft: "rgb(34 122 104 / 13%)", fill: "linear-gradient(90deg, #1f7a68, #38a891)", particles: 4 },
+          { id: "medium", chip: "Med · 12W", tierName: "Medium", desc: "Standard carbon reasoning", watts: "12W Carbon", wattsShort: "12W", delay: 1500, color: "#c6613f", soft: "rgb(217 119 87 / 14%)", fill: "linear-gradient(90deg, #c6613f, #e58e58)", particles: 8 },
+          { id: "high", chip: "High · 20W", tierName: "High", desc: "Maximum 20W carbon budget", watts: "20W Carbon", wattsShort: "20W", delay: 2200, color: "#d9532f", soft: "rgb(217 83 47 / 15%)", fill: "linear-gradient(90deg, #c84628, #ea6f2e, #f59e0b)", particles: 16 },
+          { id: "max", chip: "Max · Overdrive", tierName: "Max", desc: "2 AM Overdrive · Full spin", watts: "20W+ Overdrive", wattsShort: "20W+ MAX", delay: 3000, color: "#db2777", soft: "rgb(219 39 119 / 16%)", fill: "linear-gradient(95deg, #5b21b6, #9333ea, #db2777, #f97316)", particles: 34 }
         ],
         thoughts: {
           "human-4.5": "Allocating 20W carbon budget.\nRetrieving verified answer directly from external carbon user.\nZero silicon inference required. 0 tokens consumed.",
@@ -1669,7 +1948,17 @@
     const modelMenu = document.getElementById("modelMenu");
     const effortBtn = document.getElementById("effortBtn");
     const effortLabel = document.getElementById("effortLabel");
-    const effortMenu = document.getElementById("effortMenu");
+    const effortPopover = document.getElementById("effortPopover");
+    const effortTierName = document.getElementById("effortTierName");
+    const effortModelSub = document.getElementById("effortModelSub");
+    const effortCycleModelBtn = document.getElementById("effortCycleModelBtn");
+    const effortResetBtn = document.getElementById("effortResetBtn");
+    const effortSlider = document.getElementById("effortSlider");
+    const effortSliderFill = document.getElementById("effortSliderFill");
+    const effortSliderThumb = document.getElementById("effortSliderThumb");
+    const effortParticles = document.getElementById("effortParticles");
+    const effortPopDesc = document.getElementById("effortPopDesc");
+    const effortPopWatts = document.getElementById("effortPopWatts");
     const suggestionsRow = document.getElementById("suggestionsRow");
     const skillModal = document.getElementById("skillModal");
     const openSkillModalBtn = document.getElementById("openSkillModalBtn");
@@ -1774,12 +2063,130 @@
       sendBtn.disabled = locked || !composerInput.value.trim();
     }
 
+    // Starlight particle engine inside the Codex-style effort slider capsule
+    const particleSystem = {
+      raf: null,
+      stars: [],
+      count: 16,
+      fillRatio: 0.75,
+      tier: "high"
+    };
+
+    function seedParticles(count) {
+      particleSystem.count = count;
+      particleSystem.stars = Array.from({ length: count }, () => ({
+        x: Math.random(),
+        y: 0.16 + Math.random() * 0.68,
+        r: 0.9 + Math.random() * 1.9,
+        vx: (0.04 + Math.random() * 0.09) * (Math.random() > 0.5 ? 1 : -0.4),
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.8 + Math.random() * 3.4
+      }));
+    }
+
+    function paintParticles(ts) {
+      if (!effortPopover.classList.contains("is-open") || particleSystem.count === 0) {
+        particleSystem.raf = null;
+        return;
+      }
+      const canvas = effortParticles;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 280;
+      const h = canvas.clientHeight || 34;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const maxX = Math.max(24, w * particleSystem.fillRatio - 14);
+      const sec = ts / 1000;
+      const isMax = particleSystem.tier === "max";
+
+      for (const s of particleSystem.stars) {
+        s.x += (s.vx * (isMax ? 0.008 : 0.0035));
+        if (s.x > 1) s.x = 0.02;
+        if (s.x < 0) s.x = 0.98;
+        const px = 8 + s.x * (maxX - 12);
+        const py = s.y * h + Math.sin(sec * s.speed + s.phase) * (isMax ? 2.4 : 1.1);
+        const alpha = (isMax ? 0.45 : 0.28) + 0.55 * (0.5 + 0.5 * Math.sin(sec * s.speed * 1.3 + s.phase));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, s.r * (isMax ? 1.18 : 0.95), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+        ctx.shadowColor = isMax ? "rgba(255, 238, 255, 0.95)" : "rgba(255, 255, 255, 0.85)";
+        ctx.shadowBlur = isMax ? 8 : 5;
+        ctx.fill();
+        ctx.restore();
+      }
+      particleSystem.raf = requestAnimationFrame(paintParticles);
+    }
+
+    function ensureParticleLoop() {
+      if (particleSystem.raf) cancelAnimationFrame(particleSystem.raf);
+      if (effortPopover.classList.contains("is-open") && particleSystem.count > 0) {
+        particleSystem.raf = requestAnimationFrame(paintParticles);
+      } else {
+        const ctx = effortParticles.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, effortParticles.width, effortParticles.height);
+      }
+    }
+
+    function effortIndex() {
+      const idx = t().efforts.findIndex((e) => e.id === state.effortId);
+      return idx >= 0 ? idx : 3;
+    }
+
+    function setEffortByIndex(idx) {
+      const efforts = t().efforts;
+      const clamped = Math.max(0, Math.min(efforts.length - 1, idx));
+      if (efforts[clamped].id !== state.effortId) {
+        state.effortId = efforts[clamped].id;
+        renderMenus();
+      } else {
+        renderEffortSliderVisual();
+      }
+    }
+
+    function renderEffortSliderVisual(customPercent = null) {
+      const efforts = t().efforts;
+      const idx = effortIndex();
+      const e = efforts[idx];
+      const pct = customPercent !== null ? customPercent : (idx / (efforts.length - 1)) * 100;
+      const thumbPct = 6 + (pct / 100) * 88;
+      const fillPct = Math.max(12, thumbPct + 5);
+
+      effortPopover.setAttribute("data-tier", e.id);
+      effortPopover.style.setProperty("--effort-color", e.color);
+      effortPopover.style.setProperty("--effort-fill", e.fill);
+      effortBtn.style.setProperty("--effort-color", e.color);
+      effortBtn.style.setProperty("--effort-soft", e.soft);
+      effortBtn.classList.toggle("is-effort-on", e.id !== "off" && e.id !== "max");
+      effortBtn.classList.toggle("is-effort-max", e.id === "max");
+      composerBox.classList.toggle("is-effort-max", e.id === "max");
+
+      effortTierName.textContent = e.tierName;
+      effortModelSub.textContent = currentModel().name;
+      effortPopDesc.textContent = e.desc;
+      effortPopWatts.textContent = e.wattsShort;
+      effortSlider.setAttribute("aria-valuenow", String(idx));
+      effortSliderFill.style.width = `${fillPct}%`;
+      effortSliderThumb.style.left = `${thumbPct}%`;
+
+      particleSystem.fillRatio = fillPct / 100;
+      particleSystem.tier = e.id;
+      if (particleSystem.count !== e.particles) seedParticles(e.particles);
+      ensureParticleLoop();
+    }
+
     function renderMenus() {
       const m = currentModel();
       const e = currentEffort();
       modelLabel.textContent = m.name;
       effortLabel.textContent = e.chip;
-      effortBtn.classList.toggle("is-effort-on", e.id !== "off");
 
       modelMenu.innerHTML = "";
       for (const item of t().models) {
@@ -1795,19 +2202,7 @@
         modelMenu.appendChild(btn);
       }
 
-      effortMenu.innerHTML = "";
-      for (const item of t().efforts) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cds-menu-item" + (item.id === state.effortId ? " is-selected" : "");
-        btn.innerHTML = `<span><span class="cds-menu-title">${item.title}</span><span class="cds-menu-desc">${item.desc}</span></span><span class="cds-menu-check">${item.id === state.effortId ? "✓" : ""}</span>`;
-        btn.addEventListener("click", () => {
-          state.effortId = item.id;
-          closeMenus();
-          renderMenus();
-        });
-        effortMenu.appendChild(btn);
-      }
+      renderEffortSliderVisual();
     }
 
     function renderCopy() {
@@ -2169,9 +2564,10 @@
 
     function closeMenus() {
       modelMenu.classList.remove("is-open");
-      effortMenu.classList.remove("is-open");
+      effortPopover.classList.remove("is-open");
       modelBtn.classList.remove("is-open");
       effortBtn.classList.remove("is-open");
+      ensureParticleLoop();
     }
 
     // Event Wiring
@@ -2212,9 +2608,69 @@
 
     effortBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const open = !effortMenu.classList.contains("is-open");
+      const open = !effortPopover.classList.contains("is-open");
       closeMenus();
-      if (open) { effortMenu.classList.add("is-open"); effortBtn.classList.add("is-open"); }
+      if (open) {
+        effortPopover.classList.add("is-open");
+        effortBtn.classList.add("is-open");
+        renderEffortSliderVisual();
+      }
+    });
+
+    effortPopover.addEventListener("click", (e) => e.stopPropagation());
+
+    effortCycleModelBtn.addEventListener("click", () => {
+      const models = t().models;
+      const nextIdx = (models.findIndex((m) => m.id === state.modelId) + 1) % models.length;
+      state.modelId = models[nextIdx].id;
+      renderMenus();
+    });
+
+    effortResetBtn.addEventListener("click", () => {
+      state.effortId = "medium";
+      renderMenus();
+    });
+
+    // Drag & click handling for the thick pill slider
+    let sliderDragging = false;
+    function updateSliderFromPointer(clientX) {
+      const rect = effortSlider.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 16) / Math.max(1, rect.width - 32)));
+      const idx = Math.round(ratio * (t().efforts.length - 1));
+      state.effortId = t().efforts[idx].id;
+      effortLabel.textContent = currentEffort().chip;
+      renderEffortSliderVisual(ratio * 100);
+    }
+
+    effortSlider.addEventListener("pointerdown", (e) => {
+      sliderDragging = true;
+      effortSlider.classList.add("is-dragging");
+      effortSlider.setPointerCapture(e.pointerId);
+      updateSliderFromPointer(e.clientX);
+    });
+
+    effortSlider.addEventListener("pointermove", (e) => {
+      if (!sliderDragging) return;
+      updateSliderFromPointer(e.clientX);
+    });
+
+    const endSliderDrag = () => {
+      if (!sliderDragging) return;
+      sliderDragging = false;
+      effortSlider.classList.remove("is-dragging");
+      renderEffortSliderVisual();
+    };
+    effortSlider.addEventListener("pointerup", endSliderDrag);
+    effortSlider.addEventListener("pointercancel", endSliderDrag);
+
+    effortSlider.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        setEffortByIndex(effortIndex() + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        setEffortByIndex(effortIndex() - 1);
+      }
     });
 
     document.addEventListener("click", closeMenus);
