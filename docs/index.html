@@ -1072,50 +1072,14 @@
 
     .question-dock-header {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px 8px;
-    }
-
-    .question-dock-heading {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .question-dock-badge-row {
-      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .question-dock-chip-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 500;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--cds-clay-soft);
-      color: var(--cds-clay);
-    }
-
-    .question-dock-count {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--cds-text-muted);
-      font-variant-numeric: tabular-nums;
+      padding: 13px 16px 4px;
     }
 
     .question-dock-subtitle {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--cds-text-muted);
-      margin-top: 2px;
     }
 
     .question-dock-title {
@@ -1124,64 +1088,54 @@
       font-weight: 400;
       line-height: 1.5;
       color: var(--cds-text-primary);
-      padding: 6px 12px;
-      margin: 4px 16px 0;
-      border-radius: 10px;
-      background: var(--cds-surface-1);
-      border: .5px solid var(--cds-border);
+      padding: 2px 16px 6px;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
 
     .question-dock-body {
-      padding: 10px 16px 10px;
+      padding: 6px 16px 14px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
     }
 
     .question-dock-textarea {
-      width: 100%;
-      min-height: 46px;
-      max-height: 168px;
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      max-height: 148px;
       resize: none;
       padding: 9px 12px;
-      border: 1px solid var(--cds-border);
-      border-radius: 10px;
-      background: var(--cds-surface-1);
+      border: .5px solid var(--cds-border-strong);
+      border-radius: 11px;
+      background: var(--cds-surface-2);
       color: var(--cds-text-primary);
       font-size: 14.5px;
-      line-height: 1.5;
+      line-height: 1.45;
       outline: none;
-      transition: border-color 130ms ease-out, box-shadow 130ms ease-out;
+      transition: border-color 130ms ease-out, background-color 130ms ease-out;
     }
 
     .question-dock-textarea:focus {
-      border-color: var(--cds-clay);
-      box-shadow: var(--cds-focus-ring);
-    }
-
-    .question-dock-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 9px 16px 11px;
-      border-top: .5px solid var(--cds-border);
-      font-size: 12px;
-      color: var(--cds-text-muted);
+      background: var(--cds-surface-3);
+      border-color: var(--cds-text-primary);
     }
 
     .question-dock-submit {
-      height: 30px;
-      padding: 0 14px;
-      border-radius: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 11px;
       background: var(--cds-text-primary);
-      color: var(--cds-surface-3);
-      font-size: 12.5px;
+      color: var(--cds-surface-1);
+      font-size: 13px;
       font-weight: 500;
+      flex: none;
       transition: opacity 120ms ease-out, transform 100ms ease-out;
     }
 
     .question-dock-submit:hover:not(:disabled) {
-      opacity: .88;
+      opacity: .86;
     }
 
     .question-dock-submit:active:not(:disabled) {
@@ -1189,7 +1143,7 @@
     }
 
     .question-dock-submit:disabled {
-      opacity: .32;
+      opacity: .28;
     }
 
     /* Claude Native Composer (exact desktop.css line 134-146) */
@@ -1869,25 +1823,16 @@
 
         <!-- Bottom Dock: Question Dock + Native Claude Composer -->
         <div class="dock-shell">
-          <!-- Plaude Question Dock (slides up right above composer when quota = 0) -->
+          <!-- Minimal Question Dock -->
           <div class="question-dock-host" id="questionDockHost">
             <div class="question-dock" id="questionDock">
               <div class="question-dock-header">
-                <div class="question-dock-heading">
-                  <div class="question-dock-badge-row">
-                    <span class="question-dock-chip-badge" id="qdBadge">额度不足</span>
-                    <span class="question-dock-count" id="qdCount">剩余 0 次</span>
-                  </div>
-                  <div class="question-dock-subtitle" id="qdSubtitle">回答以下问题即可奖励 1 次额度：</div>
-                </div>
+                <div class="question-dock-subtitle" id="qdSubtitle">额度不足 · 回答即可获赠 1 次</div>
               </div>
               <div class="question-dock-title" id="qdQuestion"></div>
               <div class="question-dock-body">
-                <textarea class="question-dock-textarea" id="qdInput" rows="2"></textarea>
-              </div>
-              <div class="question-dock-footer">
-                <span id="qdShortcut">Enter 提交</span>
-                <button type="button" class="question-dock-submit" id="qdSubmit" disabled>提交并领取 +1 额度</button>
+                <textarea class="question-dock-textarea" id="qdInput" rows="1"></textarea>
+                <button type="button" class="question-dock-submit" id="qdSubmit" disabled>提交</button>
               </div>
             </div>
           </div>
@@ -2027,18 +1972,14 @@
         copied: "已复制",
         greeting: "人类你好",
         suggestions: ["证明费马大定理", "设计高并发限流器", "用一句话解释熵增", "写一封请假邮件"],
-        qdBadge: "额度不足",
-        qdCount: "剩余 0 次",
-        qdSubtitle: "回答以下问题即可奖励 1 次额度：",
-        qdPlaceholder: "输入你的回答以领取 +1 额度（支持 Markdown / LaTeX）...",
-        qdShortcut: "Enter 提交 · Shift+Enter 换行",
-        qdSubmit: "提交并领取 +1 额度",
-        preThinkSteps: ["正在分析问题...", "正在分配 20W 碳基算力...", "正在校验可用额度..."],
-        preThinkInterrupted: "推理暂停 · 当前碳基额度不足",
-        receipt: "已奖励 +1 额度 · 本轮已扣除 · 剩余 0",
+        qdSubtitle: "额度不足 · 回答即可获赠 1 次",
+        qdPlaceholder: "输入回答...",
+        qdSubmit: "提交",
+        preThinkSteps: ["思考中", "思考中", "思考中"],
+        preThinkInterrupted: "额度不足",
         thinking: "思考中",
         thoughtFor: (s) => `已思考 ${s} 秒`,
-        telemetry: (model, watts) => `${model} · 消耗 0 tokens · $0.0000 · GPU 0.00s · ${watts}`,
+        telemetry: (model) => `${model} · 0 tokens`,
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "日出而作，以有限之思度无涯之问" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "夜阑人静，独对孤灯以穷极微末" },
@@ -2083,18 +2024,14 @@
         copied: "Copied",
         greeting: "Hello, Human",
         suggestions: ["Prove Fermat's Last Theorem", "Design a rate limiter", "Explain entropy briefly", "Draft an architecture RFC"],
-        qdBadge: "Insufficient credits",
-        qdCount: "0 remaining",
-        qdSubtitle: "Answer the question below to earn +1 credit:",
-        qdPlaceholder: "Type your answer to claim +1 credit (Markdown / LaTeX supported)...",
-        qdShortcut: "Enter to submit · Shift+Enter newline",
-        qdSubmit: "Submit & claim +1",
-        preThinkSteps: ["Analyzing prompt...", "Allocating 20W carbon budget...", "Checking available credits..."],
-        preThinkInterrupted: "Paused · Insufficient carbon credits",
-        receipt: "+1 credit awarded · redeemed · 0 remaining",
+        qdSubtitle: "Out of credits · Answer to earn +1",
+        qdPlaceholder: "Your answer...",
+        qdSubmit: "Submit",
+        preThinkSteps: ["Thinking", "Thinking", "Thinking"],
+        preThinkInterrupted: "Out of credits",
         thinking: "Thinking",
         thoughtFor: (s) => `Thought for ${s}s`,
-        telemetry: (model, watts) => `${model} · 0 tokens · $0.0000 · 0.00s GPU · ${watts}`,
+        telemetry: (model) => `${model} · 0 tokens`,
         models: [
           { id: "human-4.5", name: "Human 4.5", desc: "Measured thought for the questions of the day" },
           { id: "human-4.5-opus", name: "Human 4.5 Opus", desc: "Unhurried reflection in the stillness of night" },
@@ -2239,12 +2176,9 @@
     const transcriptScroll = document.getElementById("transcriptScroll");
     const transcriptContent = document.getElementById("transcriptContent");
     const questionDockHost = document.getElementById("questionDockHost");
-    const qdBadge = document.getElementById("qdBadge");
-    const qdCount = document.getElementById("qdCount");
     const qdSubtitle = document.getElementById("qdSubtitle");
     const qdQuestion = document.getElementById("qdQuestion");
     const qdInput = document.getElementById("qdInput");
-    const qdShortcut = document.getElementById("qdShortcut");
     const qdSubmit = document.getElementById("qdSubmit");
     const composerBox = document.getElementById("composerBox");
     const composerInput = document.getElementById("composerInput");
@@ -2524,11 +2458,8 @@
       heroGreeting.textContent = timeGreeting();
       composerInput.placeholder = dict.placeholder;
       sidebarSearch.placeholder = dict.searchPlaceholder;
-      qdBadge.textContent = dict.qdBadge;
-      qdCount.textContent = dict.qdCount;
       qdSubtitle.textContent = dict.qdSubtitle;
       qdInput.placeholder = dict.qdPlaceholder;
-      qdShortcut.textContent = dict.qdShortcut;
       qdSubmit.textContent = dict.qdSubmit;
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -2755,10 +2686,7 @@
           }
           transcriptContent.appendChild(row);
         } else if (turn.type === "receipt") {
-          const rec = document.createElement("div");
-          rec.className = "quota-receipt";
-          rec.innerHTML = `<span>✓</span><span>${t().receipt}</span>`;
-          transcriptContent.appendChild(rec);
+          // Intentionally omitted for clean minimal transcript flow
         } else if (turn.type === "assistant") {
           const wrap = document.createElement("article");
           wrap.className = "assistant-turn";
@@ -2953,9 +2881,8 @@
       state.busy = true;
       renderQuestionDock();
 
-      // Replace the paused prethink notice with the redeemed credit receipt
+      // Clear paused prethink notice cleanly before second-stage thinking
       sess.turns = sess.turns.filter((x) => !(x.type === "prethink" && !x.active));
-      sess.turns.push({ id: "r_" + Date.now(), type: "receipt" });
 
       const model = currentModel();
       const effort = currentEffort();
