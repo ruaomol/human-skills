@@ -1,33 +1,26 @@
 // On-device simulations, independent of the scripted films and of the installed CLI.
 const humanReplies = (() => {
-  const modes = {
-    auto: ["自动", "Auto", "根据消息选择技能", "Match the message"],
-    "human-skills": ["思考", "Think", "有限记忆与坚定判断", "Limited recall, firm opinions"],
-    "human-speaking": ["表达", "Speak", "简短回复与临时改口", "Brief replies and revisions"],
-    "human-working": ["工作", "Work", "分步执行与定时休息", "Partial delivery and breaks"],
-    "dumb-grill": ["评审", "Review", "逐项确认方案细节", "Examine the finer details"],
-    manual: ["自答", "Self", "亲自回答以补充额度", "Answer to restore your quota"]
+  const labels = {
+    "human-skills": ["思考", "Think"],
+    "human-speaking": ["表达", "Speak"],
+    "human-working": ["工作", "Work"],
+    "dumb-grill": ["评审", "Review"]
   };
-  const skills = Object.keys(modes).slice(1, 5);
-  const prompts = {
-    zh: [
-      ["记住会议安排", "记住周四三点开会，在二楼，带门卡、转接头和两支笔。", "周三开会还是周五开会？", "记住我的名字叫小林"],
-      ["回复改期通知", "帮我在群里说一声，发布会改到周四了。", "委婉地拒绝今晚的聚餐", "帮我催一下进度"],
-      ["整理会议材料", "帮我改日期，导出邀请函，发给所有参会人。", "整理上周的会议纪要", "先休息一下吧"],
-      ["评审报名页", "帮我评审报名页，提交按钮文案是“确认报名”。", "这版邀请函能发了吗？", "检查一下签到流程"]
-    ],
-    en: [
-      ["Remember a meeting", "Remember Thursday at three, floor two, key card, adapter and two pens.", "Wednesday or Friday?", "Remember my name is Alex"],
-      ["Announce a change", "Tell the team the launch moved to Thursday.", "Decline a dinner invite", "Ask for an update"],
-      ["Prepare invitations", "Change the date, export the invitations, email the guests.", "Write the meeting notes", "Take a break"],
-      ["Review sign-up", "Review the sign-up page with a Submit button.", "Can we ship this invite?", "Check the sign-in flow"]
-    ]
+  const skills = Object.keys(labels);
+  const suggestions = {
+    zh: {
+      "human-skills": ["记住会议安排", "记住周四三点开会，在二楼，带门卡、转接头和两支笔。"],
+      "human-speaking": ["回复改期通知", "帮我在群里说一声，发布会改到周四了。"],
+      "human-working": ["整理会议材料", "帮我改日期，导出邀请函，发给所有参会人。"],
+      "dumb-grill": ["评审报名页", "帮我评审报名页，提交按钮文案是“确认报名”。"]
+    },
+    en: {
+      "human-skills": ["Remember a meeting", "Remember Thursday at three, floor two, key card, adapter and two pens."],
+      "human-speaking": ["Announce a change", "Tell the team the launch moved to Thursday."],
+      "human-working": ["Prepare invitations", "Change the date, export the invitations, email the guests."],
+      "dumb-grill": ["Review sign-up", "Review the sign-up page with a Submit button."]
+    }
   };
-  function suggestions(mode, lang) {
-    const rows = prompts[lang];
-    const row = rows[skills.indexOf(mode)];
-    return row ? row.slice(1).map(text => [text, text]) : rows.map(([label, text]) => [label, text]);
-  }
 
   function route(text, previous, index, model) {
     if (/评审|审核|检查|方案|按钮|可以发|能发了|review|critique|ship|check/i.test(text)) return "dumb-grill";
@@ -48,12 +41,12 @@ const humanReplies = (() => {
     return chars.length > length ? chars.slice(0, length).join("") + "…" : str;
   };
 
-  function respond(question, turns, mode, lang, model) {
+  function respond(question, turns, lang, model) {
     const history = turns.filter(t => t.type === "assistant" && skills.includes(t.skill));
     const last = history.at(-1);
     const command = question.match(/^\/(human-skills|human-speaking|human-working|dumb-grill)(?:\s+|$)/i);
     const text = question.slice(command?.[0].length || 0).trim() || question;
-    const skill = command?.[1].toLowerCase() || (mode === "auto" ? route(text, last?.skill, history.length, model) : mode);
+    const skill = command?.[1].toLowerCase() || route(text, last?.skill, history.length, model);
     const previous = history.filter(t => t.skill === skill);
     const prior = previous.at(-1);
     const n = previous.length;
@@ -134,5 +127,5 @@ const humanReplies = (() => {
     return answer(say("核对历史问题，继续审查尚未确认的细节。", "Compare prior questions and find unresolved details."),
       [say("还有两处需要确认。", "Two points to confirm."), ...questions[n % questions.length].map((q,i) => (i+1) + ". " + q)].join("\n"), { subject });
   }
-  return { modes, suggestions, respond };
+  return { labels, suggestions, respond };
 })();

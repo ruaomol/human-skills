@@ -26,6 +26,91 @@ translatePage();
 window.addEventListener("site-language", translatePage);
 $("#language").onclick = () => setLanguage(localize("en", "zh"));
 
+function mountFilm() {
+  const link = $(".watch");
+  const dialog = $("#film");
+  const video = dialog.querySelector("video");
+  const error = dialog.querySelector("p");
+  const preview = link.querySelector("video");
+  const hover = matchMedia("(hover: hover)");
+  let visible = false;
+  function updatePreview() {
+    const inspecting = link.matches(":focus-visible") || (hover.matches && link.matches(":hover"));
+    if (!visible || dialog.open || document.hidden || reduced.matches || navigator.connection?.saveData || inspecting) {
+      preview.pause();
+    } else {
+      // If autoplay is blocked, the poster remains a link to the full film.
+      preview.play().catch(() => {});
+    }
+  }
+  for (const event of ["mouseenter", "mouseleave", "focus", "blur"]) {
+    link.addEventListener(event, updatePreview);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updatePreview();
+  }).observe(preview);
+  document.addEventListener("visibilitychange", updatePreview);
+  reduced.addEventListener("change", updatePreview);
+
+  if (!dialog.showModal || !video.canPlayType("video/mp4")) return;
+
+  // The two videos share an aspect ratio. Expand from the preview's actual position.
+  function previewTransform() {
+    const from = link.getBoundingClientRect();
+    const to = dialog.getBoundingClientRect();
+    const x = from.left - to.left + (from.width - to.width) / 2;
+    const y = from.top - to.top + (from.height - to.height) / 2;
+    return `translate(${x}px,${y}px) scale(${from.width / to.width})`;
+  }
+
+  link.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    error.hidden = true;
+    video.hidden = false;
+    dialog.showModal();
+    updatePreview();
+    if (!reduced.matches) {
+      dialog.animate([{ transform: previewTransform() }, { transform: "none" }],
+        { duration: 420, easing: "cubic-bezier(.2,.75,.2,1)" });
+    }
+    video.src = link.href;
+    video.textTracks[0].mode = localize("disabled", "showing");
+    // Native controls stay available if the browser requires another tap.
+    video.play().catch(() => {});
+  });
+  video.addEventListener("error", () => {
+    video.hidden = true;
+    error.hidden = false;
+  });
+  function closeFilm() {
+    if (dialog.classList.contains("closing")) return;
+    video.pause();
+    if (reduced.matches || video.hidden) return dialog.close();
+    dialog.classList.add("closing");
+    dialog.animate([{ transform: "none" }, { transform: previewTransform(), opacity: 0 }],
+      { duration: 240, easing: "cubic-bezier(.4,0,.2,1)" }).onfinish = () => dialog.close();
+  }
+  $(".film-close").onclick = closeFilm;
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeFilm();
+  });
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) closeFilm();
+  });
+  dialog.addEventListener("close", () => {
+    dialog.classList.remove("closing");
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    link.focus({ preventScroll: true });
+    updatePreview();
+  });
+}
+mountFilm();
+
 function enter(element, delay = 0) {
   if (reduced.matches) return;
   element.animate(

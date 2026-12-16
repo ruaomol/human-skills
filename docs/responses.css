@@ -1,15 +1,3 @@
-#skillMenu {
-  width: max-content;
-  min-width: min(250px, 80vw);
-  max-width: calc(100vw - 40px);
-}
-#skillMenu .cds-menu-item { align-items: center; min-height: 37px; gap: 10px }
-#skillMenu .cds-menu-desc { flex: 1; color: var(--cds-text-secondary) }
-#skillMenu .cds-menu-title { min-width: 2.4em }
-#skillMenu [aria-pressed=true] { background: var(--cds-selected) }
-#skillMenu [data-mode=manual] { border-top: 1px solid var(--cds-border) }
-#skillMenu .cds-menu-check { width: 14px }
-#skillBtn[aria-expanded=true] { background: var(--cds-hover) }
 .cds-menu,.effort-popover { overflow-y: auto; overscroll-behavior: contain }
 .skill-name { color: var(--cds-text-secondary); font-weight: 500 }
 .claude-prose[data-skill] { white-space: pre-line }
@@ -39,5 +27,4 @@
 }
 @media (max-width: 365px) {
   .composer-control { padding-inline: 3px; gap: 3px; font-size: 12px }
-  #skillMenu { left: -9px }
 }

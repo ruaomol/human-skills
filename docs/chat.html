@@ -679,11 +679,6 @@
       margin-left: -4px;
     }
 
-    .pre-think-interrupted {
-      font-size: 13px;
-      color: var(--cds-text-muted);
-    }
-
     /* Transcript Scroller (Plaude chat.css exact 794px measure & fades) */
     .transcript-wrap {
       display: none;
@@ -1212,21 +1207,7 @@
       }
     }
 
-    /* Quota inline settled receipt in transcript */
-    .quota-receipt {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--cds-text-muted);
-      padding: 2px 0;
-      margin-top: -14px;
-    }
-
-    /* ==========================================================================
-       Bottom Dock: Plaude .question-dock + Exact Claude Composer
-       ========================================================================== */
+    /* Message composer */
     .dock-shell {
       width: 100%;
       max-width: 740px;
@@ -1244,108 +1225,6 @@
       padding-bottom: 0;
     }
 
-    /* Exact Plaude sidebar.css .question-dock sitting right above composer! */
-    .question-dock-host {
-      display: none;
-      width: 100%;
-    }
-
-    .question-dock-host.is-open {
-      display: block;
-    }
-
-    .question-dock {
-      width: 100%;
-      overflow: hidden;
-      border: .5px solid var(--cds-border);
-      border-radius: 16px;
-      background: var(--cds-surface-3);
-      box-shadow: var(--cds-shadow-dock);
-      color: var(--cds-text-primary);
-      animation: question-dock-enter 190ms cubic-bezier(.22, .85, .3, 1) both;
-    }
-
-    @keyframes question-dock-enter {
-      from { opacity: 0; transform: translateY(7px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    .question-dock-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 13px 16px 4px;
-    }
-
-    .question-dock-subtitle {
-      font-size: 12px;
-      color: var(--cds-text-muted);
-    }
-
-    .question-dock-title {
-      font-family: var(--font-serif);
-      font-size: 16px;
-      font-weight: 400;
-      line-height: 1.5;
-      color: var(--cds-text-primary);
-      padding: 2px 16px 6px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .question-dock-body {
-      padding: 6px 16px 14px;
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .question-dock-textarea {
-      flex: 1;
-      min-width: 0;
-      min-height: 40px;
-      max-height: 148px;
-      resize: none;
-      padding: 9px 12px;
-      border: .5px solid var(--cds-border-strong);
-      border-radius: 11px;
-      background: var(--cds-surface-2);
-      color: var(--cds-text-primary);
-      font-size: 14.5px;
-      line-height: 1.45;
-      outline: none;
-      transition: border-color 130ms ease-out, background-color 130ms ease-out;
-    }
-
-    .question-dock-textarea:focus {
-      background: var(--cds-surface-3);
-      border-color: var(--cds-text-primary);
-    }
-
-    .question-dock-submit {
-      height: 40px;
-      padding: 0 16px;
-      border-radius: 11px;
-      background: var(--cds-text-primary);
-      color: var(--cds-surface-1);
-      font-size: 13px;
-      font-weight: 500;
-      flex: none;
-      transition: opacity 120ms ease-out, transform 100ms ease-out;
-    }
-
-    .question-dock-submit:hover:not(:disabled) {
-      opacity: .86;
-    }
-
-    .question-dock-submit:active:not(:disabled) {
-      transform: scale(.97);
-    }
-
-    .question-dock-submit:disabled {
-      opacity: .28;
-    }
-
     /* Claude Native Composer (exact desktop.css line 134-146) */
     .composer {
       width: 100%;
@@ -1361,10 +1240,6 @@
 
     .composer:focus-within {
       box-shadow: var(--cds-shadow-composer-focus);
-    }
-
-    .composer.is-hidden-for-dock {
-      display: none;
     }
 
     .composer.is-locked {
@@ -1744,7 +1619,6 @@
       z-index: 60;
     }
 
-    .cds-menu.align-left { left: 0; }
     .cds-menu.align-right { right: 0; }
 
     .cds-menu.is-open {
@@ -1927,7 +1801,7 @@
     }
   </style>
   <link rel="stylesheet" href="playback.css">
-  <link rel="stylesheet" href="responses.css">
+  <link rel="stylesheet" href="responses.css?v=auto">
 </head>
 <body>
   <div class="app-shell">
@@ -2023,22 +1897,7 @@
           <div class="transcript-bottom-fade"></div>
         </div>
 
-        <!-- Bottom Dock: Question Dock + Native Claude Composer -->
         <div class="dock-shell">
-          <!-- Minimal Question Dock -->
-          <div class="question-dock-host" id="questionDockHost">
-            <div class="question-dock" id="questionDock">
-              <div class="question-dock-header">
-                <div class="question-dock-subtitle" id="qdSubtitle">额度不足 · 回答即可获赠 1 次</div>
-              </div>
-              <div class="question-dock-title" id="qdQuestion"></div>
-              <div class="question-dock-body">
-                <textarea class="question-dock-textarea" id="qdInput" rows="1"></textarea>
-                <button type="button" class="question-dock-submit" id="qdSubmit" disabled>提交</button>
-              </div>
-            </div>
-          </div>
-
           <!-- Composer -->
           <div class="composer" id="composerBox">
             <textarea
@@ -2049,15 +1908,6 @@
             ></textarea>
             <div class="composer-bar">
               <div class="composer-left">
-                <div class="menu-anchor">
-                  <button type="button" class="composer-control" id="skillBtn" aria-expanded="false" aria-controls="skillMenu">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-                      <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
-                    </svg>
-                    <span id="skillLabel">自动</span>
-                  </button>
-                  <div class="cds-menu align-left" id="skillMenu" role="group"></div>
-                </div>
                 <!-- 1:1 Plaude ReasoningPicker.swift + EffortTrack.swift -->
                 <div class="menu-anchor">
                   <button type="button" class="composer-control" id="effortBtn">
@@ -2158,7 +2008,7 @@
     </div>
   </div>
 
-  <script src="./responses.js"></script>
+  <script src="./responses.js?v=auto"></script>
   <script>
     if (!preview) {
       for (const file of ["marked@12.0.2/marked.min.js", "katex@0.16.11/dist/katex.min.js", "katex@0.16.11/dist/katex.min.css"]) {
@@ -2208,13 +2058,6 @@
         uninstallLabel: "卸载",
         copied: "已复制",
         greeting: "你好，人类",
-        suggestions: ["证明费马大定理", "设计高并发限流器", "用一句话解释熵增", "写一封请假邮件"],
-        qdSubtitle: "额度不足 · 回答即可获赠 1 次",
-        qdPlaceholder: "输入回答...",
-        qdSubmit: "提交",
-        preThinkSteps: ["思考中", "思考中", "思考中"],
-        preThinkInterrupted: "额度不足",
-        preThoughts: ["正在核对可用额度。","正在查找可用的回答者。","正在分配这次提问。"],
         thinking: "思考中",
         thoughtLabel: "思考过程",
         thoughtFor: (s) => `已思考 ${s} 秒`,
@@ -2239,14 +2082,7 @@
           { id: "medium", chip: "中", tierName: "中", desc: "平衡速度与推理深度", watts: "12W Carbon", delay: 1500 },
           { id: "high", chip: "高", tierName: "高", desc: "为复杂任务多想一步", watts: "20W Carbon", delay: 2200 },
           { id: "max", chip: "最高", tierName: "最高", desc: "使用最高思考强度", watts: "20W Peak", delay: 3000 }
-        ],
-        thoughts: {
-          "human-4.5": ["已收到一个答案，采用原文。","本次提问已由提问者解决。"],
-          "human-4.5-opus": ["比较了所有候选答案。共一份。","复核完成，结论与你的一致。"],
-          "human-4.5-sonnet": ["保留原有措辞和标点。","已逐字核对，未作修改。"],
-          "human-4.5-haiku": ["采用原文。","同意。"],
-          "human-4.5-inquiry": ["未收到其他意见，按原稿通过。","已确认回答者了解问题。"]
-        }
+        ]
       },
       en: {
         langToggle: "中文",
@@ -2266,13 +2102,6 @@
         uninstallLabel: "Uninstall",
         copied: "Copied",
         greeting: "Hello, Human",
-        suggestions: ["Prove Fermat's Last Theorem", "Design a rate limiter", "Explain entropy briefly", "Draft an architecture RFC"],
-        qdSubtitle: "Out of credits · Answer to earn +1",
-        qdPlaceholder: "Your answer...",
-        qdSubmit: "Submit",
-        preThinkSteps: ["Thinking", "Thinking", "Thinking"],
-        preThinkInterrupted: "Out of credits",
-        preThoughts: ["Checking available credits.","Looking for someone to answer.","Assigning the question."],
         thinking: "Thinking",
         thoughtLabel: "Thinking process",
         thoughtFor: (s) => `Thought for ${s}s`,
@@ -2297,14 +2126,7 @@
           { id: "medium", chip: "Med", tierName: "Medium", desc: "Balance speed and reasoning depth", watts: "12W Carbon", delay: 1500 },
           { id: "high", chip: "High", tierName: "High", desc: "Think further for complex tasks", watts: "20W Carbon", delay: 2200 },
           { id: "max", chip: "Max", tierName: "Max", desc: "Use maximum thinking effort", watts: "20W Peak", delay: 3000 }
-        ],
-        thoughts: {
-          "human-4.5": ["One answer received. Using it as submitted.","The author of the question has resolved it."],
-          "human-4.5-opus": ["Compared all candidate answers. There was one.","The review confirms your conclusion."],
-          "human-4.5-sonnet": ["Keeping the original wording and punctuation.","Checked every word. No changes."],
-          "human-4.5-haiku": ["As written.","Agreed."],
-          "human-4.5-inquiry": ["No further comments. Accepted as submitted.","Confirmed that the author understood the question."]
-        }
+        ]
       }
     };
 
@@ -2326,10 +2148,8 @@
         const clean = state.sessions.map((s) => ({
           id: s.id,
           title: s.title,
-          modeId: s.modeId,
           pinned: Boolean(s.pinned),
           updatedAt: s.updatedAt || Date.now(),
-          pendingQuestion: s.pendingQuestion || null,
           turns: s.turns.map((turn) => ({
             ...turn,
             thinking: false,
@@ -2341,16 +2161,13 @@
       } catch {}
     }
 
-    const validMode = mode => Object.hasOwn(humanReplies.modes, mode) ? mode : "auto";
     const state = {
-      modeId: validMode(query.get("skill")),
       lang,
       mode: "light",
       modelId: "human-4.5",
       effortId: "high",
       sessions: preview ? [] : loadPersistedSessions(),
       activeSessionId: null,
-      pendingQuestion: null,
       searchQuery: "",
       editingSessionId: null,
       busy: false
@@ -2372,20 +2189,12 @@
     const topFade = document.getElementById("topFade");
     const transcriptScroll = document.getElementById("transcriptScroll");
     const transcriptContent = document.getElementById("transcriptContent");
-    const questionDockHost = document.getElementById("questionDockHost");
-    const qdSubtitle = document.getElementById("qdSubtitle");
-    const qdQuestion = document.getElementById("qdQuestion");
-    const qdInput = document.getElementById("qdInput");
-    const qdSubmit = document.getElementById("qdSubmit");
     const composerBox = document.getElementById("composerBox");
     const composerInput = document.getElementById("composerInput");
     const sendBtn = document.getElementById("sendBtn");
     const modelBtn = document.getElementById("modelBtn");
     const modelLabel = document.getElementById("modelLabel");
     const modelMenu = document.getElementById("modelMenu");
-    const skillBtn = document.getElementById("skillBtn");
-    const skillLabel = document.getElementById("skillLabel");
-    const skillMenu = document.getElementById("skillMenu");
     const effortBtn = document.getElementById("effortBtn");
     const effortLabel = document.getElementById("effortLabel");
     const effortPopover = document.getElementById("effortPopover");
@@ -2512,12 +2321,9 @@
     }
 
     function updateComposerState() {
-      const hasDock = Boolean(state.pendingQuestion);
-      composerBox.classList.toggle("is-hidden-for-dock", hasDock);
-      composerBox.classList.toggle("is-locked", state.busy && !hasDock);
-      composerInput.disabled = state.busy || hasDock;
-      skillBtn.disabled = modelBtn.disabled = effortBtn.disabled = state.busy || hasDock;
-      sendBtn.disabled = state.busy || hasDock || !composerInput.value.trim();
+      composerBox.classList.toggle("is-locked", state.busy);
+      composerInput.disabled = modelBtn.disabled = effortBtn.disabled = state.busy;
+      sendBtn.disabled = state.busy || !composerInput.value.trim();
     }
 
     // Exact 1:1 PeakEffortLight renderer from Plaude EffortTrack.swift (lines 119-164)
@@ -2654,7 +2460,7 @@
         ? [...sess.turns].reverse().find((x) => x.type === "assistant" && x.showFeedback && !x.feedbackDismissed && !x.thinking && !x.streaming)
         : null;
 
-      if (!target || state.pendingQuestion || state.busy) {
+      if (!target || state.busy) {
         cornerToast.classList.remove("is-open");
         return;
       }
@@ -2742,41 +2548,9 @@
       renderEffortVisual();
     }
 
-    function renderSkills() {
-      const en = state.lang === "en";
-      const name = en ? 1 : 0;
-      const label = humanReplies.modes[state.modeId][name];
-      skillLabel.textContent = label;
-      skillBtn.title = (en ? "Reply mode · " : "回复技能 · ") + label;
-      skillBtn.setAttribute("aria-label", skillBtn.title);
-      skillMenu.setAttribute("aria-label", en ? "Reply mode" : "回复技能");
-      skillMenu.replaceChildren();
-      for (const [id, copy] of Object.entries(humanReplies.modes)) {
-        const button = document.createElement("button");
-        button.className = "cds-menu-item";
-        button.dataset.mode = id;
-        button.setAttribute("aria-pressed", id === state.modeId);
-        button.innerHTML = `<span class="cds-menu-title">${copy[name]}</span>
-          <span class="cds-menu-desc">${copy[name+2]}</span>
-          <span class="cds-menu-check">${id === state.modeId ? "✓" : ""}</span>`;
-        button.onclick = () => {
-          state.modeId = id;
-          const session = activeSession();
-          if (session) {
-            session.modeId = id;
-            saveSessions();
-          }
-          closeMenus();
-          renderSkills();
-          composerInput.focus({ preventScroll: true });
-        };
-        skillMenu.append(button);
-      }
+    function renderSuggestions() {
       suggestionsRow.replaceChildren();
-      const prompts = state.modeId === "manual"
-        ? t().suggestions.map(text => [text, text])
-        : humanReplies.suggestions(state.modeId, state.lang);
-      for (const [title, text] of prompts) {
+      for (const [title, text] of Object.values(humanReplies.suggestions[state.lang])) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "suggestion-pill";
@@ -2798,16 +2572,13 @@
       heroGreeting.textContent = timeGreeting();
       composerInput.placeholder = dict.placeholder;
       sidebarSearch.placeholder = dict.searchPlaceholder;
-      qdSubtitle.textContent = dict.qdSubtitle;
-      qdInput.placeholder = dict.qdPlaceholder;
-      qdSubmit.textContent = dict.qdSubmit;
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const k = el.getAttribute("data-i18n");
         if (typeof dict[k] === "string") el.textContent = dict[k];
       });
 
-      renderSkills();
+      renderSuggestions();
       renderMenus();
       renderSidebar();
     }
@@ -2881,13 +2652,10 @@
           btn.addEventListener("click", () => {
             if (state.busy) return;
             state.activeSessionId = s.id;
-            state.pendingQuestion = s.pendingQuestion || null;
-            state.modeId = validMode(s.modeId);
-            renderSkills();
             if (window.innerWidth <= 760) collapseBtn.click();
             renderSidebar();
             renderTranscript();
-            renderQuestionDock();
+            updateComposerState();
           });
 
           const actions = document.createElement("div");
@@ -2927,9 +2695,8 @@
             state.sessions = state.sessions.filter((x) => x.id !== s.id);
             if (state.activeSessionId === s.id) {
               state.activeSessionId = null;
-              state.pendingQuestion = null;
               renderTranscript();
-              renderQuestionDock();
+              updateComposerState();
             }
             saveSessions();
             renderSidebar();
@@ -2964,22 +2731,6 @@
         ],
         { duration, easing: "cubic-bezier(.16, 1, .3, 1)" }
       );
-    }
-
-    function renderQuestionDock() {
-      const pq = state.pendingQuestion;
-      if (!pq) {
-        questionDockHost.classList.remove("is-open");
-        qdInput.value = "";
-        autoSize(qdInput, 168);
-        qdSubmit.disabled = true;
-        updateComposerState();
-        return;
-      }
-      qdQuestion.textContent = pq.question;
-      questionDockHost.classList.add("is-open");
-      updateComposerState();
-      setTimeout(() => { if (document.hasFocus()) qdInput.focus() }, 40);
     }
 
     function renderSkillReply(prose, turn) {
@@ -3032,49 +2783,6 @@
           if (animateId === turn.id && sourceRect) {
             requestAnimationFrame(() => animateSentBubble(bubble, sourceRect));
           }
-        } else if (turn.type === "prethink") {
-          const wrap = document.createElement("article");
-          wrap.className = "assistant-turn";
-          wrap.dataset.preId = turn.id;
-          if (turn.active) {
-            if (turn.liveThought) {
-              const grp = document.createElement("div");
-              grp.className = "activity-group is-open";
-              grp.setAttribute("data-live", "true");
-              grp.innerHTML = `
-                <div class="activity-toggle">
-                  <span class="shimmer-text">${t().thoughtLabel}</span>
-                </div>
-                <div class="tool-disclosure"><div>
-                  <div class="timeline-row">
-                    <div class="timeline-rail-col">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                      <span class="timeline-rail-line"></span>
-                    </div>
-                    <div class="thought-rail js-pre-thought"></div>
-                  </div>
-                </div></div>
-              `;
-              grp.querySelector(".js-pre-thought").textContent = turn.liveThought;
-              wrap.appendChild(grp);
-            }
-            const statusRow = document.createElement("div");
-            statusRow.className = "turn-status-row";
-            statusRow.innerHTML = `
-              <span class="spark-mark is-working-slot is-working">${brainSvg(20)}</span>
-              <span class="turn-status-text shimmer-text">${t().thinking}</span>
-              <span class="turn-status-elapsed js-pre-elapsed">${turn.elapsed || "0.0s"}</span>
-            `;
-            wrap.appendChild(statusRow);
-          } else {
-            const paused = document.createElement("div");
-            paused.className = "pre-think-interrupted";
-            paused.textContent = t().preThinkInterrupted;
-            wrap.appendChild(paused);
-          }
-          transcriptContent.appendChild(wrap);
-        } else if (turn.type === "receipt") {
-          // Intentionally omitted for clean minimal transcript flow
         } else if (turn.type === "assistant") {
           const wrap = document.createElement("article");
           wrap.className = "assistant-turn";
@@ -3109,7 +2817,7 @@
             if (turn.skill) {
               const label = document.createElement("span");
               label.className = "skill-name";
-              label.textContent = humanReplies.modes[validMode(turn.skill)][state.lang === "en" ? 1 : 0] + " · ";
+              label.textContent = (humanReplies.labels[turn.skill]?.[state.lang === "en" ? 1 : 0] || turn.skill) + " · ";
               grp.querySelector(".activity-toggle").prepend(label);
             }
             grp.querySelector(".activity-toggle").addEventListener("click", () => {
@@ -3182,9 +2890,7 @@
             });
 
             footer.querySelector(".js-retry").addEventListener("click", () => {
-              if (!state.busy && !state.pendingQuestion) {
-                startReply(turn.originalQuestion, turn.skill || "manual");
-              }
+              if (!state.busy) startReply(turn.originalQuestion);
             });
 
             wrap.appendChild(footer);
@@ -3203,12 +2909,10 @@
       if (!sess) {
         sess = {
           id: "s_" + Date.now(),
-          modeId: state.modeId,
           title: firstQuestion.slice(0, 30),
           pinned: false,
           updatedAt: Date.now(),
-          turns: [],
-          pendingQuestion: null
+          turns: []
         };
         state.sessions.unshift(sess);
         state.activeSessionId = sess.id;
@@ -3220,69 +2924,9 @@
       return sess;
     }
 
-    function openQuotaChallenge(question) {
-      const sess = ensureSession(question);
-      const challenge = { id: "q_" + Date.now(), question };
-      sess.pendingQuestion = challenge;
-      state.pendingQuestion = challenge;
-      state.busy = false;
-      saveSessions();
-      renderTranscript();
-      renderQuestionDock();
-      scrollToBottom();
-      renderCornerToast();
-    }
-
-    function runPreThinkThenQuota(question) {
-      const sess = ensureSession(question);
-      state.busy = true;
-      updateComposerState();
-
-      const started = performance.now();
-      const preThoughtFull = pickFromPool(`pre:${state.lang}`, t().preThoughts);
-      const preTokens = tokenizeForWordFade(preThoughtFull);
-      const pre = {
-        id: "pt_" + Date.now(),
-        type: "prethink",
-        active: true,
-        liveThought: "",
-        elapsed: "0.0s"
-      };
-      sess.turns.push(pre);
-      renderTranscript();
-
-      // Live tabular timer matching Claude TurnStatus
-      const clock = setInterval(() => {
-        pre.elapsed = ((performance.now() - started) / 1000).toFixed(1) + "s";
-        const el = transcriptContent.querySelector(`[data-pre-id="${pre.id}"] .js-pre-elapsed`);
-        if (el) el.textContent = pre.elapsed;
-      }, 100);
-
-      // Stream live thought text after 420ms (matches Plaude: keep only bottom status until thought text arrives)
-      let tIdx = 0;
-      const streamPre = () => {
-        if (!pre.active || tIdx >= preTokens.length) return;
-        pre.liveThought += preTokens[tIdx++];
-        if (tIdx === 1) {
-          renderTranscript();
-        } else {
-          const rail = transcriptContent.querySelector(`[data-pre-id="${pre.id}"] .js-pre-thought`);
-          if (rail) rail.textContent = pre.liveThought;
-        }
-        setTimeout(streamPre, 75 + Math.random() * 65);
-      };
-      setTimeout(streamPre, 420);
-
-      setTimeout(() => {
-        clearInterval(clock);
-        pre.active = false;
-        openQuotaChallenge(question);
-      }, 1950);
-    }
-
     function submitPrompt() {
       const text = composerInput.value.trim();
-      if (!text || state.busy || state.pendingQuestion) return;
+      if (!text || state.busy) return;
 
       state.busy = true;
       const sourceRect = composerBox.getBoundingClientRect();
@@ -3297,12 +2941,11 @@
 
       closeMenus();
       saveSessions();
-      setTimeout(() => startReply(text, state.modeId), 240);
+      setTimeout(() => startReply(text), 240);
     }
 
-    function startReply(question, mode) {
-      if (mode === "manual") return runPreThinkThenQuota(question);
-      const result = humanReplies.respond(question, activeSession().turns, mode, state.lang, state.modelId);
+    function startReply(question) {
+      const result = humanReplies.respond(question, activeSession().turns, state.lang, state.modelId);
       streamReply(question, result);
     }
 
@@ -3311,29 +2954,14 @@
       return text.match(/(\s+|[\u4e00-\u9fff]{1,2}|[A-Za-z0-9_]+|[^\s\u4e00-\u9fffA-Za-z0-9_]+)/g) || [text];
     }
 
-    function submitQuotaAnswer() {
-      const answer = qdInput.value.trim();
-      const pq = state.pendingQuestion;
-      const sess = activeSession();
-      if (!answer || !pq || !sess || state.busy) return;
-
-      sess.pendingQuestion = null;
-      state.pendingQuestion = null;
-      sess.updatedAt = Date.now();
-      sess.turns = sess.turns.filter((x) => !(x.type === "prethink" && !x.active));
-      const modelId = currentModel().id;
-      const thoughtPool = t().thoughts[modelId] || t().thoughts["human-4.5"];
-      streamReply(pq.question, { fullText: answer, thoughtText: pickFromPool(`thought:${state.lang}:${modelId}`, thoughtPool) });
-    }
-
     function streamReply(question, result) {
       const sess = activeSession();
       state.busy = true;
-      renderQuestionDock();
+      updateComposerState();
       const { fullText: answer, thoughtText } = result;
       const model = currentModel();
       const effort = currentEffort();
-      const thinkDuration = Math.max(result.skill ? 480 : 1150, effort.delay);
+      const thinkDuration = Math.max(480, effort.delay);
       const started = performance.now();
 
       const turn = {
@@ -3411,7 +3039,6 @@
                 if (prev.type === "assistant" && prev.id !== turn.id) prev.showFeedback = false;
               }
               turn.streaming = false;
-              turn.showFeedback = !turn.skill;
               state.busy = false;
               sess.updatedAt = Date.now();
               saveSessions();
@@ -3437,8 +3064,6 @@
     }
 
     function closeMenus() {
-      skillMenu.classList.remove("is-open");
-      skillBtn.setAttribute("aria-expanded", "false");
       modelMenu.classList.remove("is-open");
       effortPopover.classList.remove("is-open");
       modelBtn.classList.remove("is-open");
@@ -3472,40 +3097,8 @@
 
     sendBtn.addEventListener("click", submitPrompt);
 
-    qdInput.addEventListener("input", () => {
-      autoSize(qdInput, 168);
-      qdSubmit.disabled = !qdInput.value.trim();
-    });
-
-    qdInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        if (qdInput.value.trim()) submitQuotaAnswer();
-      }
-    });
-
-    qdSubmit.addEventListener("click", submitQuotaAnswer);
-
-    skillBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = !skillMenu.classList.contains("is-open");
-      closeMenus();
-      if (!open) return;
-      skillBtn.setAttribute("aria-expanded", "true");
-      skillMenu.classList.add("is-open");
-      fitMenu(skillMenu, skillBtn);
-      if (e.detail === 0) skillMenu.querySelector("[aria-pressed=true]").focus();
-    });
-    skillMenu.addEventListener("keydown", e => {
-      if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
-      e.preventDefault();
-      const choices = [...skillMenu.children];
-      const offset = e.key === "ArrowDown" ? 1 : -1;
-      choices[(choices.indexOf(document.activeElement) + offset + choices.length) % choices.length].focus();
-    });
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
-      if (skillMenu.classList.contains("is-open")) skillBtn.focus();
       closeMenus();
     });
     modelBtn.addEventListener("click", (e) => {
@@ -3597,10 +3190,9 @@
       if (state.busy) return;
       if (window.innerWidth <= 760) collapseBtn.click();
       state.activeSessionId = null;
-      state.pendingQuestion = null;
       renderSidebar();
       renderTranscript();
-      renderQuestionDock();
+      updateComposerState();
       composerInput.focus();
     });
 
@@ -3651,6 +3243,13 @@
 
     renderCopy();
     renderTranscript();
+    // Chapter links offer an editable example. The submitted message determines the skill.
+    const sample = query.get("example");
+    const prompts = humanReplies.suggestions[state.lang];
+    if (Object.hasOwn(prompts, sample)) {
+      composerInput.value = prompts[sample][1];
+      autoSize(composerInput);
+    }
     updateComposerState();
   </script>
 </body>

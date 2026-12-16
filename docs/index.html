@@ -10,9 +10,9 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./portraits/thought.png" as="image">
-  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./site.css?v=film">
   <script defer src="./examples.js"></script>
-  <script defer src="./site.js"></script>
+  <script defer src="./site.js?v=film"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -69,11 +69,29 @@
           <p data-en="A limited memory and a firm opinion, even when the details escape you.">记忆有限，判断坚定。即使忘了细节，也能给出确定的答案。</p>
           <div class="buttons">
             <a class="button light" href="chat.html"><span data-en="Try Human 4.5">体验 Human 4.5</span> <svg><use href="#up"/></svg></a>
-            <a class="button glass" href="#thought-demo"><span data-en="See how it works">了解技能</span> <svg class="down"><use href="#arrow"/></svg></a>
+            <a class="watch" href="media/human-skills.mp4" aria-haspopup="dialog" aria-controls="film"
+               aria-label="观看 Human Skills 短片，1 分钟" data-en-label="Watch the Human Skills film, 1 minute">
+              <video aria-hidden="true" muted loop playsinline preload="none" poster="media/preview.webp" src="media/preview.mp4"></video>
+              <svg aria-hidden="true"><use href="#play"/></svg>
+            </a>
           </div>
         </div>
       </div>
+      <a class="explore" href="#thought-demo"><span data-en="See how it works">了解技能</span> <svg class="down"><use href="#arrow"/></svg></a>
     </section>
+
+    <dialog id="film" aria-label="Human Skills 短片" data-en-label="Human Skills film">
+      <button class="film-close" type="button" aria-label="关闭短片" data-en-label="Close film">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>
+      </button>
+      <video controls playsinline preload="none" autofocus aria-label="Human Skills 短片" data-en-label="Human Skills film">
+        <track kind="subtitles" srclang="en" label="English" src="media/human-skills.en.vtt">
+      </video>
+      <p role="alert" hidden>
+        <span data-en="The film couldn’t load.">短片加载失败。</span>
+        <a href="media/human-skills.mp4" data-en="Open the MP4">直接打开视频</a>
+      </p>
+    </dialog>
 
     <section id="thought-demo" class="chapter wrap" aria-label="思考技能演示" data-en-label="think demo">
       <div class="topics"></div>
@@ -82,7 +100,7 @@
           <iframe title="human-skills 对话示例" data-en-title="human-skills example" tabindex="-1" inert loading="lazy" src="chat.html?preview=0"></iframe>
         </div>
         <div class="screen-tools">
-          <a class="text-link" href="chat.html?skill=human-skills"><span data-en="Try human-skills">试用 human-skills</span> <svg><use href="#up"/></svg></a>
+          <a class="text-link" href="chat.html?example=human-skills"><span data-en="Try human-skills">试用 human-skills</span> <svg><use href="#up"/></svg></a>
           <button class="control" aria-label="暂停演示"><svg><use href="#pause"/></svg></button>
         </div>
       </div>
@@ -115,7 +133,7 @@
           <iframe title="human-speaking 对话示例" data-en-title="human-speaking example" tabindex="-1" inert loading="lazy" src="chat.html?preview=1"></iframe>
         </div>
         <div class="screen-tools">
-          <a class="text-link" href="chat.html?skill=human-speaking"><span data-en="Try human-speaking">试用 human-speaking</span> <svg><use href="#up"/></svg></a>
+          <a class="text-link" href="chat.html?example=human-speaking"><span data-en="Try human-speaking">试用 human-speaking</span> <svg><use href="#up"/></svg></a>
           <button class="control" aria-label="暂停演示"><svg><use href="#pause"/></svg></button>
         </div>
       </div>
@@ -148,7 +166,7 @@
           <iframe title="human-working 对话示例" data-en-title="human-working example" tabindex="-1" inert loading="lazy" src="chat.html?preview=2"></iframe>
         </div>
         <div class="screen-tools">
-          <a class="text-link" href="chat.html?skill=human-working"><span data-en="Try human-working">试用 human-working</span> <svg><use href="#up"/></svg></a>
+          <a class="text-link" href="chat.html?example=human-working"><span data-en="Try human-working">试用 human-working</span> <svg><use href="#up"/></svg></a>
           <button class="control" aria-label="暂停演示"><svg><use href="#pause"/></svg></button>
         </div>
       </div>
@@ -186,7 +204,7 @@
           <iframe title="dumb-grill 对话示例" data-en-title="dumb-grill example" tabindex="-1" inert loading="lazy" src="chat.html?preview=3"></iframe>
         </div>
         <div class="screen-tools">
-          <a class="text-link" href="chat.html?skill=dumb-grill"><span data-en="Try dumb-grill">试用 dumb-grill</span> <svg><use href="#up"/></svg></a>
+          <a class="text-link" href="chat.html?example=dumb-grill"><span data-en="Try dumb-grill">试用 dumb-grill</span> <svg><use href="#up"/></svg></a>
           <button class="control" aria-label="暂停演示"><svg><use href="#pause"/></svg></button>
         </div>
       </div>
