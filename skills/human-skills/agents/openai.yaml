@@ -1,5 +1,5 @@
 interface:
   display_name: "Human Skills"
-  short_description: "Run a fictional conversation with an imperfect agent"
+  short_description: "Operate with bounded human cognition, 4-slot memory, and biases"
 policy:
   allow_implicit_invocation: false

@@ -9,7 +9,7 @@
     {
       "name": "human-skills",
       "source": "./",
-      "version": "1.2.0",
+      "version": "2.0.0",
       "description": "Carbon Skills for Smart AIs: complete four-skill suite for human thinking (human-skills), human speaking (human-speaking), human working (human-working), and topic-specific triviality grilling (dumb-grill).",
       "category": "simulation",
       "keywords": [

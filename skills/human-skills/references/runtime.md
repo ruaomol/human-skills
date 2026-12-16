@@ -1,23 +1,29 @@
 # Runtime
 
-## One turn
+## Primary host-agent loop
 
-The router receives the fictional question and a small session summary. It chooses a behavior; it does not write the answer.
+Every turn runs through the zero-dependency engine plus a fresh, non-forked subagent in the host harness:
 
-| Choice | What the runner does |
-| --- | --- |
-| Bluff | Opens a fresh model context with the question and a fabricated record, but without the separated facts. Audits the model's answer before display. |
-| Fixate or repeat | Keeps one detail or phrase across turns. The engine emits the answer without calling another model. |
-| Refuse or hedge | Stops the request or withholds a decision. No model fills in a useful answer afterward. |
-| Deny | Keeps the original claim and rotates through argument, higher evidence demands, scope change, and delay. |
-| Grill | Holds the design review and picks two irrelevant questions from the next branch. |
+1. `node scripts/carbon-engine.mjs prepare --text "$turn" --state "$session"`
+   - Slices the input into `retained_chunks`, `blurred_chunks`, and physically omitted `dropped_chunks`.
+   - Updates biological variables (`glucose`, `adenosine`, `cortisol`, `dopamine`, `cognitive_budget`) and Ebbinghaus episodic memory in a pending file (`<state>.pending.json`), leaving the committed state untouched until audit passes.
+   - Picks the active cognitive posture (`ram_overflow`, `bluff`, `deny`, `pedantic`, `echo`, `refuse`, `neutral`, `grill`, `swap`, `phase`, `troll`, `bandwagon`, `ego`, or `cognition`) and emits `worker_prompt` plus `load_modules`.
+2. Dispatch a subagent with a **fresh context window** (never fork the parent conversation) and tools disabled, passing only `worker_prompt` and any sibling reference files listed in `load_modules`.
+3. `node scripts/carbon-engine.mjs audit --draft "$draft" --state "$session" --commit`
+   - Verifies zero `DROPPED_CHUNK_LEAK`, `SILICON_SYMMETRY`, `UNPROMPTED_HELPFULNESS`, `META_LEAK`, `EGO_FIREWALL_BYPASSED`, `RETRACTED_CLAIM`, `STANCE_TAKEN`, `GRILL_SKIPPED`, `PEDANTIC_DRIFT`, `ECHO_MISSING`, `HARD_REFUSAL_BROKEN`, `TROLL_MASK_DROPPED`, and `BUDGET_EXCEEDED`.
+   - Commits `<state>.pending.json` into `<state>` only when `passed` is `true`.
 
-Use a fictional symptom or question on the first line. Put real facts *about the fictional case* on later lines or in `--facts-json`. Do not put the answer to withhold in the question. The split is structural; the runner does not semantically scrub a mixed sentence.
+## Composing with `human-speaking`
 
-## Host integration
+When the user explicitly activates both `human-skills` and `human-speaking`, pass the green-audited cognitive draft into `human-speaking`:
 
-- The bundled runner requires Node and authenticated Codex. It uses fresh, ephemeral sessions in empty directories with shell, web and app tools disabled in the runner. It does not reuse the chat transcript. It rejects tool use and invalid output, rather than inventing a replacement answer.
-- For a different host, call `prepare`; send only its `prompt` to an independent model in a **fresh, non-forked context** with no tools. Run `audit` on the returned draft. Never send the original facts, session file, or parent history to that model.
-- For direct replay, use the engine's `respond` command. Its hard branches render fully formed replies. The older `intake` and `audit` commands are lab controls, not the default conversation workflow.
+```sh
+node <human-speaking-dir>/scripts/speech-engine.mjs prepare --text "$turn" --content "$thought" --state "$speak_session"
+```
 
-The simulator changes what the model can see and do. It does not change model weights or prove the model thinks like a person.
+Then voice and audit via `human-speaking`'s fresh subagent + `audit --commit` loop.
+
+## Lab controls and optional headless runner
+
+- Lab controls on `carbon-engine.mjs`: `init`, `anchor`, `invest`, `event`, `status`, `reset`, and legacy `intake` / `respond`.
+- Optional headless A/B runner: `node scripts/auto-turn.mjs turn --text "$turn" --state "$session" --plain`. Set `HUMAN_SKILLS_LLM_CMD` to any stdin-to-stdout CLI command for headless benchmark runs (defaults to local `codex` only if unset).

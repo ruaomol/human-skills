@@ -1,25 +1,20 @@
 # Runtime
 
-## One turn
+## Primary host-agent loop
 
-The router receives the user's utterance and compact pragmatic state (`last_mode`, `defensive_heat`, `energy`, `latched_term`). It picks one speech mode and writes no reply. An isolated speaker then writes the utterance in a **fresh, non-forked context** with no tools, and `speech-engine.mjs` audits the draft before display (up to 3 attempts).
+Every turn runs through the zero-dependency speech engine plus a fresh, non-forked subagent in the host harness:
 
-| Mode | Speech behavior |
-| :--- | :--- |
-| `natural` | Plain, asymmetric everyday speech; direct reaction first, stops without wrap-up. |
-| `nitpick` | Fixates on an imprecise quantifier or boundary term (`latched_term`) across turns instead of answering smoothly. |
-| `lazy_short` | One or two brief sentences; zero unsolicited explanation. |
-| `tangent` | Catches the topic briefly, then drifts onto an adjacent remark or minor complaint. |
-| `defensive` | Face-saving pushback or rationalization under criticism or terse punctuation; never opens with an apology. |
-| `vague_hedge` | Rough, impressionistic phrasing rather than crisp certainty. |
-| `echo_banter` | Casually echoes or riffs on the user's salient phrase instead of analyzing it. |
+1. `node scripts/speech-engine.mjs prepare --text "$turn" [--content "$thought"] [--mode <mode>] [--style <style>] --state "$session"`
+   - Updates `energy`, `defensive_heat`, `latched_term`, `echo_phrase`, and `char_budget` inside `<state>.pending.json` without mutating committed state.
+   - Selects one of seven pragmatic modes (`natural`, `nitpick`, `lazy_short`, `tangent`, `defensive`, `vague_hedge`, `echo_banter`) and returns `worker_prompt`.
+2. Dispatch a subagent with a **fresh context window** (never fork the parent conversation) and tools disabled, passing only `worker_prompt`.
+3. `node scripts/speech-engine.mjs audit --draft "$draft" --state "$session" --commit`
+   - Enforces all 8 deterministic checks (`AI_CLICHE_LEXICON`, `AI_STRUCTURAL_SCAFFOLDING`, `CUSTOMER_SERVICE_SIGNOFF`, `FAKE_HUMAN_CRINGE`, `META_LEAK`, `VERBOSITY_OVERFLOW`, `OVER_APOLOGETIC_OPENING`, `MODE_CONTRACT_VIOLATION`).
+   - Commits pending state only when `passed` is `true`.
 
-The audit gate rejects AI clichés, markdown/list scaffolding, customer-service closings, fake-human slang cosplay, meta leaks, verbosity overflow, submissive apologies under pressure, and mode-contract breaks.
+## Standalone and composition
 
-## Host integration and composition
-
-- **Bundled runner**: Requires Node 18+ and authenticated Codex. Uses ephemeral read-only directories with shell, web, and app tools disabled. Fails closed on runner or audit errors without mutating state.
-- **Custom host**: Call `auto-speak.mjs prepare`; send only its `prompt` to an independent model in a **fresh, non-forked context** with no tools; run `auto-speak.mjs audit` on the returned draft.
-- **Standalone and composable**: `human-speaking` has zero dependency on `human-skills`. Pass `--content "<thought>"` to voice any external reasoning (including `human-skills` output) through this pipeline.
-
-This runtime strips assistant register and enforces pragmatic speech constraints mechanically. It does not modify model weights.
+- Zero dependency on `human-skills`.
+- Pass `--content "$thought"` to voice any pre-formed reasoning or companion skill output in natural human speech.
+- Style presets: `everyday` (default), `blunt`, `nitpicker`, `chatty`, `guarded`.
+- Optional headless A/B runner: `node scripts/auto-speak.mjs speak --text "$turn" --state "$session" --plain` (supports `HUMAN_SKILLS_LLM_CMD`).

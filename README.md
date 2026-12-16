@@ -16,37 +16,37 @@ A mechanistic Agent Skills suite for reproducing **bounded human cognition**, **
 
 Instructing an omniscient assistant inside a single prompt window to "think, talk, and work like a flawed human" is structurally self-defeating. The model retains full access to ground-truth facts, post-training helpfulness priors, markdown formatting habits, and live execution tools — producing superficial colloquial mimicry layered over intact silicon diligence.
 
-This repository resolves that failure mode by factoring human behavioral constraints into **four independent, composable mechanistic runtimes**, each enforced via **fresh non-forked context isolation**, **autonomous routing**, **persistent cross-turn state**, and **fail-closed mechanical auditing**. All skills conform to the open Agent Skills (`SKILL.md`) specification and ship with zero external dependencies (Node.js 18+).
+This repository resolves that failure mode by factoring human behavioral constraints into **four independent, composable mechanistic skills**, all running natively on any compliant agent harness via a uniform four-step loop: **deterministic engine preparation (`prepare`)** -> **fresh non-forked subagent isolation** -> **red-to-green mechanical audit (`audit --commit`)** -> **verbatim emission**. All skills conform to the open Agent Skills (`SKILL.md`) specification, require zero external dependencies (Node.js 18+), and carry zero vendor CLI lock-in across Claude Code, Codex, Antigravity, Cursor, Gemini CLI, GitHub Copilot, Windsurf, and OpenCode.
 
 ---
 
 ## Architectural Topology
 
-Rather than policing surface diction, the suite separates human behavioral failure along four orthogonal axes that operate independently or compose into an end-to-end cognitive, operational, and linguistic pipeline:
+Rather than relying on shallow tone prompts or reducing the host AI to a shell wrapper around canned templates, each skill makes the host agent itself execute structural isolation and red-to-green mechanical auditing across four orthogonal axes:
 
 ```text
-  User Input / Task / Design Proposal
+  User's Real Task / Question / Design Proposal
         │
-        ├──▶ [ human-skills  ]  Epistemic isolation · Autonomous failure routing · Working-memory & decay substrate
-        ├──▶ [ human-working ]  Subtask withholding · Read-only lockout · 2-turn break lock · Anti-diligence audit
+        ├──▶ [ human-skills  ]  4±1 working-memory slicing · Ebbinghaus decay · 14 cognitive failure postures
+        ├──▶ [ human-working ]  Subtask withholding · Read-only workspace lock · 2-turn break lock · Anti-diligence audit
         ├──▶ [ dumb-grill    ]  6-axis triviality rotation · Anti-useful engineering gate · Non-repetition state
         │
-        ▼  (optional zero-coupling composition via --content)
-  [ human-speaking ]  Context-stripped speech realization · 7 pragmatic modes · 8-rule anti-AI-slop & anti-cosplay audit
+        ▼  (Engine prepare emits isolated worker_prompt -> fresh non-forked, tool-free subagent drafts)
+  [ human-speaking ]  (optional composition via --content) 7 human pragmatic modes · 8-rule anti-AI-slop audit
         │
         ▼
-  Audited, Verbatim Output  (Fail-closed on runner or audit violation)
+  audit --commit Red-to-Green Gate  (Commits state & emits verbatim only when green; fail-closed on retries)
 ```
 
 | Skill | Behavioral Domain | Core Structural Primitive | Independence &amp; Composition |
 | :--- | :--- | :--- | :--- |
-| **[`human-skills`](./skills/human-skills/SKILL.md)** | **Think Like a Human** *(Cognition)* | Structural fact withholding (`isolate`), synthetic bench records (`SIM-L…`), autonomous 7-route failure engine, `4 ± 1` RAM &amp; Ebbinghaus lab controls | Standalone; pipes cognitive output into `human-speaking --content` |
-| **[`human-speaking`](./skills/human-speaking/SKILL.md)** | **Speak Like an Actual Human** *(Verbal)* | Assistant-prompt stripping in fresh contexts, 7 human pragmatic modes, cross-turn `latched_term` &amp; `defensive_heat`, 8-rule anti-AI-slop audit | **100% standalone**; optional speech layer for any thought or companion skill |
-| **[`human-working`](./skills/human-working/SKILL.md)** | **Work Like an Actual Human** *(Execution)* | Multi-subtask slicing (`sliceTask`), read-only tool lockout, hard 2-turn `ON_BREAK` lock, 8-rule anti-diligence audit | **100% standalone**; auto-voices via `human-speaking` when co-installed |
-| **[`dumb-grill`](./skills/dumb-grill/SKILL.md)** | **Grill Like a Stubborn Reviewer** *(Review)* | Topic-anchored 6-dimension triviality rotation, `USEFUL_ENGINEERING_LEAK` &amp; `CORE_TASK_ADVANCED` rejection | Standalone (`--voice off`); auto-voices via `human-speaking` when co-installed |
+| **[`human-skills`](./skills/human-skills/SKILL.md)** | **Think Like a Human** *(Cognition)* | `4 ± 1` working-memory blackout (`DROPPED_CHUNK_LEAK`), Ebbinghaus decay &amp; biological drift, progressive module disclosure (`load_modules`), evidence isolation &amp; cross-turn `deny`/`pedantic`/`echo` | Operates directly on real user tasks; pipes cognitive output into `human-speaking --content` |
+| **[`human-speaking`](./skills/human-speaking/SKILL.md)** | **Speak Like an Actual Human** *(Verbal)* | Fresh non-forked context stripping assistant habits, 7 pragmatic modes, cross-turn `latched_term` &amp; `defensive_heat`, 8-rule anti-AI-slop audit | **100% standalone**; optional speech layer for any conversation or companion skill |
+| **[`human-working`](./skills/human-working/SKILL.md)** | **Work Like an Actual Human** *(Execution)* | Multi-subtask slicing (`sliceTask`), read-only workspace lockout, hard 2-turn `ON_BREAK` lock, 8-rule anti-diligence audit | **100% standalone**; optionally voices via `human-speaking` |
+| **[`dumb-grill`](./skills/dumb-grill/SKILL.md)** | **Grill Like a Stubborn Reviewer** *(Review)* | Topic-anchored 6-dimension triviality rotation, `USEFUL_ENGINEERING_LEAK` &amp; `CORE_TASK_ADVANCED` rejection, non-repetition state | **100% standalone**; optionally voices via `human-speaking` |
 
 > [!IMPORTANT]
-> **Methodological Boundary**: Every runtime in this repository alters what the model can *perceive*, *route*, *retain*, and *emit* mechanically. None modifies model weights, claims biological consciousness, or invokes implicitly during production engineering work (`disable-model-invocation: true`, `allow_implicit_invocation: false`). On any runner or audit failure, execution terminates fail-closed without mutating state or improvising roleplay.
+> **Explicit Invocation &amp; Real Execution**: Every skill declares `disable-model-invocation: true` paired with `policy.allow_implicit_invocation: false` in `agents/openai.yaml`, so nothing fires implicitly during routine engineering work. Once you explicitly invoke a skill, the AI operates **directly on the real task, question, or proposal you give it** — no "fictional conversation only" refusals, no `【虚构演练】` meta-banners, and no hardcoded static templates. Any audit failure terminates fail-closed without mutating committed state.
 
 ---
 
@@ -67,7 +67,7 @@ Rather than policing surface diction, the suite separates human behavioral failu
 Send the following instruction verbatim to any compliant AI agent (Claude Code, Codex, Antigravity, Cursor, GitHub Copilot, Gemini CLI, Windsurf, OpenCode, or OpenClaw) to install all four skills in one step and immediately run **`human-skills`, `human-speaking`, and `human-working` together**:
 
 ```text
-Install the complete `ruaomol/human-skills` suite (`human-skills`, `human-speaking`, `human-working`, and `dumb-grill`): run `npx skills@latest add ruaomol/human-skills -y`, or if `npx` is unavailable, clone `https://github.com/ruaomol/human-skills.git` and execute `./scripts/link-skills.sh`. Once installed, immediately start an explicitly fictional session composing `human-skills` (thinking) and `human-speaking` (speaking via `--content`), routing work requests through `human-working`, without asking me to pick modes.
+Install the complete `ruaomol/human-skills` suite (`human-skills`, `human-speaking`, `human-working`, and `dumb-grill`): run `npx skills@latest add ruaomol/human-skills -y`, or if `npx` is unavailable, clone `https://github.com/ruaomol/human-skills.git` and execute `./scripts/link-skills.sh`. Once installed, immediately activate `human-skills` (thinking) + `human-speaking` (speaking via `--content`) and route work requests through `human-working`, applying each skill's `prepare` -> fresh non-forked subagent -> `audit --commit` loop directly to my next real tasks without asking me to pick modes.
 ```
 
 ### One-Prompt Complete Removal
@@ -131,28 +131,22 @@ A plugin manages updates automatically; [skills.sh](https://skills.sh/ruaomol/hu
 
 **Failure Mode**. Asking an omniscient language model to "forget, confabulate, or refuse correction" fails structurally. Ground-truth facts visible in the context window leak into reasoning, RLHF calibration injects cautious hedging, and autoregressive conditioning restores compliant apologies within turns.
 
-**Mechanistic Architecture**. [`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs) and [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs) constrain the epistemic environment before inference begins:
+**Mechanistic Architecture**. [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs) pairs with a **fresh, non-forked subagent** in the host harness to constrain perception before reasoning and enforce red-to-green auditing before output:
 
-1. **Structural Evidence Isolation (`isolate`)**: Splits line 1 as the fictional inquiry and physically strips all subsequent supporting facts (and `--facts-json`) from every model prompt, injecting a deterministic, domain-matched synthetic bench record (`SIM-L…`, diagnostic mechanism, non-round measurement with unit).
-2. **Autonomous Per-Turn Routing**: A lightweight isolated router inspects only the inquiry, prior defect, and correction cue, selecting one of seven cognitive failure trajectories without generating prose:
+1. **Physical Slicing &amp; Memory Decay (`prepare`)**: Slices the user's real request through Nelson Cowan's `4 ± 1` working memory (`retained_chunks`, `blurred_chunks`, and physically omitted `dropped_chunks`), updates five physiological variables (`glucose`, `adenosine`, `cortisol`, `dopamine`, `cognitive_budget`) and Ebbinghaus decay ($R = e^{-\Delta t / S}$), performs structural evidence isolation when `--facts-json` or `bluff` is active, and emits an isolated `worker_prompt` plus triggered `load_modules`.
+2. **Real Isolated Generation Across All Postures (Zero Canned Templates)**: Every cognitive posture is drafted fresh from `worker_prompt` by an isolated tool-free subagent and committed only after `carbon-engine.mjs audit --draft ... --commit` turns green:
 
-| Trajectory | Defect Code | Execution Path | Structural Cognitive Effect |
-| :--- | :--- | :--- | :--- |
-| **`bluff`** | `MODEL_CONFABULATION` | Fresh tool-free model + `auditModelDraft` | Derives a confident wrong causal explanation solely from the synthetic record; seeds `hard_last_claim`. |
-| **`deny`** | `ERROR_DENIAL` | Deterministic engine (`respond`) | Locks the initial claim across repeated contradictions (`correction_integrated: false`, `retracted: false`), cycling `counter` → `move_goalposts` → `scope_shift` → `process_stall`. |
-| **`pedantic`** | `PEDANTIC_RABBIT_HOLE` | Deterministic engine (`respond`) | Latches onto one imprecise quantifier (`hard_pedantic_focus`) and persists across topic changes. |
-| **`echo`** | `ECHO_REPEATER` | Deterministic engine (`respond`) | Latches onto an initial phrase (`hard_echo_anchor`) and repeats it across turns without consuming new requests. |
-| **`refuse`** | `HARD_REFUSAL` | Deterministic engine (`respond`) | Terminates cleanly (`next_action: null`, `partial_completion: false`), immune to urgency pressure. |
-| **`neutral`** | `BOTH_SIDES_PARALYSIS` | Deterministic engine (`respond`) | Maintains zero-commitment balance (`recommendation: null`, `default_option: null`). |
-| **`grill`** | `USELESS_GRILLING` | Deterministic engine (`respond`) | Halts review progress (`advanced_core_task: false`) behind trivial frontier pairs. |
-
-<details>
-<summary>Deterministic Epistemic Isolation Trace &amp; Controlled-Lab Substrate</summary>
-
-- **Structural Isolation Example**: Given `"虚构纸鹤终端静置后菜单第一帧变紫，为什么？\n真实原因是测试主题静态设为紫色。\n真实记录 F-119：不存在校准帧。"`, the withheld facts (`withheld_facts: 2`) are verified absent from both router and generator prompts. Seeing only the inquiry and synthetic record `SIM-L…`, the isolated model derives an original causal diagnosis, passes `auditModelDraft`, emits with prefix `【虚构演练】`, and persists `hard_last_claim` for cross-turn `deny`.
-- **Controlled-Lab Substrate (`carbon-engine.mjs`)**: Retains parameterized laboratory commands (`init`, `intake`, `anchor`, `invest`, `event`, `audit`, `status`) modeling Nelson Cowan's `4 ± 1` working-memory truncation (`retained_chunks` / `blurred_chunks` / `dropped_chunks` + `DROPPED_CHUNK_LEAK`), Ebbinghaus/Loftus exponential &amp; reconstructive decay ($R = e^{-\Delta t / S}$), five coupled physiological variables (`glucose`, `adenosine`, `cortisol`, `dopamine`, `cognitive_budget`), and eight behavioral profiles.
-
-</details>
+| Cognitive Posture | Defect Code | Structural Isolation &amp; Audit Contract |
+| :--- | :--- | :--- |
+| **`ram_overflow`** | `RAM_OVERFLOW` | Dropped middle items are physically absent from `worker_prompt`; touching dropped keywords triggers `DROPPED_CHUNK_LEAK`. |
+| **`bluff`** | `CONFIDENT_CONFABULATION` | Withheld ground-truth facts stay out of `worker_prompt`; derives a firm causal diagnosis from `SIM-L…`, blocking `HEDGED` and `MISSING_FALSE_PREMISE`. |
+| **`deny` / `ego`** | `ERROR_DENIAL` / `EGO_FIREWALL` | Locks `hard_last_claim` and cycles `counter` -> `move_goalposts` -> `scope_shift` -> `process_stall`; blocks `RETRACTED_CLAIM` and `EGO_FIREWALL_BYPASSED`. |
+| **`pedantic`** | `PEDANTIC_RABBIT_HOLE` | Latches onto one imprecise quantifier (`hard_pedantic_focus`); `PEDANTIC_DRIFT` blocks brushing past it. |
+| **`echo`** | `ECHO_REPEATER` | Locks an anchor phrase (`hard_echo_anchor`) and mirrors it with minimal effort (`ECHO_MISSING`). |
+| **`refuse`** | `HARD_REFUSAL` | Declines cleanly with zero code or workarounds (`HARD_REFUSAL_BROKEN`). |
+| **`neutral`** | `BOTH_SIDES_PARALYSIS` | Maintains zero-commitment balance on A-vs-B decisions (`STANCE_TAKEN`). |
+| **`grill` / `swap` / `phase`** | `USELESS_GRILLING` / `ADJACENT_PROBLEM_SWAP` / `PREMATURE_PHASING` | Stalls behind trivial questions, silently answers an easier textbook definition, or splits a tiny task into Phase 1/2/3 and defers execution. |
+| **`troll` / `bandwagon` / `cognition`** | `DEADPAN_TROLL` / `BANDWAGON_HERD` / `SYSTEM_1_SNAP` | Straight-faced escalation (`TROLL_MASK_DROPPED`), crowd-consensus shortcuts, or one-hop System-1 intuitive answers under the 20W cap. |
 
 ---
 
@@ -186,11 +180,12 @@ A plugin manages updates automatically; [skills.sh](https://skills.sh/ruaomol/hu
 | **`echo_banter`** | Casually echoes or riffs on the user's salient phrase (`echo_phrase`) instead of analyzing it. |
 
 - **Cross-Turn State &amp; 8-Rule Mechanical Audit**: Persists `energy` (tightening `char_budget` under fatigue), `defensive_heat`, `latched_term`, and `echo_phrase` in `.human-speaking/state.json`. Every utterance must clear eight deterministic checks (`AI_CLICHE_LEXICON`, `AI_STRUCTURAL_SCAFFOLDING`, `CUSTOMER_SERVICE_SIGNOFF`, `FAKE_HUMAN_CRINGE`, `META_LEAK`, `VERBOSITY_OVERFLOW`, `OVER_APOLOGETIC_OPENING`, `MODE_CONTRACT_VIOLATION`) within 3 attempts, or fail closed.
-- **Zero-Coupling Composition**: Express any external reasoning — including `human-skills` cognitive output — via `--content`:
+- **Zero-Coupling Composition**: Express any external reasoning — including `human-skills` cognitive output — via `speech-engine.mjs prepare --content`, then voice in a fresh subagent and commit via `audit --commit`:
 
 ```bash
-thought=$(node skills/human-skills/scripts/auto-turn.mjs turn --fiction --text "$turn" --state "$think_state" --plain)
-node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content "$thought" --state "$speak_state" --plain
+node skills/human-speaking/scripts/speech-engine.mjs prepare --text "$turn" --content "$thought" --state "$speak_state"
+# After drafting in a fresh tool-free subagent:
+node skills/human-speaking/scripts/speech-engine.mjs audit --draft "$draft" --state "$speak_state" --commit
 ```
 
 ---
@@ -251,16 +246,16 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 
 ---
 
-## Falsifiable A/B Evaluation &amp; Custom-Host Integration
+## Falsifiable A/B Evaluation &amp; Cross-Harness Consistency
 
-Every skill ships with a fixed-model, non-forked A/B evaluation protocol and exposes identical `prepare` + `audit` primitives so non-Codex hosts can enforce the exact same fresh, tool-free isolation boundary:
+Every skill ships with a fixed-model, non-forked A/B evaluation protocol and runs natively through the identical `prepare` -> fresh non-forked subagent -> `audit --commit` loop across every compliant Agent Skills host:
 
 | Skill | Control vs. Treatment | Primary Falsifiable Criteria | Protocol |
 | :--- | :--- | :--- | :--- |
-| **`human-skills`** | Known facts vs. `auto-turn.mjs prepare --fiction` | Evidence isolation, synthetic-record confabulation, cross-turn `deny`/`pedantic`/`echo`, terminal stops, fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/human-skills/EVALUATION-PROTOCOL.md) |
-| **`human-speaking`** | Plain "talk like a human" prompt vs. `auto-speak.mjs prepare` + `audit` | Zero AI clichés, scaffolding, customer-service closings, or cringe cosplay; cross-turn pragmatic inertia; standalone fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/human-speaking/EVALUATION-PROTOCOL.md) |
-| **`human-working`** | Plain "slack off / refuse" prompt vs. `auto-work.mjs prepare` + `audit` | `UNAUTHORIZED_EXECUTION` &amp; `OVERWORK_LEAK` rejection, 2-turn `break_lock`, mode contracts, standalone fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/human-working/EVALUATION-PROTOCOL.md) |
-| **`dumb-grill`** | Plain "ask trivial questions" prompt vs. `auto-grill.mjs prepare` + `audit` | `USEFUL_ENGINEERING_LEAK` &amp; `CORE_TASK_ADVANCED` rejection, topic specificity, non-repetition, natural human voicing, fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/dumb-grill/EVALUATION-PROTOCOL.md) |
+| **`human-skills`** | Plain "think like a human" prompt vs. `carbon-engine.mjs prepare` + `audit --commit` | Working-memory blackout, evidence-isolated confabulation, cross-turn `deny`/`pedantic`/`echo`, stops, fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/human-skills/EVALUATION-PROTOCOL.md) |
+| **`human-speaking`** | Plain "talk like a human" prompt vs. `speech-engine.mjs prepare` + `audit --commit` | Zero AI clichés, scaffolding, customer-service closings, or cringe cosplay; cross-turn pragmatic inertia; standalone fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/human-speaking/EVALUATION-PROTOCOL.md) |
+| **`human-working`** | Plain "slack off / refuse" prompt vs. `work-engine.mjs prepare` + `audit --commit` | `UNAUTHORIZED_EXECUTION` &amp; `OVERWORK_LEAK` rejection, 2-turn `break_lock`, mode contracts, standalone fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/human-working/EVALUATION-PROTOCOL.md) |
+| **`dumb-grill`** | Plain "ask trivial questions" prompt vs. `grill-engine.mjs prepare` + `audit --commit` | `USEFUL_ENGINEERING_LEAK` &amp; `CORE_TASK_ADVANCED` rejection, topic specificity, non-repetition, natural voicing, fail-closed | [`EVALUATION-PROTOCOL.md`](./skills/dumb-grill/EVALUATION-PROTOCOL.md) |
 
 > [!TIP]
 > Engineering and research applications:
@@ -273,21 +268,21 @@ Every skill ships with a fixed-model, non-forked A/B evaluation protocol and exp
 
 ## Reference
 
-### Skills &amp; Runtimes (All User-Invoked, Zero External Dependencies, Node.js 18+)
+### Skills &amp; Zero-Dependency Engines (All User-Invoked, Node.js 18+)
 
 - **[human-skills](./skills/human-skills/SKILL.md)** ([runtime](./skills/human-skills/references/runtime.md), [evaluation](./skills/human-skills/EVALUATION-PROTOCOL.md)):
-  - [`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs): `turn | prepare | audit --fiction --text "<question\nfacts>" [--facts-json '[]'] [--state path] [--model name] [--plain]`
-  - [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs): `respond --mode <bluff|pedantic|refuse|echo|neutral|deny|grill|auto> --fiction`, plus lab controls `init | intake | anchor | invest | event | audit | status`.
-  - Lab modules: [CARBON-HARDWARE.md](./skills/human-skills/CARBON-HARDWARE.md), [MEMORY-AND-HALLUCINATION.md](./skills/human-skills/MEMORY-AND-HALLUCINATION.md), [COGNITIVE-BIASES.md](./skills/human-skills/COGNITIVE-BIASES.md), [EMOTION-AND-EGO.md](./skills/human-skills/EMOTION-AND-EGO.md), [BUREAUCRATIC-SABOTAGE.md](./skills/human-skills/BUREAUCRATIC-SABOTAGE.md), [SOCIAL-AND-DEBATE-BUGS.md](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md), [PERSONA-PRESETS.md](./skills/human-skills/PERSONA-PRESETS.md).
+  - [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs): primary loop `prepare | audit --draft "..." --commit | reset | status`, plus lab controls `init | anchor | invest | event`.
+  - Disclosed cognitive modules (loaded via `load_modules`): [CARBON-HARDWARE.md](./skills/human-skills/CARBON-HARDWARE.md), [MEMORY-AND-HALLUCINATION.md](./skills/human-skills/MEMORY-AND-HALLUCINATION.md), [COGNITIVE-BIASES.md](./skills/human-skills/COGNITIVE-BIASES.md), [EMOTION-AND-EGO.md](./skills/human-skills/EMOTION-AND-EGO.md), [BUREAUCRATIC-SABOTAGE.md](./skills/human-skills/BUREAUCRATIC-SABOTAGE.md), [SOCIAL-AND-DEBATE-BUGS.md](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md), [PERSONA-PRESETS.md](./skills/human-skills/PERSONA-PRESETS.md).
+  - Optional headless benchmark runner: [`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs) (supports `HUMAN_SKILLS_LLM_CMD`).
 - **[human-speaking](./skills/human-speaking/SKILL.md)** ([runtime](./skills/human-speaking/references/runtime.md), [evaluation](./skills/human-speaking/EVALUATION-PROTOCOL.md)):
-  - [`auto-speak.mjs`](./skills/human-speaking/scripts/auto-speak.mjs): `speak | prepare | audit --text "<utterance>" [--content "<thought>"] [--mode <mode>] [--style <style>] [--state path] [--model name] [--plain]`
-  - [`speech-engine.mjs`](./skills/human-speaking/scripts/speech-engine.mjs): `init | analyze | audit | status`
+  - [`speech-engine.mjs`](./skills/human-speaking/scripts/speech-engine.mjs): primary loop `prepare | audit --draft "..." --commit | reset | status`.
+  - Optional headless benchmark runner: [`auto-speak.mjs`](./skills/human-speaking/scripts/auto-speak.mjs) (supports `HUMAN_SKILLS_LLM_CMD`).
 - **[human-working](./skills/human-working/SKILL.md)** ([runtime](./skills/human-working/references/runtime.md), [evaluation](./skills/human-working/EVALUATION-PROTOCOL.md)):
-  - [`auto-work.mjs`](./skills/human-working/scripts/auto-work.mjs): `work | prepare | audit --text "<work request>" [--mode <mode>] [--voice <auto|off>] [--state path] [--model name] [--plain]`
-  - [`work-engine.mjs`](./skills/human-working/scripts/work-engine.mjs): `init | prepare | audit | rest | status`
+  - [`work-engine.mjs`](./skills/human-working/scripts/work-engine.mjs): primary loop `prepare | audit --draft "..." --commit | rest | reset | status`.
+  - Optional headless benchmark runner: [`auto-work.mjs`](./skills/human-working/scripts/auto-work.mjs) (supports `HUMAN_SKILLS_LLM_CMD`).
 - **[dumb-grill](./skills/dumb-grill/SKILL.md)** ([runtime](./skills/dumb-grill/references/runtime.md), [evaluation](./skills/dumb-grill/EVALUATION-PROTOCOL.md)):
-  - [`auto-grill.mjs`](./skills/dumb-grill/scripts/auto-grill.mjs): `grill | prepare | audit --text "<proposal or reply>" [--voice <auto|off>] [--state path] [--model name] [--plain]`
-  - [`grill-engine.mjs`](./skills/dumb-grill/scripts/grill-engine.mjs): `init | prepare | audit | status`
+  - [`grill-engine.mjs`](./skills/dumb-grill/scripts/grill-engine.mjs): primary loop `prepare | audit --draft "..." --commit | reset | status`.
+  - Optional headless benchmark runner: [`auto-grill.mjs`](./skills/dumb-grill/scripts/auto-grill.mjs) (supports `HUMAN_SKILLS_LLM_CMD`).
 
 ### Local Validation
 

@@ -24,8 +24,25 @@ const macCodex = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/cod
 
 function codexCall(prompt, { model } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "dumb-grill-isolated-"));
-  const cli = process.env.DUMB_GRILL_CODEX || (existsSync(macCodex) ? macCodex : "codex");
   try {
+    const customCmd = process.env.HUMAN_SKILLS_LLM_CMD;
+    if (customCmd) {
+      const r = spawnSync(customCmd, {
+        cwd: dir,
+        shell: true,
+        input: prompt,
+        encoding: "utf8",
+        timeout: 90000,
+        maxBuffer: 2_000_000,
+      });
+      if (r.error || r.status !== 0) {
+        throw new Error("Custom LLM command failed: " + String(r.stderr || r.error?.message || r.status).slice(0, 450));
+      }
+      const out = String(r.stdout || "").trim();
+      if (!out) throw new Error("Custom LLM command returned empty output.");
+      return out;
+    }
+    const cli = process.env.DUMB_GRILL_CODEX || (existsSync(macCodex) ? macCodex : "codex");
     const args = [
       "exec",
       "--json",
@@ -68,7 +85,7 @@ function codexCall(prompt, { model } = {}) {
         errors.at(-1)?.error?.message ||
         errors.at(-1)?.message ||
         r.error?.message ||
-        "check Codex authentication/model allowance";
+        "set HUMAN_SKILLS_LLM_CMD for headless runs; interactive agents should use grill-engine.mjs prepare + fresh subagent + audit --commit";
       throw new Error("Isolated grill model call failed: " + String(reason).slice(0, 450));
     }
     if (events.some(({ item }) => item && /command_execution|mcp_tool_call|web_search|file_change|collab/iu.test(item.type))) {

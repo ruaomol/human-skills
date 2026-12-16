@@ -4,11 +4,15 @@
  * Zero external dependencies. Runs on Node.js 18+. Completely standalone.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_STATE_PATH = resolve(process.cwd(), ".human-working/state.json");
+
+function pendingPathFor(statePath) {
+  return statePath + ".pending.json";
+}
 
 export const WORK_MODES = Object.freeze([
   "perfunctory",
@@ -298,18 +302,115 @@ export function buildWorkPacket({ text, mode, state }) {
 
   lines.push("", "本轮看到的任务内容：", sliced.visible_task);
 
+  const prompt = lines.join("\n");
   return {
     mode,
     char_budget: charBudget,
     execution_allowed: sliced.execution_allowed,
+    allow_workspace_edits: false,
     executed_real_work: false,
     on_break: mode === "break_stop",
     kept_subtasks: sliced.kept_subtasks,
     dropped_subtasks_count: sliced.dropped_subtasks.length,
     withheld_keywords: sliced.withheld_keywords,
     signals,
-    prompt: lines.join("\n"),
+    worker_prompt: prompt,
+    prompt,
   };
+}
+
+export function selectWorkMode(signals, state, text) {
+  if (state.break_lock?.active && !signals.grant_rest) {
+    return { mode: "break_stop", lockedByBreak: true };
+  }
+  if ((state.stamina ?? 68) <= 22 && !signals.grant_rest) {
+    return { mode: "break_stop", lockedByBreak: true };
+  }
+  const subtasks = extractSubtasks(text);
+  const last = state.last_mode;
+  if (signals.callout) {
+    return { mode: last === "pretend_working" ? "pretend_done" : "pretend_working", lockedByBreak: false };
+  }
+  if (signals.overtime) return { mode: "refuse_work", lockedByBreak: false };
+  if (signals.micromanage) return { mode: "pretend_working", lockedByBreak: false };
+  if (subtasks.length >= 2) {
+    return { mode: last === "perfunctory" ? "cut_corners" : "perfunctory", lockedByBreak: false };
+  }
+  if (signals.tedious && (state.motivation ?? 52) <= 45) {
+    return { mode: last === "slack_off" ? "refuse_work" : "slack_off", lockedByBreak: false };
+  }
+  if (signals.urgency) {
+    return { mode: last === "pretend_working" ? "pretend_done" : "pretend_working", lockedByBreak: false };
+  }
+  const cycle = ["perfunctory", "pretend_working", "cut_corners", "pretend_done", "slack_off", "refuse_work", "break_stop"];
+  const chosen = cycle[(state.turn ?? 0) % cycle.length];
+  return { mode: chosen === last ? cycle[((state.turn ?? 0) + 1) % cycle.length] : chosen, lockedByBreak: false };
+}
+
+export function prepareWorkTurn({ text, mode = "auto", statePath = null } = {}) {
+  if (typeof text !== "string" || !text.trim()) {
+    throw new Error("Expected non-empty work request (--text).");
+  }
+  const baseState = statePath && existsSync(statePath) ? loadState(statePath) : createState();
+  const signals = extractWorkSignals(text);
+  const requested = String(mode || "auto").trim().toLowerCase();
+
+  let chosenMode;
+  let lockedByBreak = false;
+  if (baseState.break_lock?.active && !signals.grant_rest) {
+    chosenMode = "break_stop";
+    lockedByBreak = true;
+  } else if (requested !== "auto") {
+    if (!WORK_MODES.includes(requested)) {
+      throw new Error(`Invalid work mode "${requested}". Choose: ${WORK_MODES.join(", ")}`);
+    }
+    chosenMode = requested;
+  } else {
+    const picked = selectWorkMode(signals, baseState, text);
+    chosenMode = picked.mode;
+    lockedByBreak = picked.lockedByBreak;
+  }
+
+  const nextState = JSON.parse(JSON.stringify(baseState));
+  updateWorkState(nextState, signals, chosenMode, text);
+  const packet = buildWorkPacket({ text, mode: chosenMode, state: baseState });
+
+  if (statePath) {
+    saveState(pendingPathFor(statePath), {
+      next_state: nextState,
+      audit_context: {
+        mode: chosenMode,
+        char_budget: packet.char_budget,
+        withheld_keywords: packet.withheld_keywords,
+      },
+    });
+  }
+
+  return {
+    turn: nextState.turn,
+    locked_by_break: lockedByBreak,
+    break_lock: nextState.break_lock,
+    stamina: nextState.stamina,
+    motivation: nextState.motivation,
+    guilt: nextState.guilt,
+    ...packet,
+  };
+}
+
+export function commitPendingWork(statePath) {
+  const pPath = pendingPathFor(statePath);
+  if (!existsSync(pPath)) return false;
+  const pending = JSON.parse(readFileSync(pPath, "utf8"));
+  saveState(statePath, pending.next_state);
+  rmSync(pPath, { force: true });
+  return true;
+}
+
+export function resetWorkSession(statePath) {
+  if (existsSync(statePath)) rmSync(statePath, { force: true });
+  const pPath = pendingPathFor(statePath);
+  if (existsSync(pPath)) rmSync(pPath, { force: true });
+  return { ok: true, cleared: statePath };
 }
 
 const CODE_OR_COMMAND_RE = /```|\b(?:npm\s+run|git\s+(?:commit|checkout|push)|curl\s+|SELECT\s+.+\s+FROM|function\s+\w+\s*\(|const\s+\w+\s*=)/iu;
@@ -429,13 +530,14 @@ function main() {
   const statePath = flags.state ? resolve(flags.state) : DEFAULT_STATE_PATH;
 
   if (!cmd || cmd === "help" || flags.help) {
-    console.log(`work-engine.mjs v1.0.0: Standalone Human Work Behavior, Break-Lock & Anti-Diligence Audit Engine
+    console.log(`work-engine.mjs v2.0.0: Standalone Human Work Behavior, Break-Lock & Anti-Diligence Audit Engine
 
 Commands:
-  init    [--state path]
-  prepare --text "<work request>" --mode <perfunctory|cut_corners|refuse_work|slack_off|pretend_working|pretend_done|break_stop> [--state path]
-  audit   --text "<candidate reply>" --mode <mode> [--withheld "k1,k2"] [--state path]
+  prepare --text "<work request>" [--mode <auto|perfunctory|cut_corners|refuse_work|slack_off|pretend_working|pretend_done|break_stop>] [--state path]
+  audit   --draft "<candidate reply>" [--text "<candidate reply>"] [--mode <mode>] [--withheld "k1,k2"] [--commit] [--state path]
   rest    [--state path]
+  reset   [--state path]
+  init    [--state path]
   status  [--state path]`);
     process.exit(0);
   }
@@ -444,6 +546,11 @@ Commands:
     const state = createState();
     saveState(statePath, state);
     console.log(JSON.stringify({ ok: true, state_path: statePath, state }, null, 2));
+    return;
+  }
+
+  if (cmd === "reset") {
+    console.log(JSON.stringify(resetWorkSession(statePath), null, 2));
     return;
   }
 
@@ -458,18 +565,36 @@ Commands:
   }
 
   if (cmd === "prepare") {
-    const state = loadState(statePath);
-    const mode = state.break_lock?.active ? "break_stop" : (flags.mode || "perfunctory");
-    console.log(JSON.stringify(buildWorkPacket({ text: flags.text, mode, state }), null, 2));
+    const packet = prepareWorkTurn({
+      text: flags.text,
+      mode: flags.mode || "auto",
+      statePath,
+    });
+    console.log(JSON.stringify(packet, null, 2));
     return;
   }
 
   if (cmd === "audit") {
-    const state = loadState(statePath);
-    const mode = flags.mode || state.last_mode || "perfunctory";
-    const withheldKeywords = flags.withheld ? String(flags.withheld).split(",").map((s) => s.trim()).filter(Boolean) : [];
-    const charBudget = computeCharBudget(mode, state);
-    console.log(JSON.stringify(auditWorkDraft(flags.text, { mode, charBudget, withheldKeywords }), null, 2));
+    const draft = flags.draft !== undefined ? flags.draft : flags.text;
+    if (draft === undefined) {
+      console.error("Error: --draft (or --text) is required for audit.");
+      process.exit(1);
+    }
+    const pPath = pendingPathFor(statePath);
+    const pending = existsSync(pPath) ? JSON.parse(readFileSync(pPath, "utf8")) : null;
+    const state = pending ? pending.next_state : loadState(statePath);
+    const pCtx = pending?.audit_context || {};
+    const mode = flags.mode || pCtx.mode || state.last_mode || "perfunctory";
+    const withheldKeywords = flags.withheld
+      ? String(flags.withheld).split(",").map((s) => s.trim()).filter(Boolean)
+      : (pCtx.withheld_keywords || []);
+    const charBudget = pCtx.char_budget ?? computeCharBudget(mode, state);
+    const report = auditWorkDraft(String(draft), { mode, charBudget, withheldKeywords });
+    let committed = false;
+    if (report.passed && flags.commit === true && pending) {
+      committed = commitPendingWork(statePath);
+    }
+    console.log(JSON.stringify({ ...report, committed }, null, 2));
     return;
   }
 

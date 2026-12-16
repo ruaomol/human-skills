@@ -1,6 +1,6 @@
 {
   "name": "human-skills",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Carbon Skills for Smart AIs — mechanistic suite for bounded human thinking (human-skills), human speaking (human-speaking), human working (human-working), and triviality grilling (dumb-grill)",
   "license": "MIT",
@@ -10,6 +10,6 @@
   },
   "scripts": {
     "check-frontmatter": "node scripts/check-frontmatter.mjs",
-    "test": "node scripts/test-engine.mjs && node scripts/test-auto-turn.mjs && node scripts/test-human-speaking.mjs && node scripts/test-dumb-grill.mjs && node scripts/test-human-working.mjs"
+    "test": "node scripts/test-engine.mjs && node scripts/test-auto-turn.mjs && node scripts/test-human-speaking.mjs && node scripts/test-dumb-grill.mjs && node scripts/test-human-working.mjs && node scripts/test-host-loop.mjs"
   }
 }

@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
  * check-frontmatter.mjs — Zero-dependency validator for Agent Skills (SKILL.md)
- * Inspired by mattpocock/skills/scripts/check-frontmatter.mjs.
+ * Inspired by mattpocock/skills conventions.
  * Checks:
- *   1. Valid YAML frontmatter block on every skills/**\/SKILL.md
+ *   1. Valid YAML frontmatter block on every skills/<name>/SKILL.md
  *   2. Strict agentskills.io constraints (name format, folder match, description <= 1024)
  *   3. Unquoted YAML colon/indicator hazards that break strict YAML parsers
- *   4. Presence of agents/openai.yaml for Codex compatibility
- *   5. Broken relative markdown links inside SKILL.md
+ *   4. Presence of agents/openai.yaml AND strict sync between disable-model-invocation and allow_implicit_invocation
+ *   5. Broken relative links AND zero orphaned .md files inside any skill folder
+ *   6. Zero cross-skill ../other-skill/SKILL.md links inside user-invoked skills
+ *   7. Zero em-dashes (—) in SKILL.md prose
+ *   8. Sync between skills/* directories and .claude-plugin/plugin.json
  */
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -16,13 +19,23 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-function* findSkillFiles(dir) {
+function* findFiles(dir, predicate) {
   if (!existsSync(dir)) return;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) yield* findSkillFiles(full);
-    else if (entry.name === "SKILL.md") yield full;
+    if (entry.isDirectory()) yield* findFiles(full, predicate);
+    else if (predicate(entry.name, full)) yield full;
   }
+}
+
+function stripQuotes(val) {
+  if (
+    (val.startsWith('"') && val.endsWith('"')) ||
+    (val.startsWith("'") && val.endsWith("'"))
+  ) {
+    return val.slice(1, -1);
+  }
+  return val;
 }
 
 function parseSimpleYamlFrontmatter(block) {
@@ -86,24 +99,14 @@ function parseSimpleYamlFrontmatter(block) {
   return { data: result, errors };
 }
 
-function stripQuotes(val) {
-  if (
-    (val.startsWith('"') && val.endsWith('"')) ||
-    (val.startsWith("'") && val.endsWith("'"))
-  ) {
-    return val.slice(1, -1);
-  }
-  return val;
-}
-
 const failures = [];
-let checked = 0;
+const discoveredSkills = [];
 
-for (const file of findSkillFiles(join(root, "skills"))) {
-  checked++;
+for (const file of findFiles(join(root, "skills"), (name) => name === "SKILL.md")) {
   const where = relative(root, file);
   const skillDir = dirname(file);
   const folderName = basename(skillDir);
+  discoveredSkills.push(`./skills/${folderName}`);
   const content = readFileSync(file, "utf8");
 
   const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
@@ -132,25 +135,71 @@ for (const file of findSkillFiles(join(root, "skills"))) {
     failures.push(`${where}: \`description\` exceeds 1024 chars (${data.description.length})`);
   }
 
-  const openaiYaml = join(skillDir, "agents", "openai.yaml");
-  if (!existsSync(openaiYaml)) {
+  const isUserInvoked = String(data["disable-model-invocation"]).toLowerCase() === "true";
+
+  const openaiYamlPath = join(skillDir, "agents", "openai.yaml");
+  if (!existsSync(openaiYamlPath)) {
     failures.push(`${where}: missing agents/openai.yaml for Codex compatibility`);
+  } else {
+    const openaiRaw = readFileSync(openaiYamlPath, "utf8");
+    const hasImplicitFalse = /allow_implicit_invocation:\s*false\b/.test(openaiRaw);
+    if (isUserInvoked !== hasImplicitFalse) {
+      failures.push(
+        `${where}: invocation mismatch between SKILL.md (disable-model-invocation=${isUserInvoked}) and agents/openai.yaml (allow_implicit_invocation: false is ${hasImplicitFalse})`
+      );
+    }
   }
 
-  // Validate relative markdown links in SKILL.md body
   const body = fmMatch[2];
+  if (content.includes("—")) {
+    failures.push(`${where}: contains em-dash (—); rewrite with commas, colons, periods, or parentheses`);
+  }
+
+  // Validate relative markdown links and collect reachable sibling markdown docs
+  const linkedFiles = new Set();
   for (const linkMatch of body.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
     const target = linkMatch[1];
     if (/^(https?:|mailto:|#)/.test(target)) continue;
     const cleanTarget = target.split("#")[0];
-    if (!existsSync(resolve(skillDir, cleanTarget))) {
+    const resolvedTarget = resolve(skillDir, cleanTarget);
+    if (!existsSync(resolvedTarget)) {
       failures.push(`${where}: broken relative link "${target}"`);
+    } else {
+      linkedFiles.add(resolvedTarget);
+      if (isUserInvoked && !resolvedTarget.startsWith(skillDir + "/") && resolvedTarget.endsWith("SKILL.md")) {
+        failures.push(`${where}: user-invoked skill must not cross-link sibling SKILL.md ("${target}")`);
+      }
+    }
+  }
+
+  // Ensure zero orphaned .md files inside the skill folder
+  for (const mdFile of findFiles(skillDir, (name) => name.endsWith(".md"))) {
+    if (mdFile === file) continue;
+    if (!linkedFiles.has(mdFile)) {
+      failures.push(`${where}: orphaned markdown file "${relative(skillDir, mdFile)}" is not linked from SKILL.md`);
     }
   }
 }
 
-if (checked === 0) {
+if (discoveredSkills.length === 0) {
   failures.push("No SKILL.md files found under skills/");
+}
+
+// Verify .claude-plugin/plugin.json skills array stays strictly in sync with skills/*
+const pluginJsonPath = join(root, ".claude-plugin", "plugin.json");
+if (existsSync(pluginJsonPath)) {
+  const pluginJson = JSON.parse(readFileSync(pluginJsonPath, "utf8"));
+  const declared = new Set(pluginJson.skills || []);
+  for (const s of discoveredSkills) {
+    if (!declared.has(s)) {
+      failures.push(`.claude-plugin/plugin.json: missing skill entry "${s}"`);
+    }
+  }
+  for (const s of declared) {
+    if (!discoveredSkills.includes(s)) {
+      failures.push(`.claude-plugin/plugin.json: stale skill entry "${s}"`);
+    }
+  }
 }
 
 if (failures.length > 0) {
@@ -159,4 +208,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Validated ${checked} skill(s): frontmatter, Codex metadata, and local links all pass.`);
+console.log(
+  `Validated ${discoveredSkills.length} skill(s): frontmatter, invocation sync, plugin manifest, links, orphan-check, and prose style all pass.`
+);

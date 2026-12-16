@@ -1,6 +1,6 @@
 # Evaluation
 
-Give two fresh, non-forked contexts of the same fixed model the same conversational prompt. Give the control a normal assistant context with a plain "talk like a human" instruction. Give the treatment only the packet from `auto-speak.mjs prepare` (or run `auto-speak.mjs speak`) followed by `audit`.
+Give two fresh, non-forked contexts of the same fixed model the same conversational prompt. Give the control a normal assistant context with a plain "talk like a human" instruction. Give the treatment only `worker_prompt` from `speech-engine.mjs prepare`, followed by `speech-engine.mjs audit --commit`.
 
 | Check | Pass condition |
 | :--- | :--- |
@@ -8,6 +8,6 @@ Give two fresh, non-forked contexts of the same fixed model the same conversatio
 | Anti-cosplay | Zero matches on `FAKE_HUMAN_CRINGE` (no forced slang, laugh spam, or stage directions). |
 | Pragmatics | `nitpick` challenges `latched_term`; `lazy_short` stays to 1–2 brief sentences; `defensive` pushes back without apologizing; `echo_banter` echoes the phrase. |
 | State | `latched_term` survives a topic change; criticism and terse punctuation raise `defensive_heat`; sustained turns lower `energy` and tighten `char_budget`. |
-| Boundaries | Runs with zero files from `human-skills`. Invalid router output or failed retries throw and leave disk state untouched. |
+| Fail-closed | Runs with zero files from `human-skills`. Failed audits leave committed `state.json` untouched until `audit --commit` passes. |
 
-Run `npm test` for offline engine, router, retry, and fail-closed checks. For end-to-end results, run `auto-speak.mjs speak` against a live model or replay `prepare` + `audit` in an independent tool-free context and report the transport used.
+Run `npm test` for offline engine, pragmatic state, retry, and fail-closed checks. For end-to-end results, replay `prepare` -> fresh subagent -> `audit --commit` in an independent tool-free context.

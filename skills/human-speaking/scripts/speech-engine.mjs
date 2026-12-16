@@ -4,11 +4,15 @@
  * Zero external dependencies. Runs on Node.js 18+. Completely independent of human-skills.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_STATE_PATH = resolve(process.cwd(), ".human-speaking/state.json");
+
+function pendingPathFor(statePath) {
+  return statePath + ".pending.json";
+}
 
 export const SPEECH_MODES = Object.freeze([
   "natural",
@@ -181,9 +185,13 @@ export function selectFallbackMode(signals, state) {
     return "defensive";
   }
   if (state.latched_term && state.last_mode === "nitpick") return "nitpick";
-  if (signals.nitpick_target && (state.pragmatics?.nitpick_sensitivity ?? 1) >= 1.2) return "nitpick";
+  if (signals.nitpick_target && ((state.pragmatics?.nitpick_sensitivity ?? 1) >= 1.1 || state.last_mode !== "nitpick")) {
+    return "nitpick";
+  }
   if (signals.exaggerated) return "echo_banter";
-  if (signals.short_input && (state.pragmatics?.energy ?? 70) < 60) return "lazy_short";
+  if (signals.short_input && (state.pragmatics?.energy ?? 70) < 65) return "lazy_short";
+  if (signals.long_input && state.last_mode !== "vague_hedge") return "vague_hedge";
+  if ((state.turn ?? 0) > 0 && (state.turn % 3 === 2) && state.last_mode !== "tangent") return "tangent";
   return "natural";
 }
 
@@ -265,14 +273,72 @@ export function buildSpeechPacket({ text, content = "", mode = "natural", state 
     promptParts.push("", "要借此表达的核心意思（请彻底消化后用人话说出来，不要照搬格式）：", content.trim());
   }
 
+  const prompt = promptParts.join("\n");
   return {
     mode,
     char_budget: charBudget,
     signals,
     active_target: activeTarget,
     active_echo: activeEcho,
-    prompt: promptParts.join("\n"),
+    worker_prompt: prompt,
+    prompt,
   };
+}
+
+export function prepareSpeechTurn({
+  text,
+  content = "",
+  mode = "auto",
+  style = "everyday",
+  statePath = null,
+} = {}) {
+  if (typeof text !== "string" || !text.trim()) {
+    throw new Error("Expected non-empty user utterance (--text).");
+  }
+  const baseState = statePath && existsSync(statePath) ? loadState(statePath) : createState(style);
+  const nextState = JSON.parse(JSON.stringify(baseState));
+  const signals = extractSignals(text);
+  const requested = String(mode || "auto").trim().toLowerCase();
+  const chosenMode = requested === "auto" ? selectFallbackMode(signals, nextState) : requested;
+  if (!SPEECH_MODES.includes(chosenMode)) {
+    throw new Error(`Invalid speech mode "${chosenMode}". Choose: ${SPEECH_MODES.join(", ")}`);
+  }
+  updatePragmatics(nextState, signals, chosenMode);
+  const packet = buildSpeechPacket({ text, content, mode: chosenMode, state: nextState });
+  if (statePath) {
+    saveState(pendingPathFor(statePath), {
+      next_state: nextState,
+      audit_context: {
+        mode: chosenMode,
+        char_budget: packet.char_budget,
+        active_target: packet.active_target,
+        active_echo: packet.active_echo,
+        signals,
+      },
+    });
+  }
+  return {
+    turn: nextState.turn,
+    state_summary: nextState.pragmatics,
+    latched_term: nextState.latched_term,
+    ...packet,
+  };
+}
+
+export function commitPendingSpeech(statePath) {
+  const pPath = pendingPathFor(statePath);
+  if (!existsSync(pPath)) return false;
+  const pending = JSON.parse(readFileSync(pPath, "utf8"));
+  saveState(statePath, pending.next_state);
+  rmSync(pPath, { force: true });
+  return true;
+}
+
+export function resetSpeechSession(statePath) {
+  if (existsSync(statePath)) rmSync(statePath, { force: true });
+  const pPath = pendingPathFor(statePath);
+  if (existsSync(pPath)) rmSync(pPath, { force: true });
+  return { ok: true, cleared: statePath };
 }
 
 const AI_CLICHE_PATTERNS = [
@@ -414,14 +480,33 @@ function main() {
   const statePath = flags.state ? resolve(flags.state) : DEFAULT_STATE_PATH;
 
   if (!cmd || cmd === "help" || flags.help) {
-    console.log(`speech-engine.mjs v1.0.0: Standalone Human Speech Pragmatics & Anti-AI-Slop Audit Engine
+    console.log(`speech-engine.mjs v2.0.0: Standalone Human Speech Pragmatics & Anti-AI-Slop Audit Engine
 
 Commands:
+  prepare --text "<user utterance>" [--content "<core meaning>"] [--mode <auto|natural|nitpick|lazy_short|tangent|defensive|vague_hedge|echo_banter>] [--style <everyday|blunt|nitpicker|chatty|guarded>] [--state path]
+  audit   --draft "<candidate reply>" [--text "<candidate reply>"] [--mode <mode>] [--target "<nitpick term>"] [--echo "<echo phrase>"] [--budget <chars>] [--commit] [--state path]
+  reset   [--state path]
   init    [--style <everyday|blunt|nitpicker|chatty|guarded>] [--state path]
-  analyze --text "<user utterance>" [--content "<core meaning>"] [--mode <auto|natural|nitpick|lazy_short|tangent|defensive|vague_hedge|echo_banter>] [--state path]
-  audit   --text "<candidate reply>" [--mode <mode>] [--target "<nitpick term>"] [--echo "<echo phrase>"] [--budget <chars>] [--state path]
+  analyze --text "<user utterance>" [--content "<core meaning>"] [--mode <auto|...>] [--state path]
   status  [--state path]`);
     process.exit(0);
+  }
+
+  if (cmd === "prepare") {
+    const packet = prepareSpeechTurn({
+      text: flags.text,
+      content: flags.content ? String(flags.content) : "",
+      mode: flags.mode || "auto",
+      style: flags.style || "everyday",
+      statePath,
+    });
+    console.log(JSON.stringify(packet, null, 2));
+    return;
+  }
+
+  if (cmd === "reset") {
+    console.log(JSON.stringify(resetSpeechSession(statePath), null, 2));
+    return;
   }
 
   if (cmd === "init") {
@@ -453,23 +538,32 @@ Commands:
   }
 
   if (cmd === "audit") {
-    if (flags.text === undefined) {
-      console.error("Error: --text is required for audit.");
+    const draft = flags.draft !== undefined ? flags.draft : flags.text;
+    if (draft === undefined) {
+      console.error("Error: --draft (or --text) is required for audit.");
       process.exit(1);
     }
-    const state = existsSync(statePath) ? loadState(statePath) : createState("everyday");
-    const mode = flags.mode || state.last_mode || "natural";
-    const charBudget = flags.budget ? Number(flags.budget) : computeCharBudget(mode, state);
-    const activeTarget = flags.target || (mode === "nitpick" ? state.latched_term : null);
-    const activeEcho = flags.echo || (mode === "echo_banter" ? state.echo_phrase : null);
-    const report = auditSpeechDraft(String(flags.text), {
+    const pPath = pendingPathFor(statePath);
+    const pending = existsSync(pPath) ? JSON.parse(readFileSync(pPath, "utf8")) : null;
+    const state = pending ? pending.next_state : (existsSync(statePath) ? loadState(statePath) : createState("everyday"));
+    const pCtx = pending?.audit_context || {};
+    const mode = flags.mode || pCtx.mode || state.last_mode || "natural";
+    const charBudget = flags.budget ? Number(flags.budget) : (pCtx.char_budget ?? computeCharBudget(mode, state));
+    const activeTarget = flags.target || (mode === "nitpick" ? (pCtx.active_target || state.latched_term) : null);
+    const activeEcho = flags.echo || (mode === "echo_banter" ? (pCtx.active_echo || state.echo_phrase) : null);
+    const signals = pCtx.signals || { criticism: (state.pragmatics?.defensive_heat ?? 0) >= 55 };
+    const report = auditSpeechDraft(String(draft), {
       mode,
       charBudget,
       activeTarget,
       activeEcho,
-      signals: { criticism: (state.pragmatics?.defensive_heat ?? 0) >= 55 },
+      signals,
     });
-    console.log(JSON.stringify(report, null, 2));
+    let committed = false;
+    if (report.passed && flags.commit === true && pending) {
+      committed = commitPendingSpeech(statePath);
+    }
+    console.log(JSON.stringify({ ...report, committed }, null, 2));
     return;
   }
 

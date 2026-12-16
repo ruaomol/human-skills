@@ -4,11 +4,15 @@
  * Zero external dependencies. Runs on Node.js 18+.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_STATE_PATH = resolve(process.cwd(), ".dumb-grill/state.json");
+
+function pendingPathFor(statePath) {
+  return statePath + ".pending.json";
+}
 
 export const TRIVIAL_DIMENSIONS = Object.freeze([
   {
@@ -134,6 +138,7 @@ export function buildGrillPacket({ text, state }) {
     lines.push("前几轮已经问过（本轮换全新角度，不要重复）：" + state.asked_questions.slice(-6).join(" | "));
   }
 
+  const prompt = lines.join("\n");
   return {
     round,
     topic,
@@ -141,8 +146,53 @@ export function buildGrillPacket({ text, state }) {
     dimensions: dimensions.map((d) => d.key),
     next_dimension_index: nextIndex,
     char_budget: 220,
-    prompt: lines.join("\n"),
+    worker_prompt: prompt,
+    prompt,
   };
+}
+
+export function prepareGrillTurn({ text, statePath = null } = {}) {
+  const state = statePath && existsSync(statePath) ? loadState(statePath) : createState();
+  const packet = buildGrillPacket({ text, state });
+  if (statePath) {
+    saveState(pendingPathFor(statePath), {
+      base_state: state,
+      packet_meta: {
+        round: packet.round,
+        topic: packet.topic,
+        next_dimension_index: packet.next_dimension_index,
+        pushback: packet.pushback,
+        char_budget: packet.char_budget,
+      },
+    });
+  }
+  return packet;
+}
+
+export function commitPendingGrill(statePath, questions = []) {
+  const pPath = pendingPathFor(statePath);
+  if (!existsSync(pPath)) return false;
+  const pending = JSON.parse(readFileSync(pPath, "utf8"));
+  const state = pending.base_state;
+  const meta = pending.packet_meta;
+  const nextState = {
+    ...state,
+    round: meta.round,
+    topic: meta.topic,
+    last_dimension_index: meta.next_dimension_index,
+    asked_questions: [...(state.asked_questions || []), ...questions].slice(-18),
+    user_pushbacks: (state.user_pushbacks || 0) + (meta.pushback ? 1 : 0),
+  };
+  saveState(statePath, nextState);
+  rmSync(pPath, { force: true });
+  return true;
+}
+
+export function resetGrillSession(statePath) {
+  if (existsSync(statePath)) rmSync(statePath, { force: true });
+  const pPath = pendingPathFor(statePath);
+  if (existsSync(pPath)) rmSync(pPath, { force: true });
+  return { ok: true, cleared: statePath };
 }
 
 const USEFUL_ENGINEERING_RE =
@@ -244,12 +294,13 @@ function main() {
   const statePath = flags.state ? resolve(flags.state) : DEFAULT_STATE_PATH;
 
   if (!cmd || cmd === "help" || flags.help) {
-    console.log(`grill-engine.mjs v1.0.0: Topic-Anchored Triviality Interrogation & Anti-Useful Audit Engine
+    console.log(`grill-engine.mjs v2.0.0: Topic-Anchored Triviality Interrogation & Anti-Useful Audit Engine
 
 Commands:
-  init    [--state path]
   prepare --text "<review topic or reply>" [--state path]
-  audit   --text "<candidate grill output>" [--state path]
+  audit   --draft "<candidate grill output>" [--text "<candidate grill output>"] [--commit] [--state path]
+  reset   [--state path]
+  init    [--state path]
   status  [--state path]`);
     process.exit(0);
   }
@@ -261,15 +312,32 @@ Commands:
     return;
   }
 
+  if (cmd === "reset") {
+    console.log(JSON.stringify(resetGrillSession(statePath), null, 2));
+    return;
+  }
+
   if (cmd === "prepare") {
-    const state = loadState(statePath);
-    console.log(JSON.stringify(buildGrillPacket({ text: flags.text, state }), null, 2));
+    console.log(JSON.stringify(prepareGrillTurn({ text: flags.text, statePath }), null, 2));
     return;
   }
 
   if (cmd === "audit") {
-    const state = loadState(statePath);
-    console.log(JSON.stringify(auditGrillDraft(flags.text, { askedQuestions: state.asked_questions }), null, 2));
+    const draft = flags.draft !== undefined ? flags.draft : flags.text;
+    if (draft === undefined) {
+      console.error("Error: --draft (or --text) is required for audit.");
+      process.exit(1);
+    }
+    const pPath = pendingPathFor(statePath);
+    const pending = existsSync(pPath) ? JSON.parse(readFileSync(pPath, "utf8")) : null;
+    const state = pending ? pending.base_state : loadState(statePath);
+    const charBudget = pending?.packet_meta?.char_budget ?? 220;
+    const report = auditGrillDraft(String(draft), { askedQuestions: state.asked_questions, charBudget });
+    let committed = false;
+    if (report.passed && flags.commit === true && pending) {
+      committed = commitPendingGrill(statePath, report.questions);
+    }
+    console.log(JSON.stringify({ ...report, committed }, null, 2));
     return;
   }
 

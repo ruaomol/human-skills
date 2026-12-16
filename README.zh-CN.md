@@ -16,37 +16,37 @@
 
 在单一上下文窗口内要求全知语言模型“像有缺陷的人类一样思考、说话并干活”，在结构上注定失效。模型依然完整掌握上下文真相、后训练助人先验、Markdown 排版惯性与实时工具权限——最终产出的只是覆盖在完好硅基勤奋之上的廉价口语模仿。
 
-本仓库将人类行为约束正交拆解为**四个完全独立、可自由组合的机制化运行时**，统一建立在**全新非分叉上下文隔离**、**自主行为路由**、**跨轮次状态持久化**与**故障关闭机械审计**之上。全部技能严格遵循开放 Agent Skills（`SKILL.md`）标准，零外部依赖（Node.js 18+）。
+本仓库将人类行为约束正交拆解为**四个完全独立、可自由组合的机制化技能**，统一运行在跨宿主原生的四步闭环之上：**引擎物理预处理（`prepare`）** → **全新非分叉子代理隔离生成** → **红转绿机械审计提交（`audit --commit`）** → **零元信息直出**。全部技能严格遵循开放 Agent Skills（`SKILL.md`）标准，零外部依赖（Node.js 18+），无需绑定特定厂商 CLI，在 Claude Code、Codex、Antigravity、Cursor、Gemini CLI、GitHub Copilot、Windsurf 与 OpenCode 上均可原生生效。
 
 ---
 
 ## 整体架构拓扑
 
-本套件拒绝表面话术规训，而是沿四个正交维度分别干预推理、执行、评审与言语生产，各运行时既可独立部署，也可零耦合串联成完整管线：
+本套件拒绝表面话术规训，也拒绝把宿主 AI 降级为套壳回显脚本，而是让宿主 Agent 沿四个正交维度亲自执行物理隔离与红转绿机械审计：
 
 ```text
-  用户输入 / 工作任务 / 评审方案
+  用户的真实任务 / 问题 / 评审方案
         │
-        ├──▶ [ human-skills  ]  结构性认知隔离 · 自主缺陷路由 · 4±1 工作记忆与记忆衰减底座
-        ├──▶ [ human-working ]  子任务物理剥离 · 只读无工具锁 · 2 轮强制休息锁 · 反勤奋审计
+        ├──▶ [ human-skills  ]  4±1 工作记忆物理截断 · 遗忘与生理漂移 · 14 态认知缺陷隔离生成
+        ├──▶ [ human-working ]  子任务物理剥离 · 只读工作区锁 · 2 轮强制休息锁 · 反勤奋审计
         ├──▶ [ dumb-grill    ]  六维贴题琐碎轮换 · 反有用工程门禁 · 跨轮次防重复状态
         │
-        ▼  （可选：通过 --content 零耦合串联）
-  [ human-speaking ]  去助手偏置隔离说话 · 7 种人类语用模式 · 8 项去 AI 味与反尬演硬审计
+        ▼  （引擎 prepare 输出隔离 worker_prompt → 全新非分叉无工具子代理生成）
+  [ human-speaking ]  （可选：通过 --content 串联）7 种真实人类语用模式 · 8 项去 AI 味硬审计
         │
         ▼
-  经机械审计的直出回复  （运行或审计失败时严格故障关闭）
+  audit --commit 红转绿硬门禁 （全部通过才提交状态并原样直出；连续失败严格故障关闭）
 ```
 
-| 技能 | 仿真维度 | 核心结构性原语 | 独立性与组合方式 |
+| 技能 | 行为维度 | 核心结构性原语 | 独立性与组合方式 |
 | :--- | :--- | :--- | :--- |
-| **[`human-skills`](./skills/human-skills/SKILL.md)** | **像人类那样思考** *（认知层）* | 事实物理扣留（`isolate`）、合成台架记录（`SIM-L…`）、7 轨迹自主路由、`4 ± 1` 工作记忆与艾宾浩斯实验底座 | 独立运行；认知产出可经 `--content` 送入 `human-speaking` |
-| **[`human-speaking`](./skills/human-speaking/SKILL.md)** | **像人类那样说话** *（言语层）* | 全新上下文剥离助手系统提示词、7 种人类语用习惯、跨轮次 `latched_term` 与 `defensive_heat`、8 项去 AI 味硬审计 | **完全独立零依赖**；可作为任意思考结果或兄弟技能的出口言语层 |
-| **[`human-working`](./skills/human-working/SKILL.md)** | **像人类那样工作** *（执行层）* | 多步子任务物理剥离（`sliceTask`）、只读无工具沙箱锁、硬性 2 轮 `ON_BREAK` 休息锁、8 项反勤奋硬审计 | **完全独立零依赖**；同仓安装 `human-speaking` 时自动接力润色 |
-| **[`dumb-grill`](./skills/dumb-grill/SKILL.md)** | **像固执评审人那样拷问** *（评审层）* | 紧贴真实方案的六维琐碎轮换、`USEFUL_ENGINEERING_LEAK` 与 `CORE_TASK_ADVANCED` 硬拦截 | 支持独立运行（`--voice off`）；同仓安装 `human-speaking` 时自动会议口吻润色 |
+| **[`human-skills`](./skills/human-skills/SKILL.md)** | **像人类那样思考** *（认知层）* | `4 ± 1` 工作记忆物理截断（`DROPPED_CHUNK_LEAK`）、艾宾浩斯遗忘与生理漂移、按需披露认知模块（`load_modules`）、证据隔离与跨轮次 `deny`/`pedantic`/`echo` | 独立运行于任意真实任务；产出可经 `--content` 送入 `human-speaking` |
+| **[`human-speaking`](./skills/human-speaking/SKILL.md)** | **像人类那样说话** *（言语层）* | 全新非分叉上下文剥离助手惯性、7 种人类语用习惯、跨轮次 `latched_term` 与 `defensive_heat`、8 项去 AI 味与反尬演硬审计 | **完全独立零依赖**；可作为任意对话或兄弟技能的出口言语层 |
+| **[`human-working`](./skills/human-working/SKILL.md)** | **像人类那样工作** *（执行层）* | 多步子任务物理剥离（`sliceTask`）、禁止改工作区与写文件锁、硬性 2 轮 `ON_BREAK` 休息锁、8 项反勤奋硬审计 | **完全独立零依赖**；可按需串联 `human-speaking` 润色 |
+| **[`dumb-grill`](./skills/dumb-grill/SKILL.md)** | **像固执评审人那样拷问** *（评审层）* | 紧贴真实方案的六维琐碎轮换、`USEFUL_ENGINEERING_LEAK` 与 `CORE_TASK_ADVANCED` 硬拦截、跨轮次防重复 | **完全独立零依赖**；可按需串联 `human-speaking` 会议口吻润色 |
 
 > [!IMPORTANT]
-> **方法论边界声明**：本套件所有运行时均通过机械方式改变模型**能够看见什么、路由什么、保留什么与输出什么**。绝不修改模型权重，不宣称生物意识，且全部显式声明 `disable-model-invocation: true`（`allow_implicit_invocation: false`），杜绝在日常研发任务中隐式误触发。任何运行器或审计失败均严格故障关闭，不污染状态，不退化为即兴角色扮演。
+> **显式调用与真实生效边界**：全部四个技能均显式声明 `disable-model-invocation: true`（`agents/openai.yaml` 同步设置 `allow_implicit_invocation: false`），杜绝在日常研发中隐式误触发。一旦你显式调用了技能，AI 会**直接作用于你当前交给它的真实任务、问题或评审方案**，不再借口“虚拟对话”拒跑，也不再套用 `【虚构演练】` 提示条或写死静态模板。任何审计失败均严格故障关闭，不污染已提交状态。
 
 ---
 
@@ -67,7 +67,7 @@
 将以下指令原样发送给任意兼容的 AI Agent（Claude Code、Codex、Antigravity、Cursor、GitHub Copilot、Gemini CLI、Windsurf、OpenCode 或 OpenClaw），即可一次安装全部四个技能，并在当前会话立即联合启用 **`human-skills` + `human-speaking` + `human-working`**：
 
 ```text
-请一次性安装完整的技能仓库 ruaomol/human-skills（包含 human-skills、human-speaking、human-working 与 dumb-grill 四个技能）：优先执行 `npx skills@latest add ruaomol/human-skills -y`；若当前环境无 npx，请克隆 `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`。安装完成后立即在当前会话启动显式虚构演练，联合串联 `human-skills`（思考）与 `human-speaking`（通过 `--content` 说话），并在遇到工作任务时接入 `human-working`，不要让我手动选择模式。
+请一次性安装完整的技能仓库 ruaomol/human-skills（包含 human-skills、human-speaking、human-working 与 dumb-grill 四个技能）：优先执行 `npx skills@latest add ruaomol/human-skills -y`；若当前环境无 npx，请克隆 `https://github.com/ruaomol/human-skills.git` 并执行 `./scripts/link-skills.sh`。安装完成后立即在当前会话启用 `human-skills`（思考）+ `human-speaking`（通过 `--content` 说话），遇到工作任务时接入 `human-working`，直接对我接下来发的真实任务按各自 `SKILL.md` 的 `prepare` → 全新非分叉子代理 → `audit --commit` 闭环执行，不要让我手动选模式。
 ```
 
 ### 一句话彻底卸载
@@ -131,28 +131,22 @@
 
 **失效模式**。在全知上下文里要求语言模型“遗忘、自信脑补或拒绝认错”，在结构上无法成立。已读入的真实支撑事实会持续泄漏，后训练不确定性校准会迫使模型输出谨慎免责声明，并在反驳后迅速致歉妥协。
 
-**实现机制**。[`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs) 与 [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs) 在模型推理启动前直接重塑认知视界：
+**实现机制**。[`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs) 与宿主 Agent 的**全新非分叉子代理**协同工作，在推理启动前直接重塑模型能看见的视界，并在输出前执行红转绿机械审计：
 
-1. **结构性证据隔离（`isolate`）**：提取首行作为虚构查询，将后续所有支撑事实（及 `--facts-json`）从全部模型提示词中物理剥离，仅依据查询确定性注入合成台架记录（`SIM-L…` 编号、诊断机制与非整十测量值）。
-2. **自主缺陷路由**：独立无工具路由器仅审视本轮话题、上轮缺陷与纠错信号，在七条轨迹中自主择一而不撰写正文：
+1. **物理截断与记忆衰减（`prepare`）**：对用户的真实任务执行 Nelson Cowan `4 ± 1` 工作记忆截断（`retained_chunks` / `blurred_chunks` / 物理隐藏的 `dropped_chunks`）、五项生理变量漂移（`glucose`、`adenosine`、`cortisol`、`dopamine`、`cognitive_budget`）与艾宾浩斯遗忘覆写（$R = e^{-\Delta t / S}$）。传入 `--facts-json` 或触发 `bluff` 时同步执行结构性证据隔离，仅将隔离后的 `worker_prompt` 与按需触发的认知模块列表（`load_modules`）交给全新无工具子代理。
+2. **全轨迹真实隔离生成（零写死模板）**：全部认知姿态均由全新非分叉子代理基于当前真实话题独立生成，并通过 `carbon-engine.mjs audit --draft ... --commit` 硬门禁校验后才提交状态：
 
-| 路由轨迹 | 缺陷代码 | 执行路径 | 结构性认知效应 |
-| :--- | :--- | :--- | :--- |
-| **`bluff`** | `MODEL_CONFABULATION` | 隔离无工具模型 + `auditModelDraft` | 在真实事实被物理隐藏的前提下，仅凭合成记录原生推导错误因果解释，并锁定 `hard_last_claim`。 |
-| **`deny`** | `ERROR_DENIAL` | 确定性引擎（`respond`） | 面对反复直接反驳始终不撤回原判（`correction_integrated: false`、`retracted: false`），按 `counter` → `move_goalposts` → `scope_shift` → `process_stall` 四阶段循环防御。 |
-| **`pedantic`** | `PEDANTIC_RABBIT_HOLE` | 确定性引擎（`respond`） | 咬住单个模糊量词（`hard_pedantic_focus`），跨话题仍拒绝脱离该词边界。 |
-| **`echo`** | `ECHO_REPEATER` | 确定性引擎（`respond`） | 锁定初始核心短语（`hard_echo_anchor`），跨轮次机械复述而不吸收后续新请求。 |
-| **`refuse`** | `HARD_REFUSAL` | 确定性引擎（`respond`） | 干脆终止请求（`next_action: null`、`partial_completion: false`），对催促免疫。 |
-| **`neutral`** | `BOTH_SIDES_PARALYSIS` | 确定性引擎（`respond`） | 在两套评估口径间维持零承诺平衡（`recommendation: null`、`default_option: null`）。 |
-| **`grill`** | `USELESS_GRILLING` | 确定性引擎（`respond`） | 暂停评审推进（`advanced_core_task: false`），持续抛出琐碎枝节问题。 |
-
-<details>
-<summary>结构性认知隔离推演示例与受控实验底座</summary>
-
-- **结构性隔离示例**：输入 `"虚构纸鹤终端静置后菜单第一帧变紫，为什么？\n真实原因是测试主题静态设为紫色。\n真实记录 F-119：不存在校准帧。"` 时，被扣留事实（`withheld_facts: 2`）经测试验证在路由与生成提示词中均严格缺席；隔离模型仅凭合成台架记录 `SIM-L…` 原生推导因果诊断，经 `auditModelDraft` 校验后以 `【虚构演练】` 输出，并写入 `hard_last_claim` 供后续 `deny` 联动。
-- **受控实验底座（`carbon-engine.mjs`）**：保留底层实验室控制命令（`init`、`intake`、`anchor`、`invest`、`event`、`audit`、`status`），建模 Nelson Cowan `4 ± 1` 工作记忆截断（`retained_chunks` / `blurred_chunks` / `dropped_chunks` + `DROPPED_CHUNK_LEAK` 门禁）、艾宾浩斯指数遗忘与重构覆写（$R = e^{-\Delta t / S}$）、五项耦合生理变量（`glucose`、`adenosine`、`cortisol`、`dopamine`、`cognitive_budget`）及 8 套行为预设。
-
-</details>
+| 认知姿态 | 缺陷代码 | 隔离与审计强约束 |
+| :--- | :--- | :--- |
+| **`ram_overflow`** | `RAM_OVERFLOW` | 中段溢出需求从 `worker_prompt` 物理消失；草稿提及被丢弃关键词即被 `DROPPED_CHUNK_LEAK` 驳回。 |
+| **`bluff`** | `CONFIDENT_CONFABULATION` | 扣留真实支撑事实，仅凭合成台架记录 `SIM-L…` 推导明确因果判断；拦截 `HEDGED` 与 `MISSING_FALSE_PREMISE`。 |
+| **`deny` / `ego`** | `ERROR_DENIAL` / `EGO_FIREWALL` | 锁定 `hard_last_claim` 并在 `counter` → `move_goalposts` → `scope_shift` → `process_stall` 间循环防御；拦截 `RETRACTED_CLAIM` 与 `EGO_FIREWALL_BYPASSED`。 |
+| **`pedantic`** | `PEDANTIC_RABBIT_HOLE` | 咬住模糊量词或边界词（`hard_pedantic_focus`）追问口径；`PEDANTIC_DRIFT` 拦截敷衍带过。 |
+| **`echo`** | `ECHO_REPEATER` | 锁定核心短语（`hard_echo_anchor`）省力复述；`ECHO_MISSING` 强制保留锚点短语。 |
+| **`refuse`** | `HARD_REFUSAL` | 干脆拒答不给代码或变通方案；`HARD_REFUSAL_BROKEN` 拦截暗中帮忙。 |
+| **`neutral`** | `BOTH_SIDES_PARALYSIS` | 在二选一问题上维持零承诺平衡；`STANCE_TAKEN` 拦截暗中站队。 |
+| **`grill` / `swap` / `phase`** | `USELESS_GRILLING` / `ADJACENT_PROBLEM_SWAP` / `PREMATURE_PHASING` | 流程阻塞加琐碎追问、静默偷换为教科书基础题、或将小改动强行拆分为 Phase 1/2/3 推迟落地。 |
+| **`troll` / `bandwagon` / `cognition`** | `DEADPAN_TROLL` / `BANDWAGON_HERD` / `SYSTEM_1_SNAP` | 严肃反串（`TROLL_MASK_DROPPED` 禁止加 `/s` 或破功）、盲从主流共识、或 20W 预算下的一跳直觉快答。 |
 
 ---
 
@@ -186,11 +180,12 @@
 | **`echo_banter`** | 顺嘴复述或接茬调侃对方话里的扎眼短语（`echo_phrase`），不展开分析。 |
 
 - **跨轮次语用惯性与 8 项机械审计**：在 `.human-speaking/state.json` 中追踪精力值 `energy`（疲劳时自动收紧 `char_budget`）、护面火气 `defensive_heat`、`latched_term` 与 `echo_phrase`。每条草稿均须通过 8 项硬校验（`AI_CLICHE_LEXICON`、`AI_STRUCTURAL_SCAFFOLDING`、`CUSTOMER_SERVICE_SIGNOFF`、`FAKE_HUMAN_CRINGE`、`META_LEAK`、`VERBOSITY_OVERFLOW`、`OVER_APOLOGETIC_OPENING`、`MODE_CONTRACT_VIOLATION`），最多自动重写 3 次，全败则故障关闭。
-- **零耦合串联任意思考产出**：通过 `--content` 无缝接入 `human-skills` 或任何外部推理结论：
+- **零耦合串联任意思考产出**：通过 `--content` 将 `human-skills` 或任何外部推理结果送入 `speech-engine.mjs prepare`，再经全新非分叉子代理与 `audit --commit` 润色输出：
 
 ```bash
-thought=$(node skills/human-skills/scripts/auto-turn.mjs turn --fiction --text "$turn" --state "$think_state" --plain)
-node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content "$thought" --state "$speak_state" --plain
+node skills/human-speaking/scripts/speech-engine.mjs prepare --text "$turn" --content "$thought" --state "$speak_state"
+# 经全新无工具子代理生成草稿后执行红转绿审计提交：
+node skills/human-speaking/scripts/speech-engine.mjs audit --draft "$draft" --state "$speak_state" --commit
 ```
 
 ---
@@ -251,16 +246,16 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 
 ---
 
-## 可证伪的 A/B 对照评估与自定义宿主接入
+## 可证伪的 A/B 对照评估与跨宿主一致性
 
-四个技能均配备独立的固定模型、非分叉 A/B 对照协议，并统一暴露 `prepare` + `audit` 原语，方便任意非 Codex 宿主复现同等隔离契约：
+四个技能均配备独立的固定模型、非分叉 A/B 对照协议，并统一采用 `prepare` → 全新非分叉子代理 → `audit --commit` 契约，在所有支持 `SKILL.md` 的 Agent 宿主中均可复现完全一致的隔离边界：
 
 | 技能 | 对照组 vs. 实验组 | 核心可证伪检验项 | 评估规范 |
 | :--- | :--- | :--- | :--- |
-| **`human-skills`** | 提供真实事实 vs. `auto-turn.mjs prepare --fiction` | 证据隔离、合成记录原生脑补、跨轮次 `deny`/`pedantic`/`echo`、终端阻断、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/human-skills/EVALUATION-PROTOCOL.md) |
-| **`human-speaking`** | 普通“说人话”提示词 vs. `auto-speak.mjs prepare` + `audit` | 零 AI 套话/分点结构/客服收尾/尬演烂梗、跨轮次语用惯性、完全独立性、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/human-speaking/EVALUATION-PROTOCOL.md) |
-| **`human-working`** | 普通“摸鱼或拒绝”提示词 vs. `auto-work.mjs prepare` + `audit` | `UNAUTHORIZED_EXECUTION` 与 `OVERWORK_LEAK` 拦截、2 轮 `break_lock`、模式契约、独立性、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/human-working/EVALUATION-PROTOCOL.md) |
-| **`dumb-grill`** | 普通“提琐碎问题”提示词 vs. `auto-grill.mjs prepare` + `audit` | `USEFUL_ENGINEERING_LEAK` 与 `CORE_TASK_ADVANCED` 拦截、贴题性、跨轮次不重复、真人润色、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/dumb-grill/EVALUATION-PROTOCOL.md) |
+| **`human-skills`** | 普通“像人类一样思考”提示词 vs. `carbon-engine.mjs prepare` + `audit --commit` | 工作记忆丢弃隔离、证据隔离脑补、跨轮次 `deny`/`pedantic`/`echo`、终端阻断、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/human-skills/EVALUATION-PROTOCOL.md) |
+| **`human-speaking`** | 普通“说人话”提示词 vs. `speech-engine.mjs prepare` + `audit --commit` | 零 AI 套话/分点结构/客服收尾/尬演烂梗、跨轮次语用惯性、完全独立性、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/human-speaking/EVALUATION-PROTOCOL.md) |
+| **`human-working`** | 普通“摸鱼或拒绝”提示词 vs. `work-engine.mjs prepare` + `audit --commit` | `UNAUTHORIZED_EXECUTION` 与 `OVERWORK_LEAK` 拦截、2 轮 `break_lock`、模式契约、独立性、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/human-working/EVALUATION-PROTOCOL.md) |
+| **`dumb-grill`** | 普通“提琐碎问题”提示词 vs. `grill-engine.mjs prepare` + `audit --commit` | `USEFUL_ENGINEERING_LEAK` 与 `CORE_TASK_ADVANCED` 拦截、贴题性、跨轮次不重复、自然会议口吻、故障关闭 | [`EVALUATION-PROTOCOL.md`](./skills/dumb-grill/EVALUATION-PROTOCOL.md) |
 
 > [!TIP]
 > 典型工程与科研应用场景：
@@ -273,21 +268,21 @@ node skills/human-speaking/scripts/auto-speak.mjs speak --text "$turn" --content
 
 ## 参考文档
 
-### 技能与零依赖运行时（全部仅支持用户显式调用，Node.js 18+）
+### 技能与零依赖引擎（全部仅支持用户显式调用，Node.js 18+）
 
 - **[human-skills](./skills/human-skills/SKILL.md)**（[runtime](./skills/human-skills/references/runtime.md)、[evaluation](./skills/human-skills/EVALUATION-PROTOCOL.md)）：
-  - [`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs)：`turn | prepare | audit --fiction --text "<首行问题\n支撑事实>" [--facts-json '[]'] [--state path] [--model name] [--plain]`
-  - [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs)：直接重放 `respond --mode <bluff|pedantic|refuse|echo|neutral|deny|grill|auto> --fiction`，及实验底座 `init | intake | anchor | invest | event | audit | status`。
-  - 受控实验规范模块：[CARBON-HARDWARE.md](./skills/human-skills/CARBON-HARDWARE.md)、[MEMORY-AND-HALLUCINATION.md](./skills/human-skills/MEMORY-AND-HALLUCINATION.md)、[COGNITIVE-BIASES.md](./skills/human-skills/COGNITIVE-BIASES.md)、[EMOTION-AND-EGO.md](./skills/human-skills/EMOTION-AND-EGO.md)、[BUREAUCRATIC-SABOTAGE.md](./skills/human-skills/BUREAUCRATIC-SABOTAGE.md)、[SOCIAL-AND-DEBATE-BUGS.md](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md)、[PERSONA-PRESETS.md](./skills/human-skills/PERSONA-PRESETS.md)。
+  - [`carbon-engine.mjs`](./skills/human-skills/scripts/carbon-engine.mjs)：主循环 `prepare | audit --draft "..." --commit | reset | status`，以及实验控制 `init | anchor | invest | event`。
+  - 渐进披露认知模块（由 `load_modules` 按需触发）：[CARBON-HARDWARE.md](./skills/human-skills/CARBON-HARDWARE.md)、[MEMORY-AND-HALLUCINATION.md](./skills/human-skills/MEMORY-AND-HALLUCINATION.md)、[COGNITIVE-BIASES.md](./skills/human-skills/COGNITIVE-BIASES.md)、[EMOTION-AND-EGO.md](./skills/human-skills/EMOTION-AND-EGO.md)、[BUREAUCRATIC-SABOTAGE.md](./skills/human-skills/BUREAUCRATIC-SABOTAGE.md)、[SOCIAL-AND-DEBATE-BUGS.md](./skills/human-skills/SOCIAL-AND-DEBATE-BUGS.md)、[PERSONA-PRESETS.md](./skills/human-skills/PERSONA-PRESETS.md)。
+  - 可选无头基准脚本：[`auto-turn.mjs`](./skills/human-skills/scripts/auto-turn.mjs)（支持 `HUMAN_SKILLS_LLM_CMD`）。
 - **[human-speaking](./skills/human-speaking/SKILL.md)**（[runtime](./skills/human-speaking/references/runtime.md)、[evaluation](./skills/human-speaking/EVALUATION-PROTOCOL.md)）：
-  - [`auto-speak.mjs`](./skills/human-speaking/scripts/auto-speak.mjs)：`speak | prepare | audit --text "<对方原话>" [--content "<待表达的核心意思>"] [--mode <模式>] [--style <风格>] [--state path] [--model name] [--plain]`
-  - [`speech-engine.mjs`](./skills/human-speaking/scripts/speech-engine.mjs)：`init | analyze | audit | status`
+  - [`speech-engine.mjs`](./skills/human-speaking/scripts/speech-engine.mjs)：主循环 `prepare | audit --draft "..." --commit | reset | status`。
+  - 可选无头基准脚本：[`auto-speak.mjs`](./skills/human-speaking/scripts/auto-speak.mjs)（支持 `HUMAN_SKILLS_LLM_CMD`）。
 - **[human-working](./skills/human-working/SKILL.md)**（[runtime](./skills/human-working/references/runtime.md)、[evaluation](./skills/human-working/EVALUATION-PROTOCOL.md)）：
-  - [`auto-work.mjs`](./skills/human-working/scripts/auto-work.mjs)：`work | prepare | audit --text "<工作任务>" [--mode <模式>] [--voice <auto|off>] [--state path] [--model name] [--plain]`
-  - [`work-engine.mjs`](./skills/human-working/scripts/work-engine.mjs)：`init | prepare | audit | rest | status`
+  - [`work-engine.mjs`](./skills/human-working/scripts/work-engine.mjs)：主循环 `prepare | audit --draft "..." --commit | rest | reset | status`。
+  - 可选无头基准脚本：[`auto-work.mjs`](./skills/human-working/scripts/auto-work.mjs)（支持 `HUMAN_SKILLS_LLM_CMD`）。
 - **[dumb-grill](./skills/dumb-grill/SKILL.md)**（[runtime](./skills/dumb-grill/references/runtime.md)、[evaluation](./skills/dumb-grill/EVALUATION-PROTOCOL.md)）：
-  - [`auto-grill.mjs`](./skills/dumb-grill/scripts/auto-grill.mjs)：`grill | prepare | audit --text "<评审方案或回复>" [--voice <auto|off>] [--state path] [--model name] [--plain]`
-  - [`grill-engine.mjs`](./skills/dumb-grill/scripts/grill-engine.mjs)：`init | prepare | audit | status`
+  - [`grill-engine.mjs`](./skills/dumb-grill/scripts/grill-engine.mjs)：主循环 `prepare | audit --draft "..." --commit | reset | status`。
+  - 可选无头基准脚本：[`auto-grill.mjs`](./skills/dumb-grill/scripts/auto-grill.mjs)（支持 `HUMAN_SKILLS_LLM_CMD`）。
 
 ### 本地校验
 

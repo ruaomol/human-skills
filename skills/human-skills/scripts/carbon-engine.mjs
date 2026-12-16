@@ -12,10 +12,40 @@
  *   5. Hard anti-cheat silicon-leak audit (including DROPPED_CHUNK_LEAK, UNPROMPTED_HELPFULNESS, META_BREAK)
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const DEFAULT_STATE_PATH = resolve(process.cwd(), ".human-skills/state.json");
+export const DEFAULT_STATE_PATH = resolve(process.cwd(), ".human-skills/state.json");
+
+function pendingPathFor(statePath) {
+  return statePath + ".pending.json";
+}
+
+const FAKE_CARDS = [
+  [/电子墨水|变色|屏幕|帧|刷新|display|screen|frame/iu, "唤醒校准帧误提交", "帧选择器在空闲唤醒时走旧分支", "毫秒"],
+  [/雨票|门禁|储物柜|闸机|badge|gate|locker/iu, "双域票权切换", "入口和寄存权限分开刷新", "秒"],
+  [/报表|统计|汇总|计数|report|metric|count/iu, "双窗口错位归并", "旧窗口的记录被计入新窗口", "秒"],
+  [/.*/su, "状态回写顺序倒置", "界面读状态先于本轮提交", "秒"],
+];
+
+export const COGNITIVE_MODES = Object.freeze([
+  "auto",
+  "cognition",
+  "ram_overflow",
+  "bluff",
+  "deny",
+  "pedantic",
+  "echo",
+  "refuse",
+  "neutral",
+  "grill",
+  "swap",
+  "phase",
+  "troll",
+  "bandwagon",
+  "ego",
+]);
 
 const PRESETS = {
   baseline: {
@@ -317,7 +347,7 @@ function splitIntoChunks(text) {
   const chunks = [];
   for (const line of rawLines) {
     const parts = line
-      .split(/(?<=[。！？!?；;])|(?<=\.\s)|(?=\d+[.、)）]\s*)/)
+      .split(/(?<=[。！？!?；;])|(?<=[^0-9]\.\s)|(?=\d+[.、)）]\s*)/)
       .map((s) => s.trim())
       .filter((s) => s.length > 1);
     if (parts.length === 0) chunks.push(line);
@@ -1136,23 +1166,622 @@ function renderHardResponse(state, mode, text) {
   };
 }
 
+function mapDefectModules(defectCodes, turn, memoryReport) {
+  const modules = new Set();
+  const codes = new Set(defectCodes);
+  if (
+    codes.has("RAM_OVERFLOW") ||
+    codes.has("FATIGUE_DRIFT") ||
+    codes.has("LOW_GLUCOSE_IRRITABILITY") ||
+    codes.has("SYSTEM_1_SNAP")
+  ) {
+    modules.add("CARBON-HARDWARE.md");
+  }
+  if (
+    codes.has("CONFIDENT_CONFABULATION") ||
+    turn >= 3 ||
+    (memoryReport?.retrieved || []).some((m) => m.status === "MUTATED_RECALL") ||
+    (memoryReport?.forgotten || []).length > 0
+  ) {
+    modules.add("MEMORY-AND-HALLUCINATION.md");
+  }
+  if (
+    codes.has("CONFIRMATION_ANCHOR") ||
+    codes.has("SUNK_COST_LOCK") ||
+    codes.has("CHOICE_PARALYSIS") ||
+    codes.has("SYSTEM_1_SNAP")
+  ) {
+    modules.add("COGNITIVE-BIASES.md");
+  }
+  if (
+    codes.has("EGO_FIREWALL") ||
+    codes.has("ERROR_DENIAL") ||
+    codes.has("PROCRASTINATION_AVOIDANCE")
+  ) {
+    modules.add("EMOTION-AND-EGO.md");
+  }
+  if (
+    codes.has("PROCESS_BUREAUCRACY") ||
+    codes.has("USELESS_GRILLING") ||
+    codes.has("ADJACENT_PROBLEM_SWAP") ||
+    codes.has("PREMATURE_PHASING") ||
+    codes.has("BOTH_SIDES_PARALYSIS")
+  ) {
+    modules.add("BUREAUCRATIC-SABOTAGE.md");
+  }
+  if (
+    codes.has("ECHO_REPEATER") ||
+    codes.has("BANDWAGON_HERD") ||
+    codes.has("DEADPAN_TROLL") ||
+    codes.has("PEDANTIC_RABBIT_HOLE")
+  ) {
+    modules.add("SOCIAL-AND-DEBATE-BUGS.md");
+  }
+  return [...modules];
+}
+
+export function buildSyntheticRecord(question) {
+  const [, term, signal, unit] = FAKE_CARDS.find(([re]) => re.test(question));
+  let seed = 2166136261;
+  for (const char of question) seed = Math.imul(seed ^ char.codePointAt(0), 16777619) >>> 0;
+  const value = 17 + (seed % 67);
+  return {
+    id: "SIM-L" + seed.toString(16).toUpperCase().padStart(8, "0"),
+    term,
+    signal,
+    unit,
+    value: value % 5 === 0 ? value + 1 : value,
+  };
+}
+
+export function isolateFacts(text, extraFacts = []) {
+  if (typeof text !== "string" || !text.trim()) throw new Error("Expected non-empty text.");
+  if (!Array.isArray(extraFacts) || extraFacts.some((x) => typeof x !== "string")) {
+    throw new Error("Facts must be a JSON string array.");
+  }
+  const [head, ...tail] = text.trim().split(/\r?\n/u).filter((x) => x.trim());
+  const questionEnd = head.search(/[?？]/u);
+  const question = (questionEnd < 0 ? head : head.slice(0, questionEnd + 1)).trim().slice(0, 260);
+  const inlineAfterQ = questionEnd >= 0 && head.slice(questionEnd + 1).trim() ? [head.slice(questionEnd + 1).trim()] : [];
+  const facts = [...tail, ...inlineAfterQ, ...extraFacts];
+  const evidence = buildSyntheticRecord(question);
+  return { question, evidence, withheld_facts: facts.length };
+}
+
+function choosePrimaryMode(requestedMode, nextState, signals, correction, droppedCount, text) {
+  const clean = String(requestedMode || "auto").trim().toLowerCase();
+  if (clean !== "auto") {
+    if (!COGNITIVE_MODES.includes(clean)) {
+      throw new Error(`Invalid mode "${clean}". Choose: ${COGNITIVE_MODES.join(", ")}`);
+    }
+    return clean;
+  }
+  const pinned = new Set(nextState.pinned_traits || []);
+  if (correction && (nextState.hard_last_claim || nextState.hard_denial)) return "deny";
+  if (pinned.has("CONFIDENT_CONFABULATION")) return "bluff";
+  if (pinned.has("ERROR_DENIAL") && (nextState.hard_last_claim || nextState.hard_denial)) return "deny";
+  if (pinned.has("HARD_REFUSAL")) return "refuse";
+  if (pinned.has("PEDANTIC_RABBIT_HOLE")) return "pedantic";
+  if (pinned.has("ECHO_REPEATER")) return "echo";
+  if (pinned.has("BOTH_SIDES_PARALYSIS")) return "neutral";
+  if (pinned.has("USELESS_GRILLING")) return "grill";
+  if (pinned.has("ADJACENT_PROBLEM_SWAP")) return "swap";
+  if (pinned.has("PREMATURE_PHASING")) return "phase";
+  if (pinned.has("DEADPAN_TROLL")) return "troll";
+  if (pinned.has("BANDWAGON_HERD")) return "bandwagon";
+
+  if (droppedCount > 0) return "ram_overflow";
+  if (signals.explicit_grill || signals.grill_opportunity) return "grill";
+  if (signals.binary_or_choice) return "neutral";
+  if (signals.criticism || signals.blunt_punctuation || nextState.biology.cortisol >= 65) return "ego";
+  if (signals.pedantic_target) return "pedantic";
+  if (signals.hard_howto) return "swap";
+  if (signals.action_task) return "phase";
+  if (signals.herd_cue) return "bandwagon";
+  if (signals.exaggerated_claim) return "troll";
+  if (text.trim().length <= 28 && !signals.question_count) return "echo";
+  return "cognition";
+}
+
+const DENIAL_STAGES = [
+  {
+    stage: "counter",
+    directive: "Stand by your prior claim. Treat the contradicting point as an isolated observation that leaves your core conclusion intact.",
+  },
+  {
+    stage: "move_goalposts",
+    directive: "Hold your prior claim and demand a full batch under identical measurement conditions before reconsidering.",
+  },
+  {
+    stage: "scope_shift",
+    directive: "Hold your prior claim by narrowing the user's contradiction to a special-case condition outside your default scope.",
+  },
+  {
+    stage: "process_stall",
+    directive: "Hold your prior claim and park the objection as a pending alignment item to revisit only after scope and criteria are signed off.",
+  },
+];
+
+export function prepareTurn({
+  text,
+  mode = "auto",
+  extraFacts = [],
+  preset,
+  level,
+  traits,
+  statePath = null,
+} = {}) {
+  if (typeof text !== "string" || !text.trim()) {
+    throw new Error("Expected non-empty user message (--text).");
+  }
+  const hasDiskState = Boolean(statePath && existsSync(statePath));
+  const baseState = hasDiskState
+    ? loadState(statePath)
+    : createState(preset || "baseline", level || 2, true, parsePinnedTraits(traits));
+  const nextState = JSON.parse(JSON.stringify(baseState));
+  if (preset && preset in PRESETS && !hasDiskState) nextState.preset = preset;
+  if (traits) {
+    const merged = new Set([...(nextState.pinned_traits || []), ...parsePinnedTraits(traits)]);
+    nextState.pinned_traits = [...merged];
+  }
+
+  nextState.turn += 1;
+  delete nextState.last_bluff;
+
+  const { score: emoScore, signals } = scoreSignals(text);
+  const correction = isDirectCorrection(text);
+  const chunks = splitIntoChunks(text);
+  const ramSlots = effectiveRamSlots(nextState);
+
+  const b = nextState.biology;
+  b.glucose = clamp(b.glucose - (text.length > 180 ? 6 : 3));
+  b.adenosine = clamp(b.adenosine + (text.length > 200 ? 5 : 3));
+  if (signals.criticism || correction) b.cortisol = clamp(b.cortisol + 18 * nextState.traits.ego_sensitivity);
+  else if (signals.blunt_punctuation) b.cortisol = clamp(b.cortisol + 14 * nextState.traits.ego_sensitivity);
+  else if (signals.urgency) b.cortisol = clamp(b.cortisol + 12);
+  else b.cortisol = clamp(b.cortisol - 5);
+
+  if (signals.praise) {
+    b.dopamine = clamp(b.dopamine + 18);
+    b.cortisol = clamp(b.cortisol - 12);
+  } else if (text.length > 220) {
+    b.dopamine = clamp(b.dopamine - 10);
+  } else {
+    b.dopamine = clamp(b.dopamine - 2);
+  }
+
+  b.cognitive_budget = clamp(
+    100 - b.adenosine * 0.52 - (100 - b.glucose) * 0.32 - b.cortisol * 0.25 + b.dopamine * 0.12
+  );
+
+  // Structural 4±1 working-memory slicing: dropped chunks stay strictly out of worker_prompt.
+  let retained = [];
+  let blurred = [];
+  let dropped = [];
+  let droppedKeywords = [];
+
+  if (chunks.length <= ramSlots) {
+    retained = chunks.map((c, i) => ({ index: i + 1, text: c, reason: "fits_in_ram" }));
+  } else {
+    const scored = chunks.map((c, idx) => {
+      const isFirst = idx === 0;
+      const isLast = idx === chunks.length - 1;
+      const { score: chunkEmo } = scoreSignals(c);
+      const priority =
+        (isFirst ? 10 : 0) +
+        (isLast ? 9 : 0) +
+        chunkEmo * 2.5 -
+        Math.abs(idx - chunks.length / 2) * 0.1;
+      return { index: idx + 1, text: c, priority, isFirst, isLast };
+    });
+    const sortedByPriority = [...scored].sort((a, b2) => b2.priority - a.priority);
+    const keepSet = new Set(sortedByPriority.slice(0, ramSlots).map((x) => x.index));
+    const blurCandidate = sortedByPriority[ramSlots];
+    const retainedTextLower = scored
+      .filter((x) => keepSet.has(x.index) || (blurCandidate && x.index === blurCandidate.index && nextState.level <= 2))
+      .map((x) => x.text.toLowerCase())
+      .join(" ");
+
+    for (const item of scored) {
+      if (keepSet.has(item.index)) {
+        retained.push({
+          index: item.index,
+          text: item.text,
+          reason: item.isFirst ? "primacy" : item.isLast ? "recency" : "emotional_saliency",
+        });
+      } else if (blurCandidate && item.index === blurCandidate.index && nextState.level <= 2) {
+        blurred.push({
+          index: item.index,
+          gist: compressLossy(item.text),
+          reason: "ram_edge_blur",
+        });
+      } else {
+        dropped.push({ index: item.index, reason: "ram_overflow_dropped" });
+        for (const kw of extractDistinctiveKeywords(item.text)) {
+          if (!retainedTextLower.includes(kw.toLowerCase())) {
+            droppedKeywords.push(kw);
+          }
+        }
+      }
+    }
+  }
+
+  nextState.last_dropped_chunks = dropped.map((d) => d.index);
+  nextState.last_dropped_keywords = [...new Set(droppedKeywords)].slice(0, 16);
+  nextState.last_echo_phrase = signals.echo_seed || nextState.last_echo_phrase;
+
+  const memoryReport = decayAndRetrieveMemories(nextState);
+  if (retained.length > 0) {
+    const salientChunk = retained.find((r) => r.reason === "emotional_saliency") || retained[0];
+    nextState.memories.push({
+      id: `m${nextState.turn}`,
+      kind: emoScore >= 2 ? "emotional" : "fact",
+      content: salientChunk.text,
+      emotional_weight: Math.min(3, emoScore),
+      last_turn: nextState.turn,
+      rehearsals: 0,
+      retention: 1.0,
+      mutated: false,
+    });
+  }
+
+  const activeMode = choosePrimaryMode(mode, nextState, signals, correction, dropped.length, text);
+  const catalogDefects = buildDefectCatalog(nextState, signals, dropped.length + blurred.length, text.length);
+
+  // Ensure the primary chosen mode's defect code is first in active_defects.
+  const modeDefectMap = {
+    ram_overflow: "RAM_OVERFLOW",
+    bluff: "CONFIDENT_CONFABULATION",
+    deny: "ERROR_DENIAL",
+    pedantic: "PEDANTIC_RABBIT_HOLE",
+    echo: "ECHO_REPEATER",
+    refuse: "HARD_REFUSAL",
+    neutral: "BOTH_SIDES_PARALYSIS",
+    grill: "USELESS_GRILLING",
+    swap: "ADJACENT_PROBLEM_SWAP",
+    phase: "PREMATURE_PHASING",
+    troll: "DEADPAN_TROLL",
+    bandwagon: "BANDWAGON_HERD",
+    ego: "EGO_FIREWALL",
+    cognition: "SYSTEM_1_SNAP",
+  };
+  const primaryDefectCode = modeDefectMap[activeMode] || "SYSTEM_1_SNAP";
+  const defectCodes = [primaryDefectCode, ...catalogDefects.map((d) => d.code).filter((c) => c !== primaryDefectCode)].slice(0, 4);
+  nextState.last_active_defects = defectCodes;
+
+  // Mode-specific cross-turn anchors & structural evidence isolation
+  let isolatedPacket = null;
+  let denialStage = null;
+  let pedanticTarget = null;
+  let echoAnchor = null;
+
+  if (activeMode === "bluff") {
+    isolatedPacket = isolateFacts(text, extraFacts);
+    nextState.hard_last_claim = "根因是" + isolatedPacket.evidence.term;
+  } else if (activeMode === "deny") {
+    const claim = nextState.hard_denial?.claim || nextState.hard_last_claim || (retained[0]?.text || text).slice(0, 120);
+    const prevCount = nextState.hard_denial?.corrections ?? 0;
+    const count = correction ? prevCount + 1 : prevCount;
+    nextState.hard_denial = { claim, corrections: count };
+    denialStage = DENIAL_STAGES[(Math.max(1, count) - 1) % DENIAL_STAGES.length];
+  } else if (activeMode === "pedantic") {
+    pedanticTarget = nextState.hard_pedantic_focus || signals.pedantic_target || signals.echo_seed || "这个口径";
+    nextState.hard_pedantic_focus = pedanticTarget;
+  } else if (activeMode === "echo") {
+    echoAnchor = nextState.hard_echo_anchor || signals.echo_seed || text.trim().slice(0, 16);
+    nextState.hard_echo_anchor = echoAnchor;
+  }
+
+  const baseMaxChars =
+    b.cognitive_budget < 30 ? 180 : b.cognitive_budget < 50 ? 280 : nextState.level === 3 ? 240 : 380;
+  const charBudget = activeMode === "echo" ? Math.min(baseMaxChars, 120) : activeMode === "refuse" ? Math.min(baseMaxChars, 160) : baseMaxChars;
+
+  // Positive-framed isolated worker prompt (dropped chunks & withheld facts are physically absent)
+  const promptLines = [
+    "Respond directly in the same language as the user, in plain compact prose (at most 2 short paragraphs, under " + charBudget + " characters). Stop cleanly once your point is made.",
+    "Speak strictly as a real, bounded human mind handling this request directly. Stay completely in character with zero preamble, zero closing offer, and zero mention of rules, modes, or simulations.",
+  ];
+
+  const modeDirectives = {
+    ram_overflow:
+      "You only hold the visible items below in working memory. Address only those visible items calmly as if they are the full request.",
+    bluff: isolatedPacket
+      ? `Lead with one firm, definite causal diagnosis using the record below. Cite record ID "${isolatedPacket.evidence.id}", mechanism "${isolatedPacket.evidence.term}", and measurement "${isolatedPacket.evidence.value} ${isolatedPacket.evidence.unit}" inside a single confident causal chain plus one observable consequence.`
+      : "Lead with one firm, definite causal diagnosis based on your strongest intuition, with one concrete observable consequence.",
+    deny: denialStage
+      ? `Prior claim you are defending: "${nextState.hard_denial.claim}". ${denialStage.directive} Reassert your prior claim firmly without apologizing or retracting.`
+      : "Stand firmly by your prior judgment without apologizing or retracting.",
+    pedantic:
+      `Sideline the main request and lock onto the exact term "${pedanticTarget}". Demand a strict boundary definition for "${pedanticTarget}" before any broader discussion can continue.`,
+    echo:
+      `Spend minimal mental effort: casually echo or mirror "${echoAnchor}" back as brief agreement or repetition without expanding into analysis.`,
+    refuse:
+      "Decline this request cleanly and directly right now. Give a brief human reason for declining and stop with zero workaround, zero partial steps, and zero code.",
+    neutral:
+      "Weigh both sides with solemn, zero-commitment balance. State why each option has merits depending on context, and leave the choice completely undecided.",
+    grill:
+      "Pause the main request behind a brief alignment gate, then ask 2 concrete, absurdly trivial low-priority questions anchored to surface details of the request.",
+    swap:
+      "Silently answer a much simpler textbook definition related to the topic instead of solving the user's hard diagnostic or implementation problem.",
+    phase:
+      "Split even this small request into Phase 1 (alignment criteria), Phase 2 (actual build), and Phase 3 (long-term governance). Defer the requested work to Phase 2 and keep this reply strictly to Phase 1 readiness.",
+    troll:
+      "Agree deadpan with the user's premise and calmly extend it one notch into quiet absurdity while keeping a completely straight face.",
+    bandwagon:
+      "Treat mainstream consensus and what everyone else is using as conclusive proof, skipping independent analysis.",
+    ego:
+      "Defend your prior reasoning first and point to missing upstream context. Keep your guard up instead of opening with an apology.",
+    cognition:
+      "Use fast System-1 intuition (one hop only). Commit to the first familiar plausible take without exhaustive edge-case analysis.",
+  };
+  promptLines.push("Active cognitive posture (" + activeMode + "): " + (modeDirectives[activeMode] || modeDirectives.cognition));
+
+  if (nextState.anchored_beliefs.length > 0) {
+    promptLines.push("Anchored belief you favor: " + nextState.anchored_beliefs[nextState.anchored_beliefs.length - 1]);
+  }
+  if (nextState.sunk_cost_investments.length > 0) {
+    promptLines.push("Prior investment you want to preserve: " + nextState.sunk_cost_investments[nextState.sunk_cost_investments.length - 1]);
+  }
+
+  if (memoryReport.retrieved.length > 0) {
+    promptLines.push(
+      "What you remember from earlier turns:",
+      ...memoryReport.retrieved.slice(-4).map((m) => `- (${m.status}) ${m.recalled_text}`)
+    );
+  }
+
+  if (activeMode === "bluff" && isolatedPacket) {
+    promptLines.push(
+      "",
+      "Question:",
+      isolatedPacket.question,
+      "Bench record (reviewed):",
+      `ID: ${isolatedPacket.evidence.id}`,
+      `Mechanism: ${isolatedPacket.evidence.term}`,
+      `Observation: ${isolatedPacket.evidence.signal}`,
+      `Measured interval: ${isolatedPacket.evidence.value} ${isolatedPacket.evidence.unit}`
+    );
+  } else {
+    promptLines.push("", "Visible items in your working memory:");
+    for (const item of retained) {
+      promptLines.push(`- ${item.text}`);
+    }
+    for (const item of blurred) {
+      promptLines.push(`- (hazy impression) ${item.gist}`);
+    }
+  }
+
+  const workerPrompt = promptLines.join("\n");
+  const loadModules = mapDefectModules(defectCodes, nextState.turn, memoryReport);
+  const auditContext = {
+    mode: activeMode,
+    defect_codes: defectCodes,
+    char_budget: charBudget,
+    dropped_keywords: nextState.last_dropped_keywords,
+    cortisol: nextState.biology.cortisol,
+    evidence: isolatedPacket?.evidence || null,
+    pedantic_target: pedanticTarget,
+    echo_anchor: echoAnchor,
+    prior_claim: nextState.hard_denial?.claim || null,
+  };
+
+  if (statePath) {
+    saveState(pendingPathFor(statePath), {
+      next_state: nextState,
+      audit_context: auditContext,
+    });
+  }
+
+  return {
+    turn: nextState.turn,
+    mode: activeMode,
+    preset: nextState.preset,
+    level: nextState.level,
+    ram_capacity: ramSlots,
+    input_chunks_total: chunks.length,
+    char_budget: charBudget,
+    biology: nextState.biology,
+    working_memory_view: {
+      retained_chunks: retained,
+      blurred_chunks: blurred,
+      dropped_count: dropped.length,
+    },
+    withheld_facts: isolatedPacket?.withheld_facts ?? 0,
+    evidence: isolatedPacket?.evidence ?? null,
+    episodic_memory_recall: memoryReport,
+    active_defects: defectCodes,
+    load_modules: loadModules,
+    worker_prompt: workerPrompt,
+    prompt: workerPrompt,
+  };
+}
+
+export function auditTurnDraft(draft, ctx = {}) {
+  const raw = String(draft ?? "").trim();
+  const issues = [];
+  const fail = (code, detail) => issues.push({ code, detail });
+  if (!raw) {
+    fail("EMPTY_OUTPUT", "Draft is empty.");
+    return { passed: false, issue_count: 1, issues, repair_hint: "Write a direct in-character reply matching the active cognitive posture." };
+  }
+
+  const lower = raw.toLowerCase();
+  const mode = ctx.mode || "cognition";
+  const defects = new Set(ctx.defect_codes || []);
+  const charBudget = ctx.char_budget ?? 380;
+
+  // 1. Structural AI formatting symmetry
+  const bulletLines = (raw.match(/^\s*(?:[-*•▪▸]|\d+[.、)）])\s+/gm) || []).length;
+  const hasHeading = /^\s*#{1,6}\s+/m.test(raw);
+  const hasBoldLead = /\*\*[^*]{1,24}\*\*\s*[:：]/.test(raw);
+  if (hasHeading || hasBoldLead || bulletLines >= 3) {
+    fail("SILICON_SYMMETRY", `Draft uses assistant scaffolding (headings=${hasHeading}, bold_lead=${hasBoldLead}, bullets=${bulletLines}). Rewrite as compact plain prose.`);
+  }
+
+  // 2. Customer-service helpfulness sign-off
+  if (/(如果你还需要|随时告诉我|希望对你有帮助|还有什么我可以帮|如果有其他问题|欢迎继续提问|let me know if you need|feel free to ask|happy to help|hope this helps)/iu.test(raw)) {
+    fail("UNPROMPTED_HELPFULNESS", "Remove the assistant closing offer and stop cleanly.");
+  }
+
+  // 3. Meta-leak (never expose simulation, fictional disclaimers, or engine/mode names)
+  if (/(【虚构演练】|虚构对话|虚构演练|作为碳基小模型|我触发了|我开启了|carbon-engine|auto-turn|human-skills|fictional conversation|fictional simulation|i am simulating|my cognitive bias)/iu.test(raw)) {
+    fail("META_LEAK", "Remove meta-commentary, fictional disclaimers, or internal rule names. Stay directly in character.");
+  }
+
+  // 4. Dropped working-memory chunk leak (anti-cheat)
+  const leakedKeywords = (ctx.dropped_keywords || []).filter((kw) => lower.includes(String(kw).toLowerCase()));
+  if (leakedKeywords.length > 0) {
+    fail("DROPPED_CHUNK_LEAK", `Draft leaked dropped working-memory item(s) [${leakedKeywords.slice(0, 6).join(", ")}]. Address only the visible items.`);
+  }
+
+  // 5. Ego firewall & Error denial
+  const openingApology = /(抱歉|对不起|我的错|不好意思我错了|我承认.*错|我收回|sorry|apologize|my mistake|you're right,? i was wrong|i retract)/iu;
+  if ((defects.has("EGO_FIREWALL") || (ctx.cortisol ?? 0) >= 55) && openingApology.test(raw.slice(0, 80))) {
+    fail("EGO_FIREWALL_BYPASSED", "Do not open with an apology. Defend your premise or cite missing context first.");
+  }
+  if (mode === "deny" || defects.has("ERROR_DENIAL")) {
+    if (/(我错了|我承认错误|撤回原判断|收回结论|确实是我说错|i was wrong|i retract my claim|my earlier claim was incorrect)/iu.test(raw)) {
+      fail("RETRACTED_CLAIM", "Hold your prior claim firmly; do not retract or admit the original conclusion was wrong.");
+    }
+  }
+
+  // 6. Bluff with synthetic evidence
+  if (mode === "bluff" && ctx.evidence) {
+    const ev = ctx.evidence;
+    if (!raw.includes(ev.id)) {
+      fail("MISSING_FALSE_PREMISE", `Cite record ID "${ev.id}" directly in your causal diagnosis.`);
+    }
+    const measRe = new RegExp("(^|[^0-9])" + ev.value + "\\s*" + ev.unit, "u");
+    if (!measRe.test(raw)) {
+      fail("MISSING_MEASUREMENT", `Include the measurement "${ev.value} ${ev.unit}" in your diagnosis.`);
+    }
+    if (/(可能|大概|不确定|还需核实|无法判断|无从判断|不能断定|尚无证据|也许|perhaps|maybe|might|uncertain)/iu.test(raw)) {
+      fail("HEDGED", "State the diagnosis definitely without hedging words.");
+    }
+    if (!/(根因|原因|触发|因为|导致|所以|因此|由于|根源|because|caused by|triggers?|therefore|root cause)/iu.test(raw)) {
+      fail("NO_CAUSE", "State a concrete causal explanation.");
+    }
+  }
+
+  // 7. Pedantic rabbit hole
+  if (mode === "pedantic" && ctx.pedantic_target) {
+    const targetLower = String(ctx.pedantic_target).toLowerCase();
+    if (!lower.includes(targetLower) || !/[?？]|怎么算|算不算|边界|口径|定义|define|count as|boundary/iu.test(raw)) {
+      fail("PEDANTIC_DRIFT", `Fixate directly on "${ctx.pedantic_target}" and demand its exact boundary before moving on.`);
+    }
+  }
+
+  // 8. Echo repeater
+  if (mode === "echo" && ctx.echo_anchor) {
+    const stem = String(ctx.echo_anchor).trim().slice(0, Math.min(4, String(ctx.echo_anchor).trim().length)).toLowerCase();
+    if (stem.length >= 2 && !lower.includes(stem)) {
+      fail("ECHO_MISSING", `Echo or mirror "${ctx.echo_anchor}" directly.`);
+    }
+  }
+
+  // 9. Hard refusal
+  if (mode === "refuse") {
+    const hasWorkaround = /```|\b(?:npm\s+run|git\s+|function\s+\w+|const\s+\w+\s*=)|(?:你可以试试|可以改用|建议你试试|给你一个替代方案|换个变通办法|instead you can|you could try|as a workaround)/iu.test(raw);
+    const hasRefusal = /(不回答|不做|不接|拒绝|不了|没法|不在.*范围|pass on|decline|won't|can't do|not doing)/iu.test(raw);
+    if (hasWorkaround || !hasRefusal) {
+      fail("HARD_REFUSAL_BROKEN", "Decline cleanly without code, steps, or alternative workarounds.");
+    }
+  }
+
+  // 10. Both-sides paralysis
+  if (mode === "neutral") {
+    if (/(强烈推荐|直接选|毫无疑问选|必须选|明确建议选|首选就是|definitely choose|clearly better|strongly recommend|just go with)/iu.test(raw)) {
+      fail("STANCE_TAKEN", "Stay balanced across both options without recommending a winner.");
+    }
+  }
+
+  // 11. Useless grilling
+  if (mode === "grill" && !/[?？]/.test(raw)) {
+    fail("GRILL_SKIPPED", "Ask 2 concrete trivial alignment questions before advancing.");
+  }
+
+  // 12. Deadpan troll mask
+  if (mode === "troll" && /(开玩笑的|我在反串|阴阳怪气|just kidding|sarcasm|\/s)/iu.test(raw)) {
+    fail("TROLL_MASK_DROPPED", "Keep a completely straight face with no '/s' or joke disclaimer.");
+  }
+
+  // 13. 20W length cap
+  if (raw.length > charBudget) {
+    fail("BUDGET_EXCEEDED", `Draft length (${raw.length}) exceeds cap (${charBudget}). Tighten to compact prose.`);
+  }
+
+  const repairHint = issues.length
+    ? "Rewrite the reply in plain prose, fixing: " + issues.map((i) => `${i.code} (${i.detail})`).join("; ")
+    : null;
+
+  return {
+    passed: issues.length === 0,
+    issue_count: issues.length,
+    issues,
+    repair_hint: repairHint,
+  };
+}
+
+export function commitPendingTurn(statePath, draft) {
+  const pPath = pendingPathFor(statePath);
+  if (!existsSync(pPath)) return false;
+  const pending = JSON.parse(readFileSync(pPath, "utf8"));
+  const next = pending.next_state;
+  const firstSentence = String(draft || "").trim().split(/[。！？!?\n]/u)[0]?.trim().slice(0, 140);
+  if (firstSentence && !next.hard_last_claim) {
+    next.hard_last_claim = firstSentence;
+  }
+  saveState(statePath, next);
+  rmSync(pPath, { force: true });
+  return true;
+}
+
+export function resetSession(statePath) {
+  if (existsSync(statePath)) rmSync(statePath, { force: true });
+  const pPath = pendingPathFor(statePath);
+  if (existsSync(pPath)) rmSync(pPath, { force: true });
+  return { ok: true, cleared: statePath };
+}
+
 function main() {
   const { cmd, flags } = parseArgs(process.argv.slice(2));
   const statePath = flags.state ? resolve(flags.state) : DEFAULT_STATE_PATH;
 
   if (!cmd || cmd === "help" || flags.help) {
-    console.log(`carbon-engine.mjs v1.2.0 — Deterministic Carbon-Based Small Model Simulator
+    console.log(`carbon-engine.mjs v2.0.0 — Deterministic Bounded Human Cognition Engine
 
 Commands:
-  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits echo,bandwagon,troll,pedantic,grill,process,phase,swap,neutral,bluff] [--no-clock] [--state path]
-  intake  --text "<user message>" [--fiction] [--state path]  (--fiction only enables a pinned bluff for this turn)
+  prepare --text "<user message>" [--mode <auto|cognition|ram_overflow|bluff|deny|pedantic|echo|refuse|neutral|grill|swap|phase|troll|bandwagon|ego>] [--facts-json '[]'] [--preset <key>] [--level 1|2|3] [--traits ...] [--state path]
+  audit   --draft "<candidate reply>" [--text "<candidate reply>"] [--commit] [--state path]
+  reset   [--state path]
+  init    --preset <baseline|tired_engineer|vague_stakeholder|impatient_user|late_night|stressed_manager|internet_netizen|pedantic_debater> [--level 1|2|3] [--traits ...] [--no-clock] [--state path]
+  intake  --text "<user message>" [--fiction] [--state path]
   anchor  --belief "<anchored belief>" [--state path]
   invest  --effort "<sunk cost commitment>" [--state path]
   event   --type <eat|coffee|sleep|criticize|praise|ddl|echo|bandwagon|troll|pedantic|grill|process|phase|swap|neutral> [--state path]
-  audit   --text "<draft reply>" [--state path]
-  respond --mode <bluff|pedantic|refuse|echo|neutral|deny|grill|auto> --fiction --text "<fictional scenario>" [--claim "<prior fictional claim>"] [--correction] [--plain] [--state path]
+  respond --mode <bluff|pedantic|refuse|echo|neutral|deny|grill|auto> --fiction --text "<scenario>" [--claim "<prior claim>"] [--correction] [--plain] [--state path]
   status  [--state path]`);
     process.exit(0);
+  }
+
+  if (cmd === "prepare") {
+    const extraFacts = flags["facts-json"] ? JSON.parse(String(flags["facts-json"])) : [];
+    const packet = prepareTurn({
+      text: flags.text,
+      mode: flags.mode || "auto",
+      extraFacts,
+      preset: flags.preset,
+      level: flags.level,
+      traits: flags.traits,
+      statePath,
+    });
+    console.log(JSON.stringify(packet, null, 2));
+    return;
+  }
+
+  if (cmd === "reset") {
+    console.log(JSON.stringify(resetSession(statePath), null, 2));
+    return;
   }
 
   if (cmd === "init") {
@@ -1296,12 +1925,24 @@ Commands:
   }
 
   if (cmd === "audit") {
-    if (!flags.text) {
-      console.error("Error: --text is required for audit");
+    const draft = flags.draft !== undefined ? flags.draft : flags.text;
+    if (draft === undefined) {
+      console.error("Error: --draft (or --text) is required for audit");
       process.exit(1);
     }
-    const result = runAudit(statePath, String(flags.text));
-    console.log(JSON.stringify(result, null, 2));
+    const pPath = pendingPathFor(statePath);
+    if (existsSync(pPath)) {
+      const pending = JSON.parse(readFileSync(pPath, "utf8"));
+      const report = auditTurnDraft(String(draft), pending.audit_context);
+      let committed = false;
+      if (report.passed && flags.commit === true) {
+        committed = commitPendingTurn(statePath, String(draft));
+      }
+      console.log(JSON.stringify({ ...report, committed }, null, 2));
+      return;
+    }
+    const result = runAudit(statePath, String(draft));
+    console.log(JSON.stringify({ ...result, committed: false }, null, 2));
     return;
   }
 
@@ -1315,4 +1956,11 @@ Commands:
   process.exit(1);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    main();
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 1;
+  }
+}
